@@ -152,6 +152,7 @@ FASTFLAGVARIABLE(CLI10590_FixConversionDialog, true)
 FASTFLAGVARIABLE(RetryWhenCloudEditEnabledEndpointFails, false)
 
 DYNAMIC_FASTFLAG(UseR15Character)
+DYNAMIC_FASTFLAGVARIABLE(UseRetroStudsOnBaseplate, true)
 
 Q_DECLARE_METATYPE(boost::function<void(int)>);
 Q_DECLARE_METATYPE(boost::function<void(std::string)>);
@@ -317,10 +318,15 @@ void RobloxIDEDoc::initializeNewPlace()
 
 	// set up part instance
     RBX::BaldPtr<RBX::PartInstance> partInstance = static_cast<RBX::PartInstance*>(instance.get());
-    partInstance->setName("BasePlate");
+    partInstance->setName("Baseplate");
 
 	if (shared_ptr<RBX::BasicPartInstance> basicPartInstance = RBX::Instance::fastSharedDynamicCast<RBX::BasicPartInstance>(instance))
 		basicPartInstance->setFormFactorXml(RBX::PartInstance::SYMETRIC);
+
+	if (DFFlag::UseRetroStudsOnBaseplate) {
+		partInstance->setSurfaceType(NORM_Y, STUDS);
+		partInstance->setSurfaceType(NORM_Y_NEG, INLET);
+	}
 
 	partInstance->setPartSizeUi(RBX::Vector3(512, 20, 512));
 	partInstance->setTranslationUi(RBX::Vector3(0,-10,0));
@@ -404,7 +410,7 @@ void RobloxIDEDoc::initializeRobloxView()
 
 		// view has been created, initialize video recording
 		initializeVideoRecording(*m_CurrentGame);
-		UpdateUIManager::Instance().updateAction(*m_pMainWindow->toggleVideoRecordAction);
+//		UpdateUIManager::Instance().updateAction(*m_pMainWindow->toggleVideoRecordAction);
     }
     catch(CreatePopupException &e)
     {
@@ -1001,7 +1007,7 @@ void RobloxIDEDoc::handleFileAction(FW::WatchID watchid, const FW::String& dir, 
     std::string pathStr;
 
     if (absoluteDir.find(contentFolder) == 0 || absoluteDir.find(platformContentFolder) == 0)
-        pathStr = "rbxasset://" + simpleFilename;
+        pathStr = "arlasset://" + simpleFilename;
     else
         pathStr = simpleFilename;
 
@@ -1301,7 +1307,7 @@ bool RobloxIDEDoc::loadFromStream(std::istream* stream)
 	// so as a workaround we use this attempt at url parsing to pull the place and
 	// universe id out of the gameserver script request so that they are set in the
 	// data model before we attempt load linked scripts.
-	QRegExp universeIdInGameServer(".*gameserver\\.ashx.*\\((\\d+).*(\\d+)\\).*");
+	QRegExp universeIdInGameServer(".*gameserver\\.slua.*\\((\\d+).*(\\d+)\\).*");
 	universeIdInGameServer.setCaseSensitivity(Qt::CaseInsensitive);
 	if (universeIdInGameServer.indexIn(m_initializationScript) != -1)
 	{
@@ -1594,7 +1600,7 @@ bool RobloxIDEDoc::saveAs(const QString& fileName)
 
     saveScriptsChangedWhileTesting();
 
-	const bool useBinaryFormat = !(fileName.endsWith(".rbxlx", Qt::CaseInsensitive));
+	const bool useBinaryFormat = !(fileName.endsWith(".arlx", Qt::CaseInsensitive));
 
 	const bool isAutoSave = fileName == m_AutoSaveName;
 	if(isAutoSave)
@@ -1881,7 +1887,7 @@ bool RobloxIDEDoc::handleDrop(const QString &fileName)
 	if (fileName.isEmpty())
 		return false;
 
-	if (fileName.endsWith(".rbxm", Qt::CaseInsensitive) || fileName.endsWith(".rbxmx", Qt::CaseInsensitive))
+	if (fileName.endsWith(".arlm", Qt::CaseInsensitive) || fileName.endsWith(".arlmx", Qt::CaseInsensitive))
 	{
 		try 
         {
@@ -3137,7 +3143,7 @@ void RobloxIDEDoc::onIdeRun(bool play)
     QString scriptStr;
     if (FFlag::UseBuildGenericGameUrl)
     {
-        QString pathStr = QString("game/visit.ashx?IsPlaySolo=1&UserID=%1&PlaceID=%2&universeId=%3")
+        QString pathStr = QString("game/visit.slua?IsPlaySolo=1&UserID=%1&PlaceID=%2&universeId=%3")
             .arg(RobloxUser::singleton().getUserId())
             .arg(m_EditGame.m_Game->getDataModel()->getPlaceID())
             .arg(m_EditGame.m_Game->getDataModel()->getUniverseId());
@@ -3147,7 +3153,7 @@ void RobloxIDEDoc::onIdeRun(bool play)
     }
     else
     {
-        scriptStr = QString("loadfile(\"%1/game/visit.ashx?IsPlaySolo=1&UserID=%2&PlaceID=%3&universeId=%4\")()\n")
+        scriptStr = QString("loadfile(\"%1/game/visit.slua?IsPlaySolo=1&UserID=%2&PlaceID=%3&universeId=%4\")()\n")
             .arg(RobloxSettings::getBaseURL())
             .arg(RobloxUser::singleton().getUserId())
             .arg(m_EditGame.m_Game->getDataModel()->getPlaceID())
@@ -3209,7 +3215,7 @@ void RobloxIDEDoc::onIdeReset()
 
 bool RobloxIDEDoc::isIdeResetEnabled()
 {
-	return m_PlayGame.m_Game;
+	return m_PlayGame.m_Game != NULL;
 }
 
 bool RobloxIDEDoc::isCloudEditSession()
@@ -3321,7 +3327,7 @@ bool RobloxIDEDoc::autoSave(bool force)
                 return false;
             }
 
-            QString fullFileName = QString("%1/%2_AutoSave_%3.rbxl").
+            QString fullFileName = QString("%1/%2_AutoSave_%3.arl").
                 arg(autoSavePath).
                 arg(fileName);
 
@@ -3388,12 +3394,12 @@ void RobloxIDEDoc::resetDirty(RBX::DataModel* dataModel)
 
 const char* RobloxIDEDoc::getOpenFileFilters()
 {
-	return "All Roblox Place Files (*rbxl *rbxlx);;Roblox Place Files (*.rbxl);;Roblox XML Place Files (*.rbxlx)";
+	return "All ANORRL Place Files (*arl *arlx);;ANORRL Place Files (*.arl);;ANORRL XML Place Files (*.arlx)";
 }
 
 const char* RobloxIDEDoc::getSaveFileFilters()
 {
-	return "Roblox Place Files (*.rbxl);;Roblox XML Place Files (*.rbxlx)";
+	return "ANORRL Place Files (*.arl);;ANORRL XML Place Files (*.arlx)";
 }
 
 /**
@@ -4263,11 +4269,11 @@ QString RobloxIDEDoc::getRecentSaveFile()
 		//    for online documents use place id
 		if (m_bIsLocalDocument)
 		{
-			fileToSave = recentSavesPath+"/"+baseName+"_"+ QString::number(RBX::Hash::hash(QFileInfo(fileName()).absoluteFilePath().toStdString()))+".rbxl";	
+			fileToSave = recentSavesPath+"/"+baseName+"_"+ QString::number(RBX::Hash::hash(QFileInfo(fileName()).absoluteFilePath().toStdString()))+".arl";	
 		}
 		else
 		{
-			fileToSave = recentSavesPath+"/"+baseName+"_"+QString::number(getDataModel()->getPlaceID())+".rbxl";
+			fileToSave = recentSavesPath+"/"+baseName+"_"+QString::number(getDataModel()->getPlaceID())+".arl";
 		}
 	}
 	return fileToSave;
@@ -4390,7 +4396,7 @@ void RobloxIDEDoc::initCloudEditObjects()
 QString RobloxIDEDoc::downloadPlaceCopy()
 {
 	RobloxSettings settings;
-	QString rbxmLastDir = settings.value("rbxm_last_directory").toString();
+	QString rbxmLastDir = settings.value("arlm_last_directory").toString();
 	if (rbxmLastDir.isEmpty())
 		rbxmLastDir = RobloxMainWindow::getDefaultSavePath();
 
@@ -4401,7 +4407,7 @@ QString RobloxIDEDoc::downloadPlaceCopy()
 
 	if (!fileName.isEmpty())
 	{
-		settings.setValue("rbxm_last_directory", QFileInfo(fileName).absolutePath());
+		settings.setValue("arlm_last_directory", QFileInfo(fileName).absolutePath());
 
 		bool result = saveAs(fileName);
 		if (result)
@@ -4419,10 +4425,10 @@ void RobloxIDEDoc::enableDownloadPlaceCopy(bool state)
 {
 	// show only downloadPlaceCopyAction, reset of the actions must be invisible for CloudEdit
 	UpdateUIManager::Instance().getMainWindow().downloadPlaceCopyAction->setVisible(state);
-	UpdateUIManager::Instance().getMainWindow().publishToRobloxAsAction->setVisible(!state);
+	UpdateUIManager::Instance().getMainWindow().publishToANORRLAsAction->setVisible(!state);
 	UpdateUIManager::Instance().getMainWindow().fileSaveAction->setVisible(!state);
 	UpdateUIManager::Instance().getMainWindow().fileSaveAsAction->setVisible(!state);
-	UpdateUIManager::Instance().getMainWindow().publishToRobloxAction->setVisible(!state);
+	UpdateUIManager::Instance().getMainWindow().publishToANORRLAction->setVisible(!state);
 }
 
 static const int kMaxRecentlySavedFile = 5;

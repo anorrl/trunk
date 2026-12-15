@@ -409,8 +409,8 @@ void InsertService::insert(shared_ptr<Instance> instance)
 			throw std::runtime_error("instance must be non-nil");
 			
 		// make sure we aren't trying to manipulate a robloxlocked object under the wrong permission
-		if (instance->getRobloxLocked())
-			RBX::Security::Context::current().requirePermission(RBX::Security::Plugin, "Roblox locked in InsertService:Insert()");
+		if (instance->getANORRLLocked())
+			RBX::Security::Context::current().requirePermission(RBX::Security::Plugin, "ANORRL locked in InsertService:Insert()");
 
 		Instances instances;
 		instances.push_back(instance);

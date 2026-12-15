@@ -14,8 +14,8 @@
    <string>Manage Devices</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="RobloxStudio.qrc">
-    <normaloff>:/images/RobloxStudio.png</normaloff>:/images/RobloxStudio.png</iconset>
+   <iconset resource="ANORRLStudio.qrc">
+    <normaloff>:/images/ANORRLStudio.png</normaloff>:/images/ANORRLStudio.png</iconset>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
@@ -39,7 +39,7 @@
         <string/>
        </property>
        <property name="icon">
-        <iconset resource="RobloxStudio.qrc">
+        <iconset resource="ANORRLStudio.qrc">
          <normaloff>:/16x16/images/Studio 2.0 icons/16x16/plus_16.png</normaloff>:/16x16/images/Studio 2.0 icons/16x16/plus_16.png</iconset>
        </property>
       </widget>
@@ -50,7 +50,7 @@
         <string/>
        </property>
        <property name="icon">
-        <iconset resource="RobloxStudio.qrc">
+        <iconset resource="ANORRLStudio.qrc">
          <normaloff>:/16x16/images/Studio 2.0 icons/16x16/minus_16.png</normaloff>:/16x16/images/Studio 2.0 icons/16x16/minus_16.png</iconset>
        </property>
       </widget>
@@ -80,7 +80,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="RobloxStudio.qrc"/>
+  <include location="ANORRLStudio.qrc"/>
  </resources>
  <connections/>
 </ui>

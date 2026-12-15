@@ -16,29 +16,28 @@ local DEV_CONSOLE_ACTION_NAME = "Open Dev Console"
 
 --[[ SERVICES ]]
 local CoreGui = game:GetService("CoreGui")
-local RobloxGui = CoreGui:WaitForChild("RobloxGui")
+local ANORRLGui = CoreGui:WaitForChild("ANORRLGui")
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 --[[ UTILITIES ]]
-local utility = require(RobloxGui.Modules.Settings.Utility)
+local utility = require(ANORRLGui.Modules.Settings.Utility)
 
 --[[ VARIABLES ]]
 local isTouchDevice = UserInputService.TouchEnabled
 local isSmallTouchScreen = utility:IsSmallTouchScreen()
-RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-local isTenFootInterface = require(RobloxGui.Modules.TenFootInterface):IsEnabled()
+ANORRLGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
+local isTenFootInterface = require(ANORRLGui.Modules.TenFootInterface):IsEnabled()
 local platform = UserInputService:GetPlatform()
 -- TODO: Change dev console script to parent this to somewhere other than an engine created gui
-local ControlFrame = RobloxGui:WaitForChild('ControlFrame')
+local ControlFrame = ANORRLGui:WaitForChild('ControlFrame')
 local ToggleDevConsoleBindableFunc = ControlFrame:WaitForChild('ToggleDevConsole')
 local lastInputChangedCon = nil
+local emotesWasVisible = false
 local chatWasVisible = false
-local userlistSuccess, userlistFlagValue = pcall(function() return settings():GetFFlag("UseUserListMenu") end)
-local useUserList = (userlistSuccess and userlistFlagValue == true)
-
+local useUserList = true
 
 local function IsPlayMyPlaceEnabled()
 	if UserInputService:GetPlatform() == Enum.Platform.XBoxOne then
@@ -48,11 +47,14 @@ local function IsPlayMyPlaceEnabled()
 	return false
 end
 
+local Settings = UserSettings()
+local GameSettings = Settings.GameSettings
 
 --[[ CORE MODULES ]]
-local playerList = require(RobloxGui.Modules.PlayerlistModule)
-local chat = require(RobloxGui.Modules.Chat)
-local backpack = require(RobloxGui.Modules.BackpackScript)
+local playerList = require(ANORRLGui.Modules.PlayerlistModule)
+local chat = require(ANORRLGui.Modules.Chat)
+local emotes = require(ANORRLGui.Modules.Emotes)
+local backpack = require(ANORRLGui.Modules.BackpackScript)
 
 if isSmallTouchScreen or isTenFootInterface then
 	SETTINGS_SHIELD_ACTIVE_POSITION = UDim2.new(0,0,0,0)
@@ -68,8 +70,8 @@ local function CreateSettingsHub()
 	this.TabHeaders = {}
 	this.BottomBarButtons = {}
 	this.TabConnection = nil
-	this.LeaveGamePage = require(RobloxGui.Modules.Settings.Pages.LeaveGame)
-	this.ResetCharacterPage = require(RobloxGui.Modules.Settings.Pages.ResetCharacter)
+	this.LeaveGamePage = require(ANORRLGui.Modules.Settings.Pages.LeaveGame)
+	this.ResetCharacterPage = require(ANORRLGui.Modules.Settings.Pages.ResetCharacter)
 	this.SettingsShowSignal = utility:CreateSignal()
 	this.OpenStateChangedCount = 0
 
@@ -219,7 +221,7 @@ local function CreateSettingsHub()
 			BackgroundTransparency = 1,
 			Visible = true,
 			ZIndex = SETTINGS_BASE_ZINDEX,
-			Parent = RobloxGui
+			Parent = ANORRLGui
 		};
 
 		this.Shield = utility:Create'Frame'
@@ -254,7 +256,7 @@ local function CreateSettingsHub()
 			BorderSizePixel = 0,
 			BackgroundColor3 = Color3.new(78/255, 84/255, 96/255),
 			BackgroundTransparency = 1,
-			Image = "rbxasset://textures/ui/Settings/MenuBarAssets/MenuBackground.png",
+			Image = "arlasset://textures/ui/Settings/MenuBarAssets/MenuBackground.png",
 			ScaleType = Enum.ScaleType.Slice,
 			SliceCenter = Rect.new(4,4,6,6),
 			Parent = this.Shield
@@ -359,7 +361,7 @@ local function CreateSettingsHub()
 
 			if UserInputService:GetPlatform() == Enum.Platform.XBoxOne then
 				local function createInviteButton()
-					addBottomBarButton("InviteToGame", "Send Game Invites", "rbxasset://textures/ui/Settings/Help/XButtonLight" .. buttonImageAppend .. ".png",
+					addBottomBarButton("InviteToGame", "Send Game Invites", "arlasset://textures/ui/Settings/Help/XButtonLight" .. buttonImageAppend .. ".png",
 						"", UDim2.new(0.5,isTenFootInterface and -160 or -130,0.5,-25),
 						inviteToGameFunc, {Enum.KeyCode.ButtonX})
 				end
@@ -377,23 +379,23 @@ local function CreateSettingsHub()
 					createInviteButton()
 				end
 			else
-				addBottomBarButton("LeaveGame", "Leave Game", "rbxasset://textures/ui/Settings/Help/XButtonLight" .. buttonImageAppend .. ".png",
-					"rbxasset://textures/ui/Settings/Help/LeaveIcon.png", UDim2.new(0.5,isTenFootInterface and -160 or -130,0.5,-25),
+				addBottomBarButton("LeaveGame", "Leave Game", "arlasset://textures/ui/Settings/Help/XButtonLight" .. buttonImageAppend .. ".png",
+					"arlasset://textures/ui/Settings/Help/LeaveIcon.png", UDim2.new(0.5,isTenFootInterface and -160 or -130,0.5,-25),
 					leaveGameFunc, {Enum.KeyCode.L, Enum.KeyCode.ButtonX})
 			end
 
-			addBottomBarButton("ResetCharacter", "    Reset Character", "rbxasset://textures/ui/Settings/Help/YButtonLight" .. buttonImageAppend .. ".png",
-				"rbxasset://textures/ui/Settings/Help/ResetIcon.png", UDim2.new(0.5,isTenFootInterface and -550 or -400,0.5,-25),
+			addBottomBarButton("ResetCharacter", "    Reset Character", "arlasset://textures/ui/Settings/Help/YButtonLight" .. buttonImageAppend .. ".png",
+				"arlasset://textures/ui/Settings/Help/ResetIcon.png", UDim2.new(0.5,isTenFootInterface and -550 or -400,0.5,-25),
 				resetCharFunc, {Enum.KeyCode.R, Enum.KeyCode.ButtonY})
-			addBottomBarButton("Resume", "Resume Game", "rbxasset://textures/ui/Settings/Help/BButtonLight" .. buttonImageAppend .. ".png",
-				"rbxasset://textures/ui/Settings/Help/EscapeIcon.png", UDim2.new(0.5,isTenFootInterface and 200 or 140,0.5,-25),
+			addBottomBarButton("Resume", "Resume Game", "arlasset://textures/ui/Settings/Help/BButtonLight" .. buttonImageAppend .. ".png",
+				"arlasset://textures/ui/Settings/Help/EscapeIcon.png", UDim2.new(0.5,isTenFootInterface and 200 or 140,0.5,-25),
 				resumeFunc, {Enum.KeyCode.ButtonB, Enum.KeyCode.ButtonStart})
 		end
 
 
 		local function onScreenSizeChanged()
 			local largestPageSize = 600
-			local fullScreenSize = RobloxGui.AbsoluteSize.y
+			local fullScreenSize = ANORRLGui.AbsoluteSize.y
 			local bufferSize = (1-0.95) * fullScreenSize
 			if isTenFootInterface then
 				largestPageSize = 800
@@ -491,7 +493,7 @@ local function CreateSettingsHub()
 			)
 		end
 		-- TODO: disconnect this event?
-		RobloxGui.Changed:connect(function(prop)
+		ANORRLGui.Changed:connect(function(prop)
 			if prop == "AbsoluteSize" then
 				onScreenSizeChanged()
 			end
@@ -791,6 +793,23 @@ local function CreateSettingsHub()
 
 
 		this.Modal.Visible = this.Visible
+		
+		if GameSettings:IsAeroEnabled() then
+			local sound = Instance.new("Sound", game.CoreGui)
+			sound.PlayOnRemove = true
+			sound.Volume = 5
+			if not this.Visible then
+				sound.SoundId = "arlasset://sounds/aero/minimize.mp3"
+			else
+				sound.SoundId = "arlasset://sounds/aero/restore.mp3"
+			end
+			
+			sound.Ended:Connect(function()
+				sound:Remove()
+			end)
+			
+			sound:Play()
+		end
 
 		if this.TabConnection then
 			this.TabConnection:disconnect()
@@ -856,6 +875,11 @@ local function CreateSettingsHub()
 				chatWasVisible = true
 				chat:ToggleVisibility()
 			end
+			
+			if emotes:GetVisibility() then
+				emotesWasVisible = true
+				emotes:ToggleVisibility()
+			end
 
 			if backpack.IsOpen then
 				backpack:OpenClose()
@@ -883,6 +907,11 @@ local function CreateSettingsHub()
 			if chatWasVisible then
 				chat:ToggleVisibility()
 				chatWasVisible = false
+			end
+			
+			if emotesWasVisible then
+				emotes:ToggleVisibility()
+				emotesWasVisible = false
 			end
 
 			pcall(function() UserInputService.OverrideMouseIconBehavior = Enum.OverrideMouseIconBehavior.None end)
@@ -946,41 +975,35 @@ local function CreateSettingsHub()
 		this.Shield.BackgroundTransparency = 1
 	end
 
-	local closeMenuFunc = function(name, inputState, input)
-		if inputState ~= Enum.UserInputState.Begin then return end
-		this:PopMenu(false, true)
-	end
-	ContextActionService:BindCoreAction("RBXEscapeMainMenu", closeMenuFunc, false, Enum.KeyCode.Escape)
-
 	this.ResetCharacterPage:SetHub(this)
 	this.LeaveGamePage:SetHub(this)
 
 	-- full page initialization
 	if not useUserList then
 		if utility:IsSmallTouchScreen() then
-			this.HomePage = require(RobloxGui.Modules.Settings.Pages.Home)
+			this.HomePage = require(ANORRLGui.Modules.Settings.Pages.Home)
 			this.HomePage:SetHub(this)
 		end
 	end
 
-	this.GameSettingsPage = require(RobloxGui.Modules.Settings.Pages.GameSettings)
+	this.GameSettingsPage = require(ANORRLGui.Modules.Settings.Pages.GameSettings)
 	this.GameSettingsPage:SetHub(this)
 
 	if platform ~= Enum.Platform.XBoxOne and platform ~= Enum.Platform.PS4 then
-		this.ReportAbusePage = require(RobloxGui.Modules.Settings.Pages.ReportAbuseMenu)
+		this.ReportAbusePage = require(ANORRLGui.Modules.Settings.Pages.ReportAbuseMenu)
 		this.ReportAbusePage:SetHub(this)
 	end
 
-	this.HelpPage = require(RobloxGui.Modules.Settings.Pages.Help)
+	this.HelpPage = require(ANORRLGui.Modules.Settings.Pages.Help)
 	this.HelpPage:SetHub(this)
 
 	if platform == Enum.Platform.Windows then
-		this.RecordPage = require(RobloxGui.Modules.Settings.Pages.Record)
+		this.RecordPage = require(ANORRLGui.Modules.Settings.Pages.Record)
 		this.RecordPage:SetHub(this)
 	end
 
 	if useUserList and not isTenFootInterface then
-		this.PlayersPage = require(RobloxGui.Modules.Settings.Pages.Players)
+		this.PlayersPage = require(ANORRLGui.Modules.Settings.Pages.Players)
 		this.PlayersPage:SetHub(this)
 	end
 

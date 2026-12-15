@@ -63,10 +63,10 @@
     <ClCompile Include="..\Win\LogManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="RCCService.cpp">
+    <ClCompile Include="ACCService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="RCCServiceSoapServiceImpl.cpp">
+    <ClCompile Include="ACCServiceSoapServiceImpl.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="stdafx.cpp">
@@ -90,7 +90,7 @@
     <ClCompile Include="gSOAP\generated\soapC.cpp">
       <Filter>Header Files\gSOAP\generated</Filter>
     </ClCompile>
-    <ClCompile Include="gSOAP\generated\soapRCCServiceSoapService.cpp">
+    <ClCompile Include="gSOAP\generated\soapACCServiceSoapService.cpp">
       <Filter>Header Files\gSOAP\generated</Filter>
     </ClCompile>
     <ClCompile Include="..\App\script\LuaVMServer.cpp">
@@ -137,7 +137,7 @@
     <ClInclude Include="gSOAP\generated\soapH.h">
       <Filter>Header Files\gSOAP\generated</Filter>
     </ClInclude>
-    <ClInclude Include="gSOAP\generated\soapRCCServiceSoapService.h">
+    <ClInclude Include="gSOAP\generated\soapACCServiceSoapService.h">
       <Filter>Header Files\gSOAP\generated</Filter>
     </ClInclude>
     <ClInclude Include="gSOAP\generated\soapStub.h">
@@ -238,7 +238,7 @@
     <None Include="gSOAP\wsdl2h.exe">
       <Filter>Header Files\gSOAP</Filter>
     </None>
-    <None Include="gSOAP\generated\RCCServiceSoap.nsmap">
+    <None Include="gSOAP\generated\ACCServiceSoap.nsmap">
       <Filter>Header Files\gSOAP\generated</Filter>
     </None>
     <None Include="Message.mc">

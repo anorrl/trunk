@@ -119,7 +119,7 @@ const std::string kHasSetUsernamePasswordEndpoint = "/xboxlive/has-set-username-
 
 const std::string kBrowserTrackerCookieEndpoint = "/device/initialize";
 
-const char* kIntroPlace = "rbxasset://ScaledWorldv4.7.rbxl"; // "rbxasset://ScaledWorldv3.rbxl"; // "rbxasset://particles7.rbxl";
+const char* kIntroPlace = "arlasset://ScaledWorldv4.7.rbxl"; // "arlasset://ScaledWorldv3.rbxl"; // "arlasset://particles7.rbxl";
 
 
 #define TITLE_PARENT_ID L"c79323fd-00f8-462a-a97a-39a0eb61791e"

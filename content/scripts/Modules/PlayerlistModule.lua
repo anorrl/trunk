@@ -24,13 +24,13 @@ while not Players.LocalPlayer do
 	wait()
 end
 local Player = Players.LocalPlayer
-local RobloxGui = CoreGui:WaitForChild('RobloxGui')
+local ANORRLGui = CoreGui:WaitForChild('ANORRLGui')
 
-RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-local TenFootInterface = require(RobloxGui.Modules.TenFootInterface)
+ANORRLGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
+local TenFootInterface = require(ANORRLGui.Modules.TenFootInterface)
 local isTenFootInterface = TenFootInterface:IsEnabled()
 
-local playerDropDownModule = require(RobloxGui.Modules:WaitForChild("PlayerDropDown"))
+local playerDropDownModule = require(ANORRLGui.Modules:WaitForChild("PlayerDropDown"))
 local blockingUtility = playerDropDownModule:CreateBlockingUtility()
 local playerDropDown = playerDropDownModule:CreatePlayerDropDown()
 
@@ -114,7 +114,7 @@ AssetGameUrl = string.gsub(BaseUrl, 'www', 'assetgame')
 --[[ Constants ]]--
 local ENTRY_PAD = 2
 local BG_TRANSPARENCY = 0.5
-local BG_COLOR = Color3.new(31/255, 31/255, 31/255)
+local BG_COLOR = Color3.new(61/255,31/255,70/255)
 local BG_COLOR_TOP = Color3.new(106/255, 106/255, 106/255)
 local TEXT_STROKE_TRANSPARENCY = 0.75
 local TEXT_COLOR = Color3.new(1, 1, 243/255)
@@ -130,16 +130,9 @@ if isTenFootInterface then
 	TEXT_STROKE_TRANSPARENCY = 1
 	TILE_SPACING = 5
 end
-local SHADOW_IMAGE = 'rbxasset://textures/ui/PlayerList/TileShadowMissingTop.png'--'http://www.roblox.com/asset?id=286965900'
+local SHADOW_IMAGE = 'arlasset://textures/ui/PlayerList/TileShadowMissingTop.png'--'arlassetid://286965900'
 local SHADOW_SLICE_SIZE = 5
 local SHADOW_SLICE_RECT = Rect.new(SHADOW_SLICE_SIZE+1, SHADOW_SLICE_SIZE+1, SHADOW_SLICE_SIZE*2-1, SHADOW_SLICE_SIZE*2-1)
-
-local ADMINS = {	-- Admins with special icons
-    ['7210880'] = 'http://www.roblox.com/asset/?id=134032333', -- Jeditkacheff
-    ['13268404'] = 'http://www.roblox.com/asset/?id=113059239', -- Sorcus
-    ['261'] = 'http://www.roblox.com/asset/?id=105897927', -- shedlestky
-    ['20396599'] = 'http://www.roblox.com/asset/?id=161078086', -- Robloxsai
-}
 
 local ABUSES = {
 	"Swearing",
@@ -159,22 +152,22 @@ local FOLLOWER_STATUS = {
 }
 
 --[[ Images ]]--
-local CHAT_ICON = 'rbxasset://textures/ui/chat_teamButton.png'
-local ADMIN_ICON = 'rbxasset://textures/ui/icon_admin-16.png'
-local PLACE_OWNER_ICON = 'rbxasset://textures/ui/icon_placeowner.png'
-local BC_ICON = 'rbxasset://textures/ui/icon_BC-16.png'
-local TBC_ICON = 'rbxasset://textures/ui/icon_TBC-16.png'
-local OBC_ICON = 'rbxasset://textures/ui/icon_OBC-16.png'
-local BLOCKED_ICON = 'rbxasset://textures/ui/PlayerList/BlockedIcon.png'
-local FRIEND_ICON = 'rbxasset://textures/ui/icon_friends_16.png'
-local FRIEND_REQUEST_ICON = 'rbxasset://textures/ui/icon_friendrequestsent_16.png'
-local FRIEND_RECEIVED_ICON = 'rbxasset://textures/ui/icon_friendrequestrecieved-16.png'
+local CHAT_ICON = 'arlasset://textures/ui/chat_teamButton.png'
+local ADMIN_ICON = 'arlasset://textures/ui/icon_admin-16.png'
+local PLACE_OWNER_ICON = 'arlasset://textures/ui/icon_placeowner.png'
+local BC_ICON = 'arlasset://textures/ui/icon_BC-16.png'
+local TBC_ICON = 'arlasset://textures/ui/icon_TBC-16.png'
+local OBC_ICON = 'arlasset://textures/ui/icon_OBC-16.png'
+local BLOCKED_ICON = 'arlasset://textures/ui/PlayerList/BlockedIcon.png'
+local FRIEND_ICON = 'arlasset://textures/ui/icon_friends_16.png'
+local FRIEND_REQUEST_ICON = 'arlasset://textures/ui/icon_friendrequestsent_16.png'
+local FRIEND_RECEIVED_ICON = 'arlasset://textures/ui/icon_friendrequestrecieved-16.png'
 
-local FOLLOWER_ICON = 'rbxasset://textures/ui/icon_follower-16.png'
-local FOLLOWING_ICON = 'rbxasset://textures/ui/icon_following-16.png'
-local MUTUAL_FOLLOWING_ICON = 'rbxasset://textures/ui/icon_mutualfollowing-16.png'
+local FOLLOWER_ICON = 'arlasset://textures/ui/icon_follower-16.png'
+local FOLLOWING_ICON = 'arlasset://textures/ui/icon_following-16.png'
+local MUTUAL_FOLLOWING_ICON = 'arlasset://textures/ui/icon_mutualfollowing-16.png'
 
-local CHARACTER_BACKGROUND_IMAGE = 'rbxasset://textures/ui/PlayerList/CharacterBackgroundImage.png'
+local CHARACTER_BACKGROUND_IMAGE = 'arlasset://textures/ui/PlayerList/CharacterBackgroundImage.png'
 
 --[[ Helper Functions ]]--
 local function clamp(value, min, max)
@@ -264,9 +257,39 @@ local function getFollowerStatusIcon(followerStatus)
 	end
 end
 
+local function getUserIcon(player)
+	if player.userId < 1 then
+		return nil
+	end
+	
+	local success, result = pcall(function()
+		return HttpRbxApiService:GetAsync("users/get-icon?userId="..tostring(player.userId), true)
+	end)
+	
+	if not success then
+		print("getUserIcon() failed because", result)
+		return nil
+	end
+
+	-- can now parse web response
+	result = HttpService:JSONDecode(result)
+	if not result["error"] then
+		local icon = result["icon"]
+		if icon == -1 then
+			return nil
+		end
+		
+		return icon
+	else
+		print("getUserIcon() failed because", result["reason"])
+		return nil
+	end
+end
+
 local function getAdminIcon(player)
 	local userIdStr = tostring(player.userId)
-	if ADMINS[userIdStr] then return nil end
+	
+	if getUserIcon(player) then return nil end
 	--
 	local success, result = pcall(function()
 		return player:IsInGroup(1200769)	-- yields
@@ -292,7 +315,7 @@ local function setAvatarIconAsync(player, iconImage)
 
 	local thumbnailLoader = nil
 	pcall(function()
-		thumbnailLoader = require(RobloxGui.Modules.ThumbnailLoader)
+		thumbnailLoader = require(ANORRLGui.Modules.ThumbnailLoader)
 	end)
 
 	local isFinalSuccess = false
@@ -303,7 +326,7 @@ local function setAvatarIconAsync(player, iconImage)
 	end
 
 	if not isFinalSuccess then
-		iconImage.Image = 'rbxasset://textures/ui/Shell/Icons/DefaultProfileIcon.png'
+		iconImage.Image = 'arlasset://textures/ui/Shell/Icons/DefaultProfileIcon.png'
 	end
 end
 
@@ -317,8 +340,10 @@ local function getMembershipIcon(player)
 		else
 			local userIdStr = tostring(player.userId)
 			local membershipType = player.MembershipType
-			if ADMINS[userIdStr] then
-				return ADMINS[userIdStr]
+			local userIcon = getUserIcon(player)
+			
+			if userIcon then
+				return "arlassetid://"..tostring(userIcon)
 			elseif player.userId == game.CreatorId and game.CreatorType == Enum.CreatorType.User then
 				return PLACE_OWNER_ICON
 			elseif membershipType == Enum.MembershipType.None then
@@ -384,7 +409,7 @@ end
 
 Container.BackgroundTransparency = 1
 Container.Visible = false
-Container.Parent = RobloxGui
+Container.Parent = ANORRLGui
 
 -- Scrolling Frame
 local noSelectionObject = Instance.new("Frame")
@@ -403,9 +428,9 @@ ScrollList.BackgroundColor3 = Color3.new()
 ScrollList.BorderSizePixel = 0
 ScrollList.CanvasSize = UDim2.new(0, 0, 0, 0)	-- NOTE: Look into if x needs to be set to anything
 ScrollList.ScrollBarThickness = 6
-ScrollList.BottomImage = 'rbxasset://textures/ui/scroll-bottom.png'
-ScrollList.MidImage = 'rbxasset://textures/ui/scroll-middle.png'
-ScrollList.TopImage = 'rbxasset://textures/ui/scroll-top.png'
+ScrollList.BottomImage = 'arlasset://textures/ui/scroll-bottom.png'
+ScrollList.MidImage = 'arlasset://textures/ui/scroll-middle.png'
+ScrollList.TopImage = 'arlasset://textures/ui/scroll-top.png'
 ScrollList.SelectionImageObject = noSelectionObject
 ScrollList.Parent = Container
 
@@ -775,7 +800,7 @@ end
 playerDropDown.HiddenSignal:connect(popupHidden)
 
 local function onEntryFrameSelected(selectedFrame, selectedPlayer)
-	if selectedPlayer ~= Player and selectedPlayer.userId > 1 and Player.userId > 1 then
+	if selectedPlayer ~= Player and selectedPlayer.userId > 0 and Player.userId > 0 then
 		if LastSelectedFrame ~= selectedFrame then
 			if LastSelectedFrame then
 				for _,childFrame in pairs(LastSelectedFrame:GetChildren()) do
@@ -788,7 +813,7 @@ local function onEntryFrameSelected(selectedFrame, selectedPlayer)
 			LastSelectedPlayer = selectedPlayer
 			for _,childFrame in pairs(selectedFrame:GetChildren()) do
 				if childFrame:IsA('TextButton') or childFrame:IsA('Frame') then
-					childFrame.BackgroundColor3 = Color3.new(0, 1, 1)
+					childFrame.BackgroundColor3 = Color3.new(0.8, 0, 1)
 				end
 			end
 			-- NOTE: Core script only
@@ -1501,7 +1526,7 @@ local function resizePlayerList()
 	clampCanvasPosition()
 end
 
-RobloxGui.Changed:connect(function(property)
+ANORRLGui.Changed:connect(function(property)
 	if property == 'AbsoluteSize' then
 		spawn(function()	-- must spawn because F11 delays when abs size is set
 			resizePlayerList()
@@ -1522,9 +1547,19 @@ end)
 
 -- NOTE: Core script only
 
+local Settings = UserSettings()
+local GameSettings = Settings.GameSettings
+
 --[[ Player Add/Remove Connections ]]--
 Players.ChildAdded:connect(function(child)
 	if child:IsA('Player') then
+		if GameSettings:IsAeroEnabled() then
+			local sound = Instance.new("Sound", game.CoreGui)
+			sound.PlayOnRemove = true
+			sound.SoundId = "arlasset://sounds/aero/feed_discovered.mp3"
+			sound.Volume = 5
+			sound:Remove()
+		end
 		insertPlayerEntry(child)
 	end
 end)
@@ -1537,9 +1572,9 @@ end
 if IsServerFollowers and not isTenFootInterface then
 	-- spawn so we don't block script
 	spawn(function()
-		local RobloxReplicatedStorage = game:GetService('RobloxReplicatedStorage')
-		RemoveEvent_OnFollowRelationshipChanged = RobloxReplicatedStorage:WaitForChild('FollowRelationshipChanged')
-		RemoteFunc_GetFollowRelationships = RobloxReplicatedStorage:WaitForChild('GetFollowRelationships')
+		local ANORRLReplicatedStorage = game:GetService('RobloxReplicatedStorage')
+		RemoveEvent_OnFollowRelationshipChanged = ANORRLReplicatedStorage:WaitForChild('FollowRelationshipChanged')
+		RemoteFunc_GetFollowRelationships = ANORRLReplicatedStorage:WaitForChild('GetFollowRelationships')
 
 		RemoveEvent_OnFollowRelationshipChanged.OnClientEvent:connect(function(result)
 			setFollowRelationshipsView(result)
@@ -1655,10 +1690,23 @@ local setVisible = function(state, fromTemp)
 	end
 end
 
+local Settings = UserSettings()
+local GameSettings = Settings.GameSettings
+
 Playerlist.ToggleVisibility = function(name, inputState, inputObject)
 	if inputState and inputState ~= Enum.UserInputState.Begin then return end
 	if IsSmallScreenDevice then return end
 	if not playerlistCoreGuiEnabled then return end
+	
+	if GameSettings:IsAeroEnabled() then
+		local sound = Instance.new("Sound", game.CoreGui)
+		sound.SoundId = "arlasset://sounds/aero/menu_command.mp3"
+		sound.Volume = 5
+		sound.Ended:connect(function()
+			sound:Remove()
+		end)
+		sound:Play()
+	end
 
 	isOpen = not isOpen
 

@@ -11,7 +11,7 @@
 #include <QDoubleSpinBox>
 #include <QListWidgetItem>
 
-// Roblox Headers
+// ANORRL Headers
 #include "reflection/Type.h"
 #include "RobloxCustomWidgets.h"
 
@@ -161,6 +161,36 @@ private Q_SLOTS:
 	void updatePropertyValue(QColor selectedColor);
 };
 
+class Color3PropertyItem : public QObject, public PropertyItem
+{
+	Q_OBJECT
+private:
+	PopupLaunchEditor *m_pPopupLaunchEditor;
+	QLineEdit         *m_pProxyLineEdit;
+public:
+
+	Color3PropertyItem(const RBX::Reflection::PropertyDescriptor *pPropertyDescriptor);
+	Color3PropertyItem(PropertyItem* parent, const QString& name);
+
+	QString getTextValue();
+
+	void updateIcon();
+	bool update();
+
+	QWidget* createEditor(QWidget *parent, const QStyleOptionViewItem &option);
+
+	void setEditorData(QWidget *editor);
+	bool customLaunchEditorHook(QMouseEvent* event);
+	void buttonClicked(const QString& buttonName = QString());
+	void setModelData(QWidget *editor);
+	void setModelDataSafe(QWidget *editor);
+
+	int popupLauncherButtonSize();
+
+	private Q_SLOTS:
+	void updatePropertyValue(QColor selectedColor);
+};
+
 class DoubleSpinBoxWidget : public QDoubleSpinBox
 {
 public:
@@ -208,5 +238,38 @@ private:
 	QSlider*			m_Slider;
 
 	QMutex				m_updateMutex;
+};
+
+
+class IntPropertyItem : public QObject, public PropertyItem
+{
+	Q_OBJECT
+
+public:
+
+	IntPropertyItem(const RBX::Reflection::PropertyDescriptor* pPropertyDescriptor);
+	IntPropertyItem(PropertyItem* parent, const QString& name);
+
+	QString getTextValue();
+	QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option);
+	void setEditorData(QWidget* editor);
+	void setModelData(QWidget* editor);
+
+	void updateSpinBox();
+	void updateSlider();
+
+	virtual void setVariantValue(const RBX::Reflection::Variant& value);
+
+	virtual bool eventFilter(QObject* obj, QEvent* evt);
+
+private Q_SLOTS:
+	void onSpinBoxChanged();
+	void onSliderChanged(int value);
+	void onSliderReleased();
+
+private:
+
+	QSpinBox* m_SpinBox;
+	QSlider* m_Slider;
 };
 

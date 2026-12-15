@@ -228,7 +228,21 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
         if ( showEventArg.isEmpty() )
         {
             // can't set window flags in constructor because other ones are appended that we don't want
-            m_splashScreen = new QSplashScreen(this,QPixmap(":/images/RobloxStudioSplash.png"));
+			srand(time(NULL)); // call just once or explode or something
+
+			int numberOfSplashes = 10;
+
+			int randSplashNumber = rand() % numberOfSplashes + 1;
+			if (randSplashNumber <= 0) {
+				randSplashNumber = 1;
+			}
+			if (randSplashNumber > numberOfSplashes) {
+				randSplashNumber = numberOfSplashes;
+			}
+
+			std::string path = RBX::format(":/images/splashes/ANORRLStudioSplash-%s.png", std::to_string(randSplashNumber).c_str());
+
+			m_splashScreen = new QSplashScreen(this, QPixmap(path.c_str()));
 
 #ifdef Q_WS_WIN32
             Qt::WindowFlags flags = Qt::SplashScreen | Qt::FramelessWindowHint;
@@ -294,7 +308,7 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 		RBX::Http robloxRequest(AuthenticationHelper::getLoggedInUserUrl().toStdString());
 		RBX::Http externalRequest("http://www.google.com");
 
-		QSettings retentionData("Roblox", "Retention");
+		QSettings retentionData("ANORRL", "Retention");
 
 		static const char* const kRetentionInstallDateKey = "InstallDate";
 		static const char* const kRetentionLastRunDateKey = "LastRunDate";
@@ -318,7 +332,7 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 		// Following are the different modes launched from website 
 		// (this is required since website conveys 'only' to be launched from Studio but doesn't specify the mode
 		// 1) Build mode: BuildArgument == True (default mode set)
-		// 2) Edit mode: BuildArgument == True && ScriptArgument has edit.ashx
+		// 2) Edit mode: BuildArgument == True && ScriptArgument has edit.slua
 		// 3) Start Page mode: BuildArgument == True && ScriptArgument is empty
 		if (StudioUtilities::containsEditScript(argMap[SharedLauncher::ScriptArgument])
 			|| ((argMap[SharedLauncher::BuildArgument]=="TRUE") && argMap[SharedLauncher::ScriptArgument].isEmpty()))
@@ -403,9 +417,9 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 		{
 			QString label = m_BuildMode == BM_BASIC ? "Basic" : "IDE";
 
-			// Extract everything from scriptArg before ".ashx"
+			// Extract everything from scriptArg before ".slua"
 			int httpIndex = scriptArg.indexOf("http");
-			int ashxIndex = scriptArg.indexOf(".ashx");
+			int ashxIndex = scriptArg.indexOf(".slua");
 			if(httpIndex != -1 && ashxIndex > httpIndex)
 				label += " " + scriptArg.mid(httpIndex, ashxIndex - httpIndex + 5);
 
@@ -1864,10 +1878,10 @@ void RobloxMainWindow::dragEnterEvent(QDragEnterEvent *evt)
 		QString filePath = urlList.at(i).toLocalFile();
 		isValidFileList =
             !filePath.isEmpty() &&
-                (filePath.endsWith(".rbxl", Qt::CaseInsensitive) ||
-                 filePath.endsWith(".rbxlx", Qt::CaseInsensitive) ||
-                 filePath.endsWith(".rbxm", Qt::CaseInsensitive) ||
-                 filePath.endsWith(".rbxmx", Qt::CaseInsensitive));
+                (filePath.endsWith(".arl", Qt::CaseInsensitive) ||
+                 filePath.endsWith(".arlx", Qt::CaseInsensitive) ||
+                 filePath.endsWith(".arlm", Qt::CaseInsensitive) ||
+                 filePath.endsWith(".arlmx", Qt::CaseInsensitive));
 
 		if (!isValidFileList)
 			break;
@@ -1897,7 +1911,7 @@ void RobloxMainWindow::dropEvent(QDropEvent *evt)
 		QString fileName = urlList.at(i).toLocalFile();
 		if (!fileName.isEmpty())
 		{
-			if(fileName.endsWith(".rbxl", Qt::CaseInsensitive) || fileName.endsWith(".rbxlx", Qt::CaseInsensitive))
+			if(fileName.endsWith(".arl", Qt::CaseInsensitive) || fileName.endsWith(".arlx", Qt::CaseInsensitive))
 				handleFileOpen(fileName, IRobloxDoc::IDE);
 			else 
 			{
@@ -1919,10 +1933,10 @@ void RobloxMainWindow::initializeUI()
 {
 
     // Apply the global Roblox Studio style sheet to the entire application.
-    // RobloxStudio.css is where we can tweak and tune the look-and-feel
+    // ANORRLStudio.css is where we can tweak and tune the look-and-feel
     // of the Studio UI.  All style overrides that are application-wide
     // should be put there.
-    setStyleSheet(QtUtilities::getResourceFileText(":/RobloxStudio.css"));
+    setStyleSheet(QtUtilities::getResourceFileText(":/ANORRLStudio.css"));
     
     // force height so we don't get any resizing when adding and removing controls to the status bar
     statusBar()->setFixedHeight(32);
@@ -1932,16 +1946,16 @@ void RobloxMainWindow::initializeUI()
 
     if ( isRibbonStyle() )
 	{
-        //css = QtUtilities::getResourceFileText(":/RobloxStudioRibbon.css");
+        //css = QtUtilities::getResourceFileText(":/ANORRLStudioRibbon.css");
 	}
 	else
 	{
-        //css = QtUtilities::getResourceFileText(":/RobloxStudio.css");
+        //css = QtUtilities::getResourceFileText(":/ANORRLStudio.css");
 
 		//TODO: Move all these customizations to .ui file
 		menuTools->insertAction(openPluginsFolderAction, screenShotAction);
 #ifdef _WIN32
-		menuTools->insertAction(openPluginsFolderAction, toggleVideoRecordAction);
+//		menuTools->insertAction(openPluginsFolderAction, toggleVideoRecordAction);
 #endif
 
 		menuTools->insertSeparator(openPluginsFolderAction);
@@ -2082,7 +2096,7 @@ void RobloxMainWindow::setupSlots()
 	connect(managePluginsAction, SIGNAL(triggered()), this, SLOT(managePlugins()));	
 	
 	// Help Menu
-	connect(aboutRobloxAction, SIGNAL(triggered()), this, SLOT(about()));
+	connect(aboutANORRLAction, SIGNAL(triggered()), this, SLOT(about()));
 	connect(onlineHelpAction, SIGNAL(triggered()), this, SLOT(onlineHelp()));
     connect(shortcutHelpAction, SIGNAL(triggered()), this, SLOT(shortcutHelp()));
     connect(objectBrowserAction, SIGNAL(toggled(bool)), this, SLOT(openObjectBrowser(bool)));
@@ -2134,9 +2148,9 @@ void RobloxMainWindow::setupSlots()
 		cutAction, copyAction, pasteAction, duplicateSelectionAction, 
 		pasteIntoAction, undoAction, redoAction, playSoloAction, startServerAction, 
 		startPlayerAction, pairRbxDeviceAction, insertModelAction, insertIntoFileAction, 
-		selectionSaveToFileAction, publishToRobloxAction, publishToRobloxAsAction, publishGameAction, publishSelectionToRobloxAction, 
-		saveToRobloxAction, publishAsPluginAction, createNewLinkedSourceAction, advArrowToolAction, toggleAxisWidgetAction, toggle3DGridAction,
-		toggleVideoRecordAction, viewDiagnosticsAction, viewTaskSchedulerAction, viewToolboxAction,
+		selectionSaveToFileAction, publishToANORRLAction, publishToANORRLAsAction, publishGameAction, publishSelectionToANORRLAction, 
+		saveToANORRLAction, publishAsPluginAction, createNewLinkedSourceAction, advArrowToolAction, toggleAxisWidgetAction, toggle3DGridAction,
+		/*toggleVideoRecordAction, */ viewDiagnosticsAction, viewTaskSchedulerAction, viewToolboxAction,
 		viewBasicObjectsAction, viewScriptPerformanceAction, viewObjectExplorerAction,
 		viewPropertiesAction, viewOutputWindowAction, viewContextualHelpAction, viewFindResultsWindowAction, viewScriptAnalysisAction,
         gameExplorerAction, toggleCollisionCheckAction,
@@ -2524,7 +2538,7 @@ bool RobloxMainWindow::handleFileOpen(const QString &fileName, IRobloxDoc::RBXDo
 
     if (FFlag::ReportBuildVSEditMode)
     {
-        RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_STUDIO, "EditMode", script.contains("visit.ashx") ? "Build" : "Edit");
+        RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_STUDIO, "EditMode", script.contains("visit.slua") ? "Build" : "Edit");
     }
 
 	return true;
@@ -2632,7 +2646,7 @@ void RobloxMainWindow::loadApplicationStates()
 	
 	UpdateUIManager::Instance().loadDocksGeometry();
 
-    setCurrentDirectory(settings.value("rbxl_last_directory").toString());
+    setCurrentDirectory(settings.value("arl_last_directory").toString());
 }
 
 /**
@@ -2959,12 +2973,12 @@ void RobloxMainWindow::cloudEditStatusChanged(int placeId, int universeId)
 	QString initScript;
 	if (FFlag::UseBuildGenericGameUrl)
 	{
-		QString pathStr = QString("Game/edit.ashx?PlaceID=%1&upload=%1&testmode=false&universeId=%2").arg(placeId).arg(universeId);
+		QString pathStr = QString("game/edit.slua?PlaceID=%1&upload=%1&testmode=false&universeId=%2").arg(placeId).arg(universeId);
 		initScript = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), pathStr.toStdString()));
 	}
 	else
 	{
-		initScript = QString("%1/Game/edit.ashx?PlaceID=%2&upload=%2&testmode=false&universeId=%3").arg(RobloxSettings::getBaseURL()).arg(placeId).arg(universeId);
+		initScript = QString("%1/game/edit.slua?PlaceID=%2&upload=%2&testmode=false&universeId=%3").arg(RobloxSettings::getBaseURL()).arg(placeId).arg(universeId);
 	}
 
 	handleFileOpen(FFlag::StudioDoublingOnUploadFixEnabled ? "" : fileLocationArg,

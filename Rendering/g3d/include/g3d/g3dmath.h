@@ -169,6 +169,10 @@ inline int iRound(float fValue) {
     return (fValue >= 0) ? int(fValue + 0.5f) : int(fValue - 0.5f);
 }
 
+inline long long llRound(double fValue) {
+    return (fValue >= 0) ? (long long)(fValue + 0.5) : (long long)(fValue - 0.5);
+}
+
 /**
  Returns a random number uniformly at random between low and hi
  (inclusive).

@@ -378,7 +378,7 @@ void DebuggerClientManager::displayBreakOnErrorDialog()
 		{
 			// Create Dialog Box
 			RBX::Scripting::DebuggerManager::singleton();
-			std::string labelMessage = std::string("The Roblox Lua Debugger caught an error and will now take you to the exception in the script.") + 
+			std::string labelMessage = std::string("The ANORRL Lua Debugger caught an error and will now take you to the exception in the script.") + 
 				"\n\n You can modify this behavior, when a script is open, by going to the Script Menu tab and changing the 'Break On Error' settings. \n";
 			QtUtilities::RBXConfirmationMessageBox msgBox(
 				QObject::tr(labelMessage.c_str()),

@@ -799,7 +799,7 @@ void DeclarationView::constructView(std::string& decl, std::string& owner, bool 
 	if(bRestricted)
 	{
 		fullText.append("<p style=\"color: Red; display: none\">");
-		fullText.append("<b>Roblox Preliminary: </b>This item is under development and is currently restricted for use by Roblox Admins only.</p>");
+		fullText.append("<b>Roblox Preliminary: </b>This item is under development and is currently restricted for use by ANORRL Admins only.</p>");
 	}
 
 	if(bDeprecated)

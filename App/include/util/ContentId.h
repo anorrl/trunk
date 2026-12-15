@@ -53,8 +53,8 @@ namespace RBX {
 		std::string getUnConvertedAssetName() const;
 
 		bool isNull() const { return id.size()==0; }
-		bool isAsset() const { return id.compare(0, 11, "rbxasset://") == 0; }
-		bool isAssetId() const { return id.compare(0, 13, "rbxassetid://") == 0; }
+		bool isAsset() const { return id.compare(0, 11, "arlasset://") == 0; }
+		bool isAssetId() const { return id.compare(0, 13, "arlassetid://") == 0; }
 		bool isHttp() const { return id.compare(0, 4, "http") == 0; }
 		bool isFile() const { return id.compare(0, 7, "file://") == 0; }
 		bool isRbxHttp() const { return id.compare(0, 10, "rbxhttp://") == 0; }

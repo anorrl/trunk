@@ -305,7 +305,7 @@ namespace RBX
 	bool FlyweightService::isChildData(shared_ptr<RBX::Instance> childData)
 	{
 		if (shared_ptr<RBX::BinaryStringValue> bStrValue = RBX::Instance::fastSharedDynamicCast<RBX::BinaryStringValue>(childData))
-			if (strncmp(bStrValue->getValue().value().c_str(), "<roblox", 6) == 0)
+			if (strncmp(bStrValue->getValue().value().c_str(), "<anorrl", 6) == 0)
 				return true;
 		return false;
 	}

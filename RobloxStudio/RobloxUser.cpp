@@ -7,7 +7,7 @@
 #include "RobloxUser.h"
 
 // Roblox headers
-#include "Rbx/debug.h"
+#include "rbx/Debug.h"
 
 // Roblox Studio headers
 #include "RobloxCookieJar.h"
@@ -15,9 +15,11 @@
 #include "RobloxNetworkReply.h"
 #include "RobloxSettings.h"
 #include "AuthenticationHelper.h"
+#include "RobloxMainWindow.h"
+#include "UpdateUIManager.h"
 
-#include "Util/RobloxGoogleAnalytics.h"
-#include "V8DataModel/Stats.h"
+#include "v8datamodel/Stats.h"
+#include "v8xml/WebParser.h"
 
 RobloxUser& RobloxUser::singleton()
 {
@@ -27,48 +29,57 @@ RobloxUser& RobloxUser::singleton()
 
 RobloxUser::RobloxUser()
 	: m_webKitUserId(-1)
+	, m_webKitUserName("")
 {
     connect(&AuthenticationHelper::Instance(), SIGNAL(authenticationChanged(bool)), this, SLOT(onAuthenticationChanged(bool)));
 }
 
 RobloxUser::~RobloxUser()
 {
-	m_webKitUserIDQuery.get();
+	m_webKitUserInfoQuery.get();
 }
 
 void RobloxUser::init()
 {
 	if (m_webKitUserId == -1)
-		getWebkitUserId();
+		getWebkitUserInfo();
+	if (m_webKitUserName.length() == 0)
+		getWebkitUserInfo();
 }
 
 // Keep this user up to sync on auth changes
 void RobloxUser::onAuthenticationChanged(bool)
 {
 	m_webKitUserId = -1;
-	getWebkitUserId();
+	m_webKitUserName = "";
+	getWebkitUserInfo();
 }
 
 void RobloxUser::currentUserReplied(RBX::HttpFuture future)
 {
-	try {
-		QString webKitUserIDStr(QString::fromStdString(future.get()));
-		m_webKitUserId = webKitUserIDStr.toInt();
-		RBX::Analytics::setUserId(m_webKitUserId);
-
-		// TODO: remove
-		RBX::RobloxGoogleAnalytics::setUserID(m_webKitUserId);
-	}
-	catch(std::exception&)
+	try
 	{
-		m_webKitUserId = 0;
+		std::string result = future.get();
+		shared_ptr<const RBX::Reflection::ValueTable> v(new RBX::Reflection::ValueTable);
+		RBX::WebParser::parseJSONTable(result, v);
+		m_webKitUserId   = v->at("UserId").cast<int>();
+		m_webKitUserName = v->at("Name").cast<std::string>();
 	}
+	catch (...)
+	{
+		m_webKitUserId = -1;
+		m_webKitUserName = "";
+	}
+
+	// stupid fucking hacking because studio is a FAGGOT.
+	RobloxMainWindow& mainWindow = UpdateUIManager::Instance().getMainWindow();
+	mainWindow.updateUser(m_webKitUserName);
 }
 
-void RobloxUser::getWebkitUserId()
+void RobloxUser::getWebkitUserInfo()
 {
 	std::string url(AuthenticationHelper::getLoggedInUserUrl().toStdString());
-    m_webKitUserIDQuery = RBX::HttpAsync::get(url).then(boost::bind(&RobloxUser::currentUserReplied, this, _1));
+    m_webKitUserInfoQuery = RBX::HttpAsync::get(url).then(boost::bind(&RobloxUser::currentUserReplied, this, _1));
 }
 
 int RobloxUser::getUserId()
@@ -77,11 +88,25 @@ int RobloxUser::getUserId()
 	{
 		// make sure we are authenticated before querying user id		
 		AuthenticationHelper::Instance().waitForHttpAuthentication();
-		if (!m_webKitUserIDQuery.valid())
-			getWebkitUserId();		
+		if (!m_webKitUserInfoQuery.valid())
+			getWebkitUserInfo();		
 
-		m_webKitUserIDQuery.get();
+		m_webKitUserInfoQuery.get();
 	}
 
 	return m_webKitUserId;
+}
+
+std::string RobloxUser::getUserName() {
+	if (m_webKitUserName.length() == 0 || m_webKitUserName == "")
+	{
+		// make sure we are authenticated before querying user id		
+		AuthenticationHelper::Instance().waitForHttpAuthentication();
+		if (!m_webKitUserInfoQuery.valid())
+			getWebkitUserInfo();		
+
+		m_webKitUserInfoQuery.get();
+	}
+
+	return m_webKitUserName;
 }

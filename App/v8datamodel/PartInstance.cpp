@@ -1,61 +1,60 @@
 /* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
-#include "V8DataModel/PartInstance.h"
-#include "V8DataModel/JointInstance.h"
-#include "V8DataModel/BasicPartInstance.h"
-#include "V8DataModel/TouchTransmitter.h"
-#include "V8DataModel/Workspace.h"
-#include "V8World/Primitive.h"
-#include "V8World/Contact.h"
-#include "V8World/Clump.h"
-#include "V8World/Assembly.h"
-#include "V8World/Mechanism.h"
-#include "V8World/HumanoidStage.h"
-#include "V8World/RigidJoint.h"
-#include "V8World/MotorJoint.h"
-#include "V8World/World.h"
+#include "v8datamodel/PartInstance.h"
+#include "v8datamodel/JointInstance.h"
+#include "v8datamodel/BasicPartInstance.h"
+#include "v8datamodel/TouchTransmitter.h"
+#include "v8datamodel/Workspace.h"
+#include "v8world/Primitive.h"
+#include "v8world/Contact.h"
+#include "v8world/Clump.h"
+#include "v8world/Assembly.h"
+#include "v8world/Mechanism.h"
+#include "v8world/HumanoidStage.h"
+#include "v8world/RigidJoint.h"
+#include "v8world/MotorJoint.h"
+#include "v8world/World.h"
 #include "v8world/SpatialFilter.h"
-#include "V8World/Tolerance.h"
-#include "V8Kernel/Body.h"
-#include "V8Kernel/Connector.h"
-#include "V8Kernel/Kernel.h"
-#include "Tool/Dragger.h"
-#include "Tool/ToolsArrow.h"
+#include "v8world/Tolerance.h"
+#include "v8kernel/Body.h"
+#include "v8kernel/Connector.h"
+#include "v8kernel/Kernel.h"
+#include "tool/Dragger.h"
+#include "tool/ToolsArrow.h"
 #include "GfxBase/Adorn.h"
-#include "AppDraw/Draw.h"
-#include "AppDraw/DrawAdorn.h"
-#include "AppDraw/HitTest.h"
-#include "Util/Math.h"
-#include "Util/Color.h"
-#include "util/RobloxGoogleAnalytics.h"
-#include "Network/NetworkOwner.h"
-#include "G3D/CollisionDetection.h"
+#include "appdraw/Draw.h"
+#include "appdraw/DrawAdorn.h"
+#include "appdraw/HitTest.h"
+#include "util/Math.h"
+#include "util/Color.h"
+#include "network/NetworkOwner.h"
+#include "g3d/CollisionDetection.h"
 #include "v8datamodel/PartCookie.h"
 
 #include "humanoid/Humanoid.h"
 
 #include "GfxBase/GfxPart.h"
 
-#include "Network/Players.h"
-#include "Network/api.h"
+#include "network/Players.h"
+#include "network/api.h"
 #include "v8world/ContactManager.h"
-#include "Network/NetworkOwner.h"
+#include "network/NetworkOwner.h"
 #include "script/ScriptContext.h"
 #include "script/LuaInstanceBridge.h"
 
 DYNAMIC_FASTFLAG(HumanoidFloorPVUpdateSignal)
-DYNAMIC_FASTFLAGVARIABLE(SetUpdateTimeOnClumpChanged, false)
-DYNAMIC_FASTFLAGVARIABLE(SetNetworkOwnerFixAnchoring, false)
-DYNAMIC_FASTFLAGVARIABLE(SetNetworkOwnerFixAnchoring2, false)
-DYNAMIC_FASTFLAGVARIABLE(NetworkOwnershipRuleReplicates, false)
-DYNAMIC_FASTFLAGVARIABLE(LocalScriptSpawnPartAlwaysSetOwner, false)
+DYNAMIC_FASTFLAGVARIABLE(SetUpdateTimeOnClumpChanged, true)
+DYNAMIC_FASTFLAGVARIABLE(SetNetworkOwnerFixAnchoring, true)
+DYNAMIC_FASTFLAGVARIABLE(SetNetworkOwnerFixAnchoring2, true)
+DYNAMIC_FASTFLAGVARIABLE(NetworkOwnershipRuleReplicates, true)
+DYNAMIC_FASTFLAGVARIABLE(LocalScriptSpawnPartAlwaysSetOwner, true)
 
 // Physical Material Properties
-DYNAMIC_FASTFLAGVARIABLE(MaterialPropertiesEnabled, false)
-SYNCHRONIZED_FASTFLAGVARIABLE(MaterialPropertiesNewIsDefault, false)
-SYNCHRONIZED_FASTFLAGVARIABLE(NewPhysicalPropertiesForcedOnAll, false)
-FASTFLAGVARIABLE        (AnchoredSendPositionUpdate, false)
+DYNAMIC_FASTFLAGVARIABLE(MaterialPropertiesEnabled, true)
+SYNCHRONIZED_FASTFLAGVARIABLE(MaterialPropertiesNewIsDefault, true)
+SYNCHRONIZED_FASTFLAGVARIABLE(NewPhysicalPropertiesForcedOnAll, true)
+FASTFLAGVARIABLE        (AnchoredSendPositionUpdate, true)
 
 LOGGROUP(PartInstanceLifetime)
 
@@ -67,6 +66,8 @@ DYNAMIC_FASTFLAGVARIABLE(FixShapeChangeBug, false)
 
 DYNAMIC_FASTFLAGVARIABLE(FixFallenPartsNotDeleted, false)
 DYNAMIC_FASTFLAG(CleanUpInterpolationTimestamps)
+
+DYNAMIC_FASTFLAGVARIABLE(HaveRetroStudsOnParts, false)
 
 namespace
 {
@@ -245,6 +246,7 @@ const PropDescriptor<PartInstance, PhysicalProperties> PartInstance::prop_Custom
 
 // color, transparency, reflectance, anchored, canCollide, locked
 const PropDescriptor<PartInstance, Color3> PartInstance::prop_Color("Color", category_Appearance, &PartInstance::getColor3, &PartInstance::setColor3, PropertyDescriptor::Functionality(PropertyDescriptor::UI));
+const PropDescriptor<PartInstance, Color3uint8> PartInstance::prop_Color3uint8("Color3uint8", category_Appearance, &PartInstance::getColor3uint8, &PartInstance::setColor3uint8);
 const PropDescriptor<PartInstance, BrickColor> PartInstance::prop_BrickColor("BrickColor", category_Appearance, &PartInstance::getColor, &PartInstance::setColor);
 const PropDescriptor<PartInstance, BrickColor> prop_BrickColorDep("brickColor", category_Appearance, &PartInstance::getColor, &PartInstance::setColor, PropertyDescriptor::Attributes::deprecated(PartInstance::prop_BrickColor));
 const EnumPropDescriptor<PartInstance, PartMaterial> PartInstance::prop_renderMaterial("Material", category_Appearance, &PartInstance::getRenderMaterial, &PartInstance::setRenderMaterial);
@@ -265,6 +267,8 @@ const PropDescriptor<PartInstance, Faces> prop_ResizeableFaces("ResizeableFaces"
 const PropDescriptor<PartInstance, int>  prop_ResizeIncrement("ResizeIncrement", category_Behavior, &PartInstance::getResizeIncrement, NULL, PropertyDescriptor::UI);
 const BoundFuncDesc<PartInstance, bool(NormalId, int)> desc_resize(&PartInstance::resize, "Resize", "normalId", "deltaAmount", Security::None);
 const BoundFuncDesc<PartInstance, bool(NormalId, int)> desc_dep_resize(&PartInstance::resize, "resize", "normalId", "deltaAmount", Security::None, Descriptor::Attributes::deprecated(desc_resize));
+
+const BoundFuncDesc<PartInstance, void(SurfaceType)> desc_applyToAllSurfaces(&PartInstance::applyToAllSurfaces, "ApplyToAllSurfaces", "surfaceType", Security::None);
 
 const BoundFuncDesc<PartInstance, shared_ptr<const Instances>()> func_getTouchingParts(&PartInstance::getTouchingParts, "GetTouchingParts", Security::None);
 
@@ -424,7 +428,7 @@ PartInstance::PartInstance(const Vector3& initialSize)
 	, primitive(new Primitive(Geometry::GEOMETRY_BLOCK))
 	, gfxPart(NULL)
 	, cookie(0)
-	, color(BrickColor::defaultColor())
+	, color(BrickColor::defaultColor().color3())
 	, transparency(0.0f)
 	, reflectance(0.0f)
 	, localTransparencyModifier(0.0)
@@ -435,8 +439,10 @@ PartInstance::PartInstance(const Vector3& initialSize)
 {
 	FASTLOG2(FLog::PartInstanceLifetime, "PartInstance created: %p, primitive: %p", this, getPartPrimitive());
     
-	primitive->setSurfaceType(NORM_Y, STUDS);
-	primitive->setSurfaceType(NORM_Y_NEG, INLET);
+	if(DFFlag::HaveRetroStudsOnParts) {
+		primitive->setSurfaceType(NORM_Y, STUDS);
+		primitive->setSurfaceType(NORM_Y_NEG, INLET);
+	}
 	primitive->setSize(initialSize);
 	primitive->setFriction(defaultFriction());
 	primitive->setElasticity(defaultElasticity());
@@ -619,25 +625,12 @@ bool PartInstance::partIsLegacyCustomPhysProperties(const PartInstance* part)
 			 !Math::fuzzyEq(part->getElasticity(), PartInstance::defaultElasticity(), Math::epsilonf())));
 }
 
-
-void convertPartsToNewGANotify(DataModel* dataModel)
-{
-	RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "PartInstance_ConvertToNewPhysicalProp", 	
-				boost::lexical_cast<std::string>(dataModel->getPlaceID()).c_str(), 0, false);
-}
-
 void PartInstance::convertToNewPhysicalPropRecursive(RBX::Instance* instance)
 {
 	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance)) 
 	{
 		if (partIsLegacyCustomPhysProperties(part))
 		{
-			if (DataModel* dm = DataModel::get(part))
-			{
-				static boost::once_flag flag = BOOST_ONCE_INIT;
-				boost::call_once(flag, boost::bind(&convertPartsToNewGANotify, dm));
-			}
-
 			PhysicalProperties defaultProperty = MaterialProperties::getPrimitivePhysicalProperties(part->getPartPrimitive());
 			PhysicalProperties physicalProperty = PhysicalProperties(defaultProperty.getDensity(), part->getFriction(), part->getElasticity());
 			part->setPhysicalProperties(physicalProperty);
@@ -2512,6 +2505,8 @@ bool PartInstance::getNetworkOwnershipAuto()
 	{
 		throw std::runtime_error(statusMessage.c_str());
 	}
+
+	return true;
 }
 
 void PartInstance::setNetworkOwnerScript(shared_ptr<Instance> playerInstance)
@@ -2530,18 +2525,6 @@ void PartInstance::setNetworkOwnerScript(shared_ptr<Instance> playerInstance)
 		{
 			// Do nothing, PLAY SOLO
 			return;
-		}
-		if (DataModel* dm = DataModel::get(this))
-		{
-			static boost::once_flag flag = BOOST_ONCE_INIT;
-			boost::call_once(flag, boost::bind(&RobloxGoogleAnalytics::trackEvent, GA_CATEGORY_GAME, "PartInstance_SetNetworkOwnerScript", 
-				boost::lexical_cast<std::string>(dm->getPlaceID()).c_str(), 0, false));
-
-			if (!player)
-			{
-				boost::call_once(flag, boost::bind(&RobloxGoogleAnalytics::trackEvent, GA_CATEGORY_GAME, "PartInstance_SetNetworkOwnerScript_TOSERVER", 
-					boost::lexical_cast<std::string>(dm->getPlaceID()).c_str(), 0, false));
-			}
 		}
 
 		RBX::SystemAddress ownerAddress;
@@ -2575,13 +2558,6 @@ shared_ptr<Instance> PartInstance::getNetworkOwnerScript()
 	{
 		if(Network::Players::serverIsPresent(this))
 		{
-			if (DataModel* dm = DataModel::get(this))
-			{
-				static boost::once_flag flag = BOOST_ONCE_INIT;
-				boost::call_once(flag, boost::bind(&RobloxGoogleAnalytics::trackEvent, GA_CATEGORY_GAME, "PartInstance_GetNetworkOwnerScript", 
-					boost::lexical_cast<std::string>(dm->getPlaceID()).c_str(), 0, false));
-			}
-
 			RBX::SystemAddress networkOwner = rootPrim->getNetworkOwner();
 			shared_ptr<Instance> player = Network::Players::findPlayerWithAddress(networkOwner, this);
 			return player;
@@ -2760,13 +2736,14 @@ void PartInstance::setReflectance(float value)
 	}
 }
 
-void PartInstance::setColor(BrickColor value)
+void PartInstance::setColor3(Color3 value)
 {
 	if (value != color)
 	{
 		color = value;
 		raisePropertyChanged(prop_BrickColor);
 		raisePropertyChanged(prop_Color);
+		raisePropertyChanged(prop_Color3uint8);
 	}
 }
 
@@ -3051,6 +3028,17 @@ void PartInstance::setSurfaceType(NormalId surfId, SurfaceType type)
 	}
 }
 
+// yeah
+void PartInstance::applyToAllSurfaces(SurfaceType type)
+{
+	this->setSurfaceType(NormalId::NORM_X, type);
+	this->setSurfaceType(NormalId::NORM_X_NEG, type);
+	this->setSurfaceType(NormalId::NORM_Y, type);
+	this->setSurfaceType(NormalId::NORM_Y_NEG, type);
+	this->setSurfaceType(NormalId::NORM_Z, type);
+	this->setSurfaceType(NormalId::NORM_Z_NEG, type);
+}
+
 LegacyController::InputType PartInstance::getInput(NormalId surfId) const
 {
 	return getConstPartPrimitive()->getConstSurfaceData(surfId).inputType;
@@ -3118,11 +3106,12 @@ bool PartInstance::intersectFrustum(const RBX::Frustum& frustum) const
 bool PartInstance::isStandardPart() const
 {
 	// Inlets on bottom, all sides flat, anything on top
-	return (	(getSurfaceType(NORM_Y_NEG) == INLET)
-		&&	(getSurfaceType(NORM_Z_NEG) == NO_SURFACE)
-		&&	(getSurfaceType(NORM_Z) == NO_SURFACE)
-		&&	(getSurfaceType(NORM_X_NEG) == NO_SURFACE)
-		&&	(getSurfaceType(NORM_X) == NO_SURFACE)	);
+	return ((getSurfaceType(NORM_Y_NEG) == (DFFlag::HaveRetroStudsOnParts ? INLET : NO_SURFACE))
+		&& (getSurfaceType(NORM_Z_NEG) == NO_SURFACE)
+		&& (getSurfaceType(NORM_Z) == NO_SURFACE)
+		&& (getSurfaceType(NORM_X_NEG) == NO_SURFACE)
+		&& (getSurfaceType(NORM_X) == NO_SURFACE));
+	
 }
 
 namespace Reflection

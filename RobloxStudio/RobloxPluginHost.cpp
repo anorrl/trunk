@@ -71,7 +71,7 @@ static const char* kFailedToLoadPluginIconIcon = "/textures/ui/CloseButton_dn.pn
 
 FASTFLAG(GoogleAnalyticsTrackingEnabled)
 
-static const char* kPluginFileName = "Plugin.rbxm";
+static const char* kPluginFileName = "Plugin.arlm";
 static const char* kAssetVersionJsonKey = "AssetVersion";
 static const char* kEnabledJsonKey = "Enabled";
 static const char* kPluginSettingsFileName = "settings.json";
@@ -753,8 +753,8 @@ void RobloxPluginHost::doLoadPlugin(RBX::DataModel* dataModel, QString filename)
 void RobloxPluginHost::findAndLoadModelPlugins(RBX::DataModel* dataModel, const QString& srcPath)
 {
 	QStringList extensions;
-	extensions += "*.rbxm";
-	extensions += "*.rbxmx";
+	extensions += "*.arlm";
+	extensions += "*.arlmx";
 
 	QDir srcDir(srcPath);    
 	QFileInfoList fileList = srcDir.entryInfoList(extensions, QDir::Files | QDir::NoDotAndDotDot | QDir::NoSymLinks);

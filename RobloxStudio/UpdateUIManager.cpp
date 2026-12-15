@@ -52,7 +52,7 @@
 #include "RobloxTeamCreateWidget.h"
 
 QString UpdateUIManager::defaultCommands = 
-    "fileOpenAction fileNewAction fileExitAction aboutRobloxAction actionStartPage actionFullScreen "
+    "fileOpenAction fileNewAction fileExitAction aboutANORRLAction actionStartPage actionFullScreen "
     "onlineHelpAction objectBrowserAction instanceDumpAction settingsAction openPluginsFolderAction "
     "fastLogDumpAction filePublishedProjectsAction shortcutHelpAction managePluginsAction switchWindowsMenu resetViewAction __qtn_Quick_Access_Button "
 	"customizeQuickAccessAction viewCommandBarAction fileOpenRecentSavesAction ";
@@ -1179,7 +1179,7 @@ void UpdateUIManager::commonContextMenuActions(QList<QAction *> &commonActions, 
 
 	commonActions.append(NULL);
 	commonActions.append(m_pRobloxMainWindow->selectionSaveToFileAction);
-	commonActions.append(m_pRobloxMainWindow->saveToRobloxAction);
+	commonActions.append(m_pRobloxMainWindow->saveToANORRLAction);
 	commonActions.append(m_pRobloxMainWindow->createNewLinkedSourceAction);
 
 	commonActions.append(m_pRobloxMainWindow->publishAsPluginAction);

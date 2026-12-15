@@ -7,7 +7,7 @@
 
 -------------- SERVICES --------------
 local CoreGui = game:GetService("CoreGui")
-local RobloxGui = CoreGui:WaitForChild("RobloxGui")
+local ANORRLGui = CoreGui:WaitForChild("ANORRLGui")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local PlatformService = nil 
@@ -31,6 +31,19 @@ local GRAPHICS_QUALITY_TO_INT = {
 	["Enum.SavedQualitySetting.QualityLevel9"] = 9,
 	["Enum.SavedQualitySetting.QualityLevel10"] = 10,
 }
+
+local FRAME_RATES = {
+	"30 FPS",
+	"60 FPS",
+	"120 FPS",
+	"144 FPS",
+	"160 FPS",
+	"165 FPS",
+	"180 FPS",
+	"200 FPS",
+	"240 FPS",
+}
+
 local PC_CHANGED_PROPS = {
 	DevComputerMovementMode = true,
 	DevComputerCameraMode = true,
@@ -47,12 +60,12 @@ local MOVEMENT_MODE_KEYBOARDMOUSE_STRING = "Keyboard + Mouse"
 local MOVEMENT_MODE_CLICKTOMOVE_STRING = UserInputService.TouchEnabled and "Tap to Move" or "Click to Move"
 
 ----------- UTILITIES --------------
-local utility = require(RobloxGui.Modules.Settings.Utility)
+local utility = require(ANORRLGui.Modules.Settings.Utility)
 
 ------------ Variables -------------------
-RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-RobloxGui:WaitForChild("Modules"):WaitForChild("Settings"):WaitForChild("SettingsHub")
-local isTenFootInterface = require(RobloxGui.Modules.TenFootInterface):IsEnabled()
+ANORRLGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
+ANORRLGui:WaitForChild("Modules"):WaitForChild("Settings"):WaitForChild("SettingsHub")
+local isTenFootInterface = require(ANORRLGui.Modules.TenFootInterface):IsEnabled()
 local PageInstance = nil
 local LocalPlayer = game.Players.LocalPlayer
 local platform = UserInputService:GetPlatform()
@@ -61,7 +74,7 @@ local overscanScreen = nil
 ----------- CLASS DECLARATION --------------
 
 local function Initialize()
-	local settingsPageFactory = require(RobloxGui.Modules.Settings.SettingsPageFactory)
+	local settingsPageFactory = require(ANORRLGui.Modules.Settings.SettingsPageFactory)
 	local this = settingsPageFactory:CreateNewPage()
 
 	----------- FUNCTIONS ---------------
@@ -71,6 +84,11 @@ local function Initialize()
 		local fullScreenInit = 1
 		if not GameSettings:InFullScreen() then
 			fullScreenInit = 2
+		end
+		
+		local graphicsEnablerInit = 2
+		if GameSettings.SavedQualityLevel == Enum.SavedQualitySetting.Automatic then
+			graphicsEnablerInit = 1
 		end
 
 		this.FullscreenFrame, 
@@ -82,17 +100,37 @@ local function Initialize()
 		this.FullscreenEnabler.IndexChanged:connect(function(newIndex)
 			GuiService:ToggleFullscreen()
 		end)
+
+
+		--[[this.FrameRatesFrame, 
+		this.FrameRatesLabel,
+		this.FrameRatesMode = utility:AddNewRow(this, "Frame Rate Limit", "Selector", FRAME_RATES, settings().Rendering.FrameRateCap.Value + 1)
+		this.FrameRatesMode.IndexChanged:connect(function(newIndex)
+			settings().Rendering.FrameRateCap = newIndex - 1
+		end)]]
 		
 		------------------ Gfx Enabler Selection GUI Setup ------------------
 		this.GraphicsEnablerFrame, 
 		this.GraphicsEnablerLabel,
-		this.GraphicsQualityEnabler = utility:AddNewRow(this, "Graphics Mode", "Selector", {"Automatic", "Manual"}, 1)
+		this.GraphicsQualityEnabler = utility:AddNewRow(this, "Graphics Mode", "Selector", {"Automatic", "Manual"}, graphicsEnablerInit)
 
 		------------------ Gfx Slider GUI Setup  ------------------
 		this.GraphicsQualityFrame, 
 		this.GraphicsQualityLabel,
 		this.GraphicsQualitySlider = utility:AddNewRow(this, "Graphics Quality", "Slider", GRAPHICS_QUALITY_LEVELS, 1)
 		this.GraphicsQualitySlider:SetMinStep(1)
+		
+		------------------ uhmmm loading script dark mode yeah ---------------------
+		
+		local darkModeIndex = 1
+		
+		if GameSettings.LoadingScriptDarkMode then
+			darkModeIndex = 2
+		end 
+		
+		this.DarkModeEnablerFrame, 
+		this.DarkModeEnablerLabel,
+		this.DarkModeEnablerEnabler = utility:AddNewRow(this, "Loading Screen Dark Mode", "Selector", {"Off", "On"}, darkModeIndex)
 
 		------------------------- Connection Setup ----------------------------
 		settings().Rendering.EnableFRM = true
@@ -110,7 +148,7 @@ local function Initialize()
 			elseif newQualityLevel > settings().Rendering:GetMaxQualityLevel() then
 				newQualityLevel = settings().Rendering:GetMaxQualityLevel() - 1
 			end
-
+			
 			GameSettings.SavedQualityLevel = newValue
 			settings().Rendering.QualityLevel = newQualityLevel
 		end
@@ -159,7 +197,11 @@ local function Initialize()
 				setGraphicsToManual( this.GraphicsQualitySlider:GetValue() )
 			end
 		end)
-
+		
+		this.DarkModeEnablerEnabler.IndexChanged:connect(function(newIndex)
+			GameSettings.LoadingScriptDarkMode = newIndex == 2
+		end)
+		
 		-- initialize the slider position
 		if GameSettings.SavedQualityLevel == Enum.SavedQualitySetting.Automatic then
 			this.GraphicsQualitySlider:SetValue(5)
@@ -171,10 +213,10 @@ local function Initialize()
 			else
 				graphicsLevel = GRAPHICS_QUALITY_LEVELS
 			end
-
+			
 			spawn(function()
-				this.GraphicsQualitySlider:SetValue(graphicsLevel)
-				this.GraphicsQualityEnabler:SetSelectionIndex(2)
+			this.GraphicsQualitySlider:SetValue(graphicsLevel)
+			this.GraphicsQualityEnabler:SetSelectionIndex(2)
 			end)
 		end
 	end
@@ -468,16 +510,33 @@ local function Initialize()
 		this.VolumeFrame, 
 		this.VolumeLabel,
 		this.VolumeSlider = utility:AddNewRow(this, "Volume", "Slider", 10, startVolumeLevel)
-
-		local volumeSound = Instance.new("Sound", game.CoreGui.RobloxGui.Sounds)
+		
+		if not game.CoreGui.ANORRLGui:FindFirstChild("Sounds") then
+			Instance.new("Folder", game.CoreGui.ANORRLGui).Name = "Sounds"
+		end
+		
+		local volumeSound = Instance.new("Sound", game.CoreGui.ANORRLGui.Sounds)
 		volumeSound.Name = "VolumeChangeSound"
-		volumeSound.SoundId = "rbxasset://sounds/metalstone2.mp3"
+		volumeSound.SoundId = "arlasset://sounds/uuhhh.mp3"
 
 		this.VolumeSlider.ValueChanged:connect(function(newValue)
 			local soundPercent = newValue/10
 			volumeSound.Volume = soundPercent
 			volumeSound:Play()
 			GameSettings.MasterVolume = soundPercent
+		end)
+		
+		local aeroInit = 1
+		if not GameSettings:IsAeroEnabled() then
+			aeroInit = 2
+		end
+		
+		this.AeroEnablerFrame, 
+		this.AeroEnablerLabel,
+		this.AeroQualityEnabler = utility:AddNewRow(this, "Aero", "Selector", {"On", "Off"}, aeroInit)
+		
+		this.AeroQualityEnabler.IndexChanged:connect(function(newValue)
+			GameSettings.AeroEnabled = newValue == 1
 		end)
 	end
 
@@ -511,12 +570,12 @@ local function Initialize()
 		local showOverscanScreen = function()
 
 			if not overscanScreen then
-				local createOverscanFunc = require(RobloxGui.Modules.OverscanScreen)
-				overscanScreen = createOverscanFunc(RobloxGui)
+				local createOverscanFunc = require(ANORRLGui.Modules.OverscanScreen)
+				overscanScreen = createOverscanFunc(ANORRLGui)
 				overscanScreen:SetStyleForInGame()
 			end
 
-			local MenuModule = require(RobloxGui.Modules.Settings.SettingsHub)
+			local MenuModule = require(ANORRLGui.Modules.Settings.SettingsHub)
  	  		MenuModule:SetVisibility(false, true)
 
  	  		local closedCon = nil
@@ -534,7 +593,7 @@ local function Initialize()
 												Enum.UserInputType.Gamepad1, Enum.UserInputType.Gamepad2,
 												Enum.UserInputType.Gamepad3, Enum.UserInputType.Gamepad4)
 
-			local ScreenManager = require(RobloxGui.Modules.ScreenManager)
+			local ScreenManager = require(ANORRLGui.Modules.ScreenManager)
 			ScreenManager:OpenScreen(overscanScreen)
 
 		end
@@ -567,13 +626,13 @@ local function Initialize()
 	------ TAB CUSTOMIZATION -------
 	this.TabHeader.Name = "GameSettingsTab"
 
-	this.TabHeader.Icon.Image = "rbxasset://textures/ui/Settings/MenuBarIcons/GameSettingsTab.png"
+	this.TabHeader.Icon.Image = "arlasset://textures/ui/Settings/MenuBarIcons/GameSettingsTab.png"
 	if utility:IsSmallTouchScreen() then
 		this.TabHeader.Icon.Size = UDim2.new(0,34,0,34)
 		this.TabHeader.Icon.Position = UDim2.new(this.TabHeader.Icon.Position.X.Scale,this.TabHeader.Icon.Position.X.Offset,0.5,-17)
 		this.TabHeader.Size = UDim2.new(0,125,1,0)
 	elseif isTenFootInterface then
-		this.TabHeader.Icon.Image = "rbxasset://textures/ui/Settings/MenuBarIcons/GameSettingsTab@2x.png"
+		this.TabHeader.Icon.Image = "arlasset://textures/ui/Settings/MenuBarIcons/GameSettingsTab@2x.png"
 		this.TabHeader.Icon.Size = UDim2.new(0,90,0,90)
 		this.TabHeader.Icon.Position = UDim2.new(0,0,0.5,-43)
 		this.TabHeader.Size = UDim2.new(0,280,1,0)
@@ -584,8 +643,8 @@ local function Initialize()
 
 
 	this.TabHeader.Icon.Title.Text = "Settings"
-
-	------ PAGE CUSTOMIZATION -------
+	
+		------ PAGE CUSTOMIZATION -------
 	this.Page.ZIndex = 5
 	
 	return this

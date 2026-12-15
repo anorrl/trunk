@@ -41,7 +41,7 @@ BasePlayerGui::BasePlayerGui()
 	, mouseWasOverGui(false)
 {
 	defaultSelectionImage = RBX::Creatable<Instance>::create<ImageLabel>();
-	defaultSelectionImage->setImage( TextureId("rbxasset://textures/ui/SelectionBox.png") );
+	defaultSelectionImage->setImage( TextureId("arlasset://textures/ui/SelectionBox.png") );
 	defaultSelectionImage->setBackgroundTransparency(1);
 	defaultSelectionImage->setSliceCenter(Rect2D::xyxy(19,19,43,43));
 	defaultSelectionImage->setImageScale(GuiObject::SCALE_SLICED);
@@ -710,6 +710,7 @@ namespace Reflection
 		addPair(StarterGuiService::COREGUI_HEALTHGUI, "Health");
 		addPair(StarterGuiService::COREGUI_BACKPACKGUI, "Backpack");
 		addPair(StarterGuiService::COREGUI_CHATGUI, "Chat");
+		addPair(StarterGuiService::COREGUI_EMOTES, "Emotes");
 		addPair(StarterGuiService::COREGUI_ALL, "All");
 	}
 
@@ -908,7 +909,7 @@ REFLECTION_END();
 
 CoreGuiService::CoreGuiService()
 {
-	setRobloxLocked(true);
+	setANORRLLocked(true);
 	Instance::setName(sCoreGuiService);
 
 	onScreenMessages.resize(MAX_ON_SCREEN_MESSAGES);
@@ -921,8 +922,8 @@ int CoreGuiService::getGuiVersion() const
 void CoreGuiService::createRobloxScreenGui()
 {
 	screenGui = Creatable<RBX::Instance>::create<ScreenGui>();
-	screenGui->setName("RobloxGui");
-	screenGui->setRobloxLocked(true);
+	screenGui->setName("ANORRLGui");
+	screenGui->setANORRLLocked(true);
 	screenGui->setParent(this);
 }
 
@@ -945,7 +946,7 @@ void CoreGuiService::onDescendantAdded(Instance* instance)
 {
 	if(instance)
     {
-		instance->setRobloxLocked(true);
+		instance->setANORRLLocked(true);
     }
 
 	Super::onDescendantAdded(instance);

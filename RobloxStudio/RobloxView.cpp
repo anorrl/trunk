@@ -902,7 +902,7 @@ shared_ptr<const RBX::Instances> RobloxView::handleDropOperation(const QString& 
 
 		insertInstances(x, y, *instances, mouseCommandInvoked, insertMode);
 	}
-	// Catch any invalid asset url being dragged into Roblox Ogre Widget, this can come from different application
+	// Catch any invalid asset url being dragged into ANORRL Ogre Widget, this can come from different application
 	catch (std::exception const& e) 
 	{
 		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, e.what());
@@ -1127,7 +1127,7 @@ void RobloxView::setCursorImage(bool forceShowCursor)
 	m_pQtWrapperWidget->unsetCursor();
 
 	// If we want the default cursor just set with Qt arrow cursor...
-	if (!cursorContent.toString().compare("rbxasset://" + defaultMouseCursorPath))
+	if (!cursorContent.toString().compare("arlasset://" + defaultMouseCursorPath))
 	{
 		setDefaultCursorImage();
 		cursorIsSet = true;
@@ -1785,7 +1785,7 @@ static RBX::ViewBase* createGameWindow(QOgreWidget *pQtWrapperWindow)
 	{
 		RobloxSettings settings;
 		settings.setValue("lastGFXMode", -1);
-		throw std::runtime_error("Your graphics drivers seem to be too old for Roblox to use.\n\nVisit http://www.anorrl.com/drivers for info on how to perform a driver upgrade.");
+		throw std::runtime_error("Your graphics drivers seem to be too old for ANORRL to use.\n\nVisit http://www.anorrl.com/drivers for info on how to perform a driver upgrade.");
 	}
 
 	if(success && pRbxView)

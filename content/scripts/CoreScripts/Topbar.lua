@@ -5,6 +5,7 @@
 ]]
 
 
+
 --[[ CONSTANTS ]]
 
 local TOPBAR_THICKNESS = 36
@@ -13,18 +14,18 @@ local COLUMN_WIDTH = 75
 local NAME_LEADERBOARD_SEP_WIDTH = 2
 
 local FONT_COLOR = Color3.new(1,1,1)
-local TOPBAR_BACKGROUND_COLOR = Color3.new(31/255,31/255,31/255)
+local TOPBAR_BACKGROUND_COLOR = Color3.new(50/255,31/255,60/255)
 local TOPBAR_OPAQUE_TRANSPARENCY = 0
 local TOPBAR_TRANSLUCENT_TRANSPARENCY = 0.5
 
 local HEALTH_BACKGROUND_COLOR = Color3.new(228/255, 236/255, 246/255)
 local HEALTH_RED_COLOR = Color3.new(255/255, 28/255, 0/255)
 local HEALTH_YELLOW_COLOR = Color3.new(250/255, 235/255, 0)
-local HEALTH_GREEN_COLOR = Color3.new(27/255, 252/255, 107/255)
+local HEALTH_GREEN_COLOR = Color3.new(164/255, 69/255, 222/255)
 
 local HEALTH_PERCANTAGE_FOR_OVERLAY = 5 / 100
 
-local HURT_OVERLAY_IMAGE = "http://www.roblox.com/asset/?id=34854607"
+local HURT_OVERLAY_IMAGE = "arlasset://textures/ui/hurtBkg.png"
 
 local DEBOUNCE_TIME = 0.25
 
@@ -66,7 +67,9 @@ while Player == nil do
 	Player = PlayersService.LocalPlayer
 end
 
-local GuiRoot = CoreGuiService:WaitForChild('RobloxGui')
+local GuiRoot = CoreGuiService:WaitForChild('ANORRLGui')
+
+if not GuiRoot:FindFirstChild("Modules") then return nil end
 
 local TenFootInterface = require(GuiRoot.Modules.TenFootInterface)
 local isTenFootInterface = TenFootInterface:IsEnabled()
@@ -134,8 +137,8 @@ local function CreateTopBar()
 	local this = {}
 
 	local playerGuiChangedConn = nil
-
-	local topbarContainer = Util.Create'Frame'{
+	
+	local topbarContainer = Util.Create'ImageLabel'{
 		Name = "TopBarContainer";
 		Size = UDim2.new(1, 0, 0, TOPBAR_THICKNESS);
 		Position = UDim2.new(0, 0, 0, -TOPBAR_THICKNESS);
@@ -146,11 +149,16 @@ local function CreateTopBar()
 		Parent = GuiRoot;
 	};
 
+	if GameSettings:IsAeroEnabled() then
+		topbarContainer.Image = "arlasset://textures/ui/TopBar/aero.png";
+		topbarContainer.ImageTransparency = 0.5;
+	end
+
 	local topbarShadow = Util.Create'ImageLabel'{
 		Name = "TopBarShadow";
 		Size = UDim2.new(1, 0, 0, 3);
 		Position = UDim2.new(0, 0, 1, 0);
-		Image = "rbxasset://textures/ui/TopBar/dropshadow.png";
+		Image = "arlasset://textures/ui/TopBar/dropshadow.png";
 		BackgroundTransparency = 1;
 		Active = false;
 		Visible = false;
@@ -335,6 +343,11 @@ local function createNormalHealthBar()
 		Image = "";
 		BackgroundTransparency = 1;
 	}
+	
+	local userId = Player.userId
+	if userId < 1 then
+		userId = 1
+	end
 
 	local username = Util.Create'TextLabel'{
 		Name = "Username";
@@ -344,6 +357,7 @@ local function createNormalHealthBar()
 		Font = Enum.Font.SourceSansBold;
 		FontSize = Enum.FontSize.Size14;
 		BackgroundTransparency = 1;
+		TextStrokeTransparency = 0.75;
 		TextColor3 = FONT_COLOR;
 		TextYAlignment = Enum.TextYAlignment.Bottom;
 		TextXAlignment = Enum.TextXAlignment.Left;
@@ -662,9 +676,8 @@ end
 --- SETTINGS ---
 local function CreateSettingsIcon(topBarInstance)
 	local MenuModule = nil
-	game.CoreGui.RobloxGui.Modules:WaitForChild("Settings")
-	game.CoreGui.RobloxGui.Modules.Settings:WaitForChild("SettingsHub")
-	MenuModule = require(game.CoreGui.RobloxGui.Modules.Settings.SettingsHub)
+	game.CoreGui.ANORRLGui.Modules:WaitForChild("PauseMenu")
+	MenuModule = require(game.CoreGui.ANORRLGui.Modules.PauseMenu)
 
 	local settingsIconButton = Util.Create'ImageButton'
 	{
@@ -674,6 +687,19 @@ local function CreateSettingsIcon(topBarInstance)
 		AutoButtonColor = false;
 		BackgroundTransparency = 1;
 	}
+	
+	local function getPath(down)
+		local add = ""
+		if down then
+			add = "Down"
+		end
+		if GameSettings:IsAeroEnabled() then
+			return "arlasset://textures/ui/aero/Menu/Hamburger"..add..".png"
+		else
+			return "arlasset://textures/ui/boring/Menu/Hamburger"..add..".png"
+		end
+	end
+
 
 	local settingsIconImage = Util.Create'ImageLabel'
 	{
@@ -681,16 +707,40 @@ local function CreateSettingsIcon(topBarInstance)
 		Size = UDim2.new(0, 32, 0, 25);
 		Position = UDim2.new(0.5, -16, 0.5, -12);
 		BackgroundTransparency = 1;
-		Image = "rbxasset://textures/ui/Menu/Hamburger.png";
+		Image = getPath();
 		Parent = settingsIconButton;
 	};
 
 	local function UpdateHamburgerIcon()
-		if settingsActive then
-			settingsIconImage.Image = "rbxasset://textures/ui/Menu/HamburgerDown.png";
+		settingsIconImage.Image = getPath(settingsActive)
+		if settingsActive and GameSettings:IsAeroEnabled() then
+			settingsIconImage:TweenSizeAndPosition(UDim2.new(0, 33.5, 0, 26.5), UDim2.new(0.5, -17.5, 0.5, -13), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
 		else
-			settingsIconImage.Image = "rbxasset://textures/ui/Menu/Hamburger.png";
+			settingsIconImage:TweenSizeAndPosition(UDim2.new(0, 32, 0, 25), UDim2.new(0.5, -16, 0.5, -12), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
 		end
+		
+		-- something
+	
+		--[[function lerp(initial, final, startTime, duration)
+			return initial + ((final - initial) * ( ( tick() - startTime ) / duration)) 
+		end
+	
+		local num, startTime, dest, duration = nil, tick(), nil, 0.25
+		
+		if settingsActive then
+			num = TOPBAR_THICKNESS
+			dest = 0
+		else
+			num = 0
+			dest = TOPBAR_THICKNESS
+			duration = 0.15
+		end
+		
+		while math.floor(num) ~= dest do
+			num = lerp(num, dest, startTime, duration)
+			Util.SetGUIInsetBounds(0, num, 0,0)
+			wait(0.0001)
+		end]]
 	end
 
 	local function toggleSettings()
@@ -713,6 +763,23 @@ local function CreateSettingsIcon(topBarInstance)
 		topBarInstance:UpdateBackgroundTransparency()
 		UpdateHamburgerIcon()
 	end)
+	
+	settingsIconButton.MouseEnter:connect(function()
+		if GameSettings:IsAeroEnabled() then
+			settingsIconImage:TweenSizeAndPosition(UDim2.new(0, 33.5, 0, 26.5), UDim2.new(0.5, -17.5, 0.5, -13), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		end
+	end)
+	
+	settingsIconButton.MouseLeave:connect(function()
+		if MenuModule:GetVisibility() and GameSettings:IsAeroEnabled() then
+			return
+		end
+		settingsIconImage:TweenSizeAndPosition(UDim2.new(0, 32, 0, 25), UDim2.new(0.5, -16, 0.5, -12), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+	end)
+
+	GameSettings.AeroChanged:connect(function(active)
+		UpdateHamburgerIcon()
+	end)
 
 	return CreateMenuItem(settingsIconButton)
 end
@@ -729,7 +796,7 @@ local function CreateUnreadMessagesNotifier(ChatModule)
 		Size = UDim2.new(0, 18, 0, 18);
 		Position = UDim2.new(1, -12, 0, -4);
 		BackgroundTransparency = 1;
-		Image = "rbxasset://textures/ui/Chat/MessageCounter.png";
+		Image = "arlasset://textures/ui/Chat/MessageCounter.png";
 		Visible = false;
 	};
 
@@ -796,9 +863,23 @@ local function CreateChatIcon()
 	if not chatEnabled then return end
 	
 	local ChatModule = require(GuiRoot.Modules.Chat)
+	
+	local MenuModule = nil
+	game.CoreGui.ANORRLGui.Modules:WaitForChild("PauseMenu")
+	MenuModule = require(game.CoreGui.ANORRLGui.Modules.PauseMenu)
 
 	local bubbleChatIsOn = not PlayersService.ClassicChat and PlayersService.BubbleChat
 	local debounce = 0
+	
+	local openedChat = false
+	
+	local function getPath(image)
+		if GameSettings:IsAeroEnabled() then
+			return "arlasset://textures/ui/aero/Chat/"..image..".png"
+		else
+			return "arlasset://textures/ui/boring/Chat/"..image..".png"
+		end
+	end
 
 	local chatIconButton = Util.Create'ImageButton'
 	{
@@ -815,9 +896,10 @@ local function CreateChatIcon()
 		Size = UDim2.new(0, 28, 0, 27);
 		Position = UDim2.new(0.5, -14, 0.5, -13);
 		BackgroundTransparency = 1;
-		Image = "rbxasset://textures/ui/Chat/Chat.png";
 		Parent = chatIconButton;
+		Image = getPath("Chat");
 	};
+	
 	if not Util.IsTouchDevice() or not GetChatVisibleIconFlag() then
 		local chatCounter = CreateUnreadMessagesNotifier(ChatModule)
 		chatCounter.Parent = chatIconImage;
@@ -825,13 +907,14 @@ local function CreateChatIcon()
 
 	local function updateIcon(down)
 		if down then
-			chatIconImage.Image = "rbxasset://textures/ui/Chat/ChatDown.png";
+			chatIconImage.Image = getPath("ChatDown")
 		else
-			chatIconImage.Image = "rbxasset://textures/ui/Chat/Chat.png";
+			chatIconImage.Image = getPath("Chat")
 		end
 	end
 
 	local function onChatStateChanged(visible)
+		openedChat = visible
 		if not Util.IsTouchDevice() then
 			updateIcon(visible)
 		end
@@ -855,6 +938,9 @@ local function CreateChatIcon()
 	end)
 
 	chatIconButton.MouseButton1Click:connect(function()
+		if MenuModule:GetVisibility() then
+			return
+		end
 		toggleChat()
 	end)
 
@@ -867,6 +953,12 @@ local function CreateChatIcon()
 		end
 		updateIcon(false)
 	end
+	
+	MenuModule.SettingsShowSignal:connect(function(active)
+		if active == openedChat then
+			ChatModule:ToggleVisibility(active)
+		end
+	end)
 
 	if ChatModule.VisibilityStateChanged then
 		ChatModule.VisibilityStateChanged:connect(onChatStateChanged)
@@ -876,6 +968,35 @@ local function CreateChatIcon()
 	if not Util.IsTouchDevice() then
 		ChatModule:ToggleVisibility(true)
 	end
+	
+	chatIconButton.MouseEnter:connect(function()
+		if GameSettings:IsAeroEnabled() then
+			chatIconImage:TweenSizeAndPosition(UDim2.new(0, 29.5, 0, 28.5), UDim2.new(0.5, -15.5, 0.5, -14), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		end
+	end)
+	
+	chatIconButton.MouseLeave:connect(function()
+		if ChatModule:GetVisibility() then
+			return
+		end
+		if GameSettings:IsAeroEnabled() then
+			chatIconImage:TweenSizeAndPosition(UDim2.new(0, 28, 0, 27), UDim2.new(0.5, -14, 0.5, -13), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		end
+	end)
+	
+	GameSettings.AeroChanged:connect(function(active)
+		if not chatIconButton.Parent then
+			return
+		end
+		if not GameSettings:IsAeroEnabled() then
+			chatIconImage:TweenSizeAndPosition(UDim2.new(0, 28, 0, 27), UDim2.new(0.5, -14, 0.5, -13), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		end
+		if MenuModule:GetVisibility() then
+			chatIconImage.Image = getPath("ChatDown")
+		else
+			chatIconImage.Image = getPath("Chat")
+		end
+	end)
 
 	return CreateMenuItem(chatIconButton)
 end
@@ -898,7 +1019,7 @@ local function CreateMobileHideChatIcon()
 		Size = UDim2.new(0, 28, 0, 27);
 		Position = UDim2.new(0.5, -14, 0.5, -13);
 		BackgroundTransparency = 1;
-		Image = "rbxasset://textures/ui/Chat/ToggleChat.png";
+		Image = "arlasset://textures/ui/Chat/ToggleChat.png";
 		Parent = chatHideIconButton;
 	};
 
@@ -907,9 +1028,9 @@ local function CreateMobileHideChatIcon()
 
 	local function updateIcon(down)
 		if down then
-			chatIconImage.Image = "rbxasset://textures/ui/Chat/ToggleChatDown.png";
+			chatIconImage.Image = "arlasset://textures/ui/Chat/ToggleChatDown.png";
 		else
-			chatIconImage.Image = "rbxasset://textures/ui/Chat/ToggleChat.png";
+			chatIconImage.Image = "arlasset://textures/ui/Chat/ToggleChat.png";
 		end
 	end
 
@@ -947,6 +1068,18 @@ local function CreateBackpackIcon()
 		AutoButtonColor = false;
 		BackgroundTransparency = 1;
 	};
+	
+	local function getPath(down)
+		local add = ""
+		if down then
+			add = "Down"
+		end
+		if GameSettings:IsAeroEnabled() then
+			return "arlasset://textures/ui/aero/Backpack/Backpack"..add..".png"
+		else
+			return "arlasset://textures/ui/boring/Backpack/Backpack"..add..".png"
+		end
+	end
 
 	local backpackIconImage = Util.Create'ImageLabel'
 	{
@@ -954,15 +1087,20 @@ local function CreateBackpackIcon()
 		Size = UDim2.new(0, 22, 0, 28);
 		Position = UDim2.new(0.5, -11, 0.5, -14);
 		BackgroundTransparency = 1;
-		Image = "rbxasset://textures/ui/Backpack/Backpack.png";
+		Image = getPath(false);
 		Parent = backpackIconButton;
 	};
 
 	local function onBackpackStateChanged(open)
+		backpackIconImage.Image = getPath(open)
+		if not GameSettings:IsAeroEnabled() then
+			backpackIconImage:TweenSizeAndPosition(UDim2.new(0, 22, 0, 28), UDim2.new(0.5, -11, 0.5, -14), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+			return
+		end
 		if open then
-			backpackIconImage.Image = "rbxasset://textures/ui/Backpack/Backpack_Down.png";
+			backpackIconImage:TweenSizeAndPosition(UDim2.new(0, 23.5, 0, 29.5), UDim2.new(0.5, -12.5, 0.5, -15), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
 		else
-			backpackIconImage.Image = "rbxasset://textures/ui/Backpack/Backpack.png";
+			backpackIconImage:TweenSizeAndPosition(UDim2.new(0, 22, 0, 28), UDim2.new(0.5, -11, 0.5, -14), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
 		end
 	end
 
@@ -979,10 +1117,131 @@ local function CreateBackpackIcon()
 	backpackIconButton.MouseButton1Click:connect(function()
 		BackpackModule:OpenClose()
 	end)
+	
+	backpackIconButton.MouseEnter:connect(function()
+		if GameSettings:IsAeroEnabled() then
+			backpackIconImage:TweenSizeAndPosition(UDim2.new(0, 23.5, 0, 29.5), UDim2.new(0.5, -12.5, 0.5, -15), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		else
+			backpackIconImage:TweenSizeAndPosition(UDim2.new(0, 22, 0, 28), UDim2.new(0.5, -11, 0.5, -14), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		end
+	end)
+		
+	
+	backpackIconButton.MouseLeave:connect(function()
+		if BackpackModule.IsOpen and GameSettings:IsAeroEnabled() then
+			return
+		end
+		backpackIconImage:TweenSizeAndPosition(UDim2.new(0, 22, 0, 28), UDim2.new(0.5, -11, 0.5, -14), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+	end)
+	
+	GameSettings.AeroChanged:connect(function(active)
+		if not active then
+			backpackIconImage:TweenSizeAndPosition(UDim2.new(0, 22, 0, 28), UDim2.new(0.5, -11, 0.5, -14), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		end
+		backpackIconImage.Image = getPath(BackpackModule.IsOpen)
+	end)
 
 	return CreateMenuItem(backpackIconButton)
 end
 --------------
+--- EMOTES ---
+local function CreateEmotesIcon()
+	local MenuModule = nil
+	game.CoreGui.ANORRLGui.Modules:WaitForChild("Emotes")
+	MenuModule = require(game.CoreGui.ANORRLGui.Modules.Emotes)
+	local emotesActive = false
+
+	local emotesIconButton = Util.Create'ImageButton'
+	{
+		Name = "Emotes";
+		Size = UDim2.new(0, 50, 0, TOPBAR_THICKNESS);
+		Image = "";
+		AutoButtonColor = false;
+		BackgroundTransparency = 1;
+	}
+	
+	local function getPath(down)
+		local add = ""
+		if down then
+			add = "Down"
+		end
+		
+		if GameSettings:IsAeroEnabled() then
+			return "arlasset://textures/ui/aero/Emotes/EmotesIcon"..add..".png"
+		else
+			return "arlasset://textures/ui/boring/Emotes/EmotesIcon"..add..".png"
+		end
+	end
+
+
+	local emotesIconImage = Util.Create'ImageLabel'
+	{
+		Name = "EmotesIcon";
+		Size = UDim2.new(0, 22, 0, 25);
+		Position = UDim2.new(0.5, -16, 0.5, -12);
+		BackgroundTransparency = 1;
+		Image = getPath();
+		Parent = emotesIconButton;
+	};
+
+	local function UpdateEmotesIcon()
+		emotesIconImage.Image = getPath(emotesActive)
+		if emotesActive and GameSettings:IsAeroEnabled() then
+			emotesIconImage:TweenSizeAndPosition(UDim2.new(0, 23.5, 0, 26.5), UDim2.new(0.5, -17.5, 0.5, -13), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		else
+			emotesIconImage:TweenSizeAndPosition(UDim2.new(0, 22, 0, 25), UDim2.new(0.5, -16, 0.5, -12), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		end
+	end
+
+	local function toggleSettings()
+		if emotesActive == false then
+			emotesActive = true
+		else
+			emotesActive = false
+		end
+
+		MenuModule:ToggleVisibility(emotesActive)
+		UpdateEmotesIcon()
+
+		return emotesActive
+	end
+
+	emotesIconButton.MouseButton1Click:connect(function() toggleSettings() end)
+
+	MenuModule.VisibilityStateChanged:connect(function(active)
+		emotesActive = active
+		UpdateEmotesIcon()
+	end)
+	
+	emotesIconButton.MouseEnter:connect(function()
+		if GameSettings:IsAeroEnabled() then
+			emotesIconImage:TweenSizeAndPosition(UDim2.new(0, 23.5, 0, 26.5), UDim2.new(0.5, -17.5, 0.5, -13), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+		end
+	end)
+	
+	emotesIconButton.MouseLeave:connect(function()
+		if MenuModule:GetVisibility() and GameSettings:IsAeroEnabled() then
+			return
+		end
+		emotesIconImage:TweenSizeAndPosition(UDim2.new(0, 22, 0, 25), UDim2.new(0.5, -16, 0.5, -12), Enum.EasingDirection.InOut, Enum.EasingStyle.Quart, 0.15, true)
+	end)
+
+	GameSettings.AeroChanged:connect(function(active)
+		UpdateEmotesIcon()
+	end)
+	
+	local settingsModule = nil
+	game.CoreGui.ANORRLGui.Modules:WaitForChild("PauseMenu")
+	settingsModule = require(game.CoreGui.ANORRLGui.Modules.PauseMenu)
+	settingsModule.SettingsShowSignal:connect(function(active)
+		if not active then
+			MenuModule:ToggleVisibility(false)
+		end
+	end)
+
+	return CreateMenuItem(emotesIconButton)
+end
+------------
 
 ----- Stop Recording --
 local function CreateStopRecordIcon()
@@ -1002,7 +1261,7 @@ local function CreateStopRecordIcon()
 		Size = UDim2.new(0, 28, 0, 28);
 		Position = UDim2.new(0.5, -14, 0.5, -14);
 		BackgroundTransparency = 1;
-		Image = "rbxasset://textures/ui/RecordDown.png";
+		Image = "arlasset://textures/ui/RecordDown.png";
 		Parent = stopRecordIconButton;
 	};
 
@@ -1027,7 +1286,7 @@ local function CreateShiftLockIcon()
 		Size = UDim2.new(0, 31, 0, 31);
 		Position = UDim2.new(0.5, -15, 0.5, -15);
 		BackgroundTransparency = 1;
-		Image = "rbxasset://textures/ui/ShiftLock/ShiftLock.png";
+		Image = "arlasset://textures/ui/ShiftLock/ShiftLock.png";
 		Parent = shiftlockIconButton;
 	};
 
@@ -1035,10 +1294,10 @@ local function CreateShiftLockIcon()
 	shiftlockIconButton.MouseButton1Click:connect(function()
 		if shiftlockActive == false then
 			shiftlockActive = true
-			shiftlockIconLabel.Image = "rbxasset://textures/ui/ShiftLock/ShiftLockDown.png";
+			shiftlockIconLabel.Image = "arlasset://textures/ui/ShiftLock/ShiftLockDown.png";
 		else
 			shiftlockActive = false
-			shiftlockIconLabel.Image = "rbxasset://textures/ui/ShiftLock/ShiftLock.png";
+			shiftlockIconLabel.Image = "arlasset://textures/ui/ShiftLock/ShiftLock.png";
 		end
 	end)
 
@@ -1054,6 +1313,7 @@ local settingsIcon = nil
 local chatIcon = nil
 local mobileShowChatIcon = nil
 local backpackIcon = nil
+local emotesIcon = nil
 local shiftlockIcon = nil
 local nameAndHealthMenuItem = nil
 local leaderstatsMenuItem = nil
@@ -1068,6 +1328,7 @@ settingsIcon = CreateSettingsIcon(TopBar)
 chatIcon = CreateChatIcon()
 mobileShowChatIcon = Util.IsTouchDevice() and CreateMobileHideChatIcon()
 backpackIcon = CreateBackpackIcon()
+emotesIcon = CreateEmotesIcon()
 shiftlockIcon = nil --CreateShiftLockIcon()
 nameAndHealthMenuItem = CreateUsernameHealthMenuItem()
 leaderstatsMenuItem = CreateLeaderstatsMenuItem()
@@ -1075,6 +1336,17 @@ stopRecordingIcon = CreateStopRecordIcon()
 
 LeftMenubar = CreateMenuBar('Left')
 RightMenubar = CreateMenuBar('Right')
+
+local function UpdateAeroLook(active)
+	local topbar = TopBar:GetInstance()
+	if active then
+		topbar.ImageTransparency = 0.5
+		topbar.Image = "arlasset://textures/ui/TopBar/aero.png"
+	else
+		topbar.ImageTransparency = 1
+		topbar.Image = ""
+	end
+end
 
 -- Set Item Orders
 LEFT_ITEM_ORDER = {}
@@ -1092,10 +1364,13 @@ end
 if backpackIcon then
 	LEFT_ITEM_ORDER[backpackIcon] = 4
 end
-if shiftlockIcon then
-	LEFT_ITEM_ORDER[shiftlockIcon] = 5
+if emotesIcon then
+	LEFT_ITEM_ORDER[emotesIcon] = 5
 end
-LEFT_ITEM_ORDER[stopRecordingIcon] = 6
+if shiftlockIcon then
+	LEFT_ITEM_ORDER[shiftlockIcon] = 6
+end
+LEFT_ITEM_ORDER[stopRecordingIcon] = 7
 
 RIGHT_ITEM_ORDER = {}
 if leaderstatsMenuItem then
@@ -1137,6 +1412,15 @@ local function OnCoreGuiChanged(coreGuiType, enabled)
 				AddItemInOrder(LeftMenubar, backpackIcon, LEFT_ITEM_ORDER)
 			else
 				LeftMenubar:RemoveItem(backpackIcon)
+			end
+		end
+	end
+	if coreGuiType == Enum.CoreGuiType.Emotes or coreGuiType == Enum.CoreGuiType.All then
+		if emotesIcon then
+			if enabled then
+				AddItemInOrder(LeftMenubar, emotesIcon, LEFT_ITEM_ORDER)
+			else
+				LeftMenubar:RemoveItem(emotesIcon)
 			end
 		end
 	end
@@ -1215,8 +1499,6 @@ if nameAndHealthMenuItem and topbarEnabled and not isTenFootInterface then
 	AddItemInOrder(RightMenubar, nameAndHealthMenuItem, RIGHT_ITEM_ORDER)
 end
 
-
-
 local gameOptions = settings():FindFirstChild("Game Options")
 if gameOptions and not isTenFootInterface then
 	local success, result = pcall(function()
@@ -1259,5 +1541,11 @@ topBarEnabledChanged()
 GameSettings.Changed:connect(OnGameSettingsChanged)
 Player.Changed:connect(OnPlayerChanged)
 
+local lastAeroEnabled = GameSettings:IsAeroEnabled()
 
-
+while wait(0.1) do
+	if lastAeroEnabled ~= GameSettings:IsAeroEnabled() then
+		lastAeroEnabled = GameSettings:IsAeroEnabled()
+		UpdateAeroLook(lastAeroEnabled)
+	end
+end

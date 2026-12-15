@@ -1,16 +1,17 @@
 /* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
-#include "V8Tree/Instance.h"
-#include "RbxAssert.h"
-#include "V8Xml/Serializer.h"
-#include "V8Tree/Service.h"
-#include "util/standardout.h"
-#include "V8DataModel/ScriptService.h"
-#include "V8DataModel/DataModel.h"
+#include "v8tree/Instance.h"
+#include "RBXAssert.h"
+#include "v8xml/Serializer.h"
+#include "v8tree/Service.h"
+#include "util/StandardOut.h"
+#include "v8datamodel/ScriptService.h"
+#include "v8datamodel/DataModel.h"
 #include "security/ApiSecurity.h"
 #include "v8datamodel/HackDefines.h"
 #include "VMProtectSDK.h"
+#include "script/LuaInstanceBridge.h"
 
 LOGVARIABLE(InstanceTreeManipulation, 0)
 
@@ -50,9 +51,22 @@ static Reflection::PropDescriptor<Instance, int> prop_dataCost("DataCost", categ
 
 static Reflection::BoundYieldFuncDesc<Instance, shared_ptr<Instance>(std::string)> func_WaitForChild(&Instance::waitForChild, "WaitForChild", "childName", Security::None);
 
+static Reflection::CustomBoundFuncDesc<Instance, shared_ptr<const Instances>()> desc_getDescendants(&Instance::getDescendants, "GetDescendants", Security::None);
+
+// FindFirstAncestor         x
+// FindFirstAncestorOfClass  x
+// FindFirstAncestorWhichIsA x
+static Reflection::BoundFuncDesc<Instance, shared_ptr<Instance>(std::string)> findFirstAncestor        (&Instance::findFirstAncestorByName2,  "FindFirstAncestor",         "name",      Security::None);
+static Reflection::BoundFuncDesc<Instance, shared_ptr<Instance>(std::string)> findFirstAncestorOfClass (&Instance::findFirstAncestorOfClass,  "FindFirstAncestorOfClass",  "className", Security::None);
+static Reflection::BoundFuncDesc<Instance, shared_ptr<Instance>(std::string)> findFirstAncestorWhichIsA(&Instance::findFirstAncestorWhichIsA, "FindFirstAncestorWhichIsA", "className", Security::None);
+
+// FindFirstChildWhichIsA    x
+static Reflection::BoundFuncDesc<Instance, shared_ptr<Instance>(std::string)> func_findFirstChildOfClass(&Instance::findFirstChildOfClass, "FindFirstChildOfClass", "className", Security::None);
+static Reflection::BoundFuncDesc<Instance, shared_ptr<Instance>(std::string, bool)> func_findFirstChildWhichIsA(&Instance::findFirstChildWhichIsA, "FindFirstChildWhichIsA", "className", "recursive", false, Security::None);
+
 const Reflection::PropDescriptor<Instance, std::string> Instance::desc_Name("Name", category_Data, &Instance::getName, &Instance::setName);
 const Reflection::RefPropDescriptor<Instance, Instance> Instance::propParent("Parent", category_Data, &Instance::getParentDangerous, &Instance::setParent, Reflection::PropertyDescriptor::UI);
-const Reflection::PropDescriptor<Instance, bool> Instance::propRobloxLocked("RobloxLocked", category_Data, &Instance::getRobloxLocked, &Instance::setRobloxLocked, Reflection::PropertyDescriptor::SCRIPTING, Security::Plugin);
+const Reflection::PropDescriptor<Instance, bool> Instance::propANORRLLocked("ANORRLLocked", category_Data, &Instance::getANORRLLocked, &Instance::setANORRLLocked, Reflection::PropertyDescriptor::SCRIPTING, Security::Plugin);
 
 Reflection::EventDesc<
 	Instance, 
@@ -361,6 +375,26 @@ Instance* Instance::findFirstChildByNameRecursive(const std::string& findName)
 	return NULL;
 }
 
+Instance* Instance::findFirstChildWhichIsATypeRecursive(const std::string& findName)
+{
+	// breadth-first search
+	Instance* child = findFirstChildWhichIsAType(findName);
+	if (child != NULL)
+		return child;
+
+	if (!children)
+		return NULL;
+
+	const Instances& c(*children);
+	for (size_t i = 0; i < c.size(); ++i) {
+		child = c[i]->findFirstChildWhichIsATypeRecursive(findName);
+		if (child != NULL)
+			return child;
+	}
+
+	return NULL;
+}
+
 
 const Instance* Instance::findConstFirstChildByName(const std::string& findName) const
 {
@@ -389,6 +423,52 @@ shared_ptr<Instance> Instance::findFirstAncestorOf(const Instance* descendant) c
 }
 
 
+const Instance* Instance::findConstFirstAncestorByName(const std::string& findName) const
+{
+	if (!parent)
+		return NULL;
+
+	if (parent->getName() == findName)
+		return parent;
+
+	return NULL;
+}
+
+
+Instance* Instance::findFirstAncestorByNameRecursive(const std::string& findName)
+{
+	// breadth-first search
+	Instance* ancestor = findFirstAncestorByName(findName);
+	if (ancestor != NULL)
+		return ancestor;
+
+	if (!parent)
+		return NULL;
+
+	return parent->findFirstAncestorByName(findName);
+}
+
+int Instance::getDescendants(lua_State* L)
+{
+	Instances alloc;
+	readDescendants(shared_from(this), alloc);
+	return Lua::ObjectBridge::pushArray(alloc.begin(), alloc.end(), L);
+}
+
+void Instance::readDescendants(shared_ptr<Instance> inst, Instances& instances)
+{
+	const copy_on_write_ptr<Instances>& children = inst->getChildren();
+	if (children)
+	{
+		boost::shared_ptr<const Instances> c(children.read());
+		Instances::const_iterator end = c->end();
+		for (Instances::const_iterator iter = c->begin(); iter != end; ++iter)
+		{
+			instances.push_back(*iter);
+			if ((*iter)->getChildren()) readDescendants(*iter, instances);
+		}
+	}
+}
 
 ChildAdded::ChildAdded(Instance* child):child(shared_from(child)) 
 {
@@ -577,7 +657,7 @@ bool Instance::setParentInternal(Instance* newParent, bool ignoreLock)
     checkRbxCaller<kCallCheckCallArg, callCheckSetBasicFlag<HATE_RETURN_CHECK> >(thisFunction);    
 
 	// signals for the child being added
-#if !defined(RBX_RCC_SECURITY) && !defined(RBX_STUDIO_BUILD) && !defined(_NOOPT) && !defined(_DEBUG) && defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
+#if !defined(ARL_ACC_SECURITY) && !defined(ARL_STUDIO_BUILD) && !defined(_NOOPT) && !defined(_DEBUG) && (defined(_WIN32) || defined(__linux__))
     bool detectedExploit = false;
 #endif
 	if (newParent != NULL)
@@ -592,7 +672,7 @@ bool Instance::setParentInternal(Instance* newParent, bool ignoreLock)
 
 		checkParentWaitingForChildren();
 	}
-#if !defined(RBX_RCC_SECURITY) && !defined(RBX_STUDIO_BUILD) && !defined(_NOOPT) && !defined(_DEBUG) && defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
+#if !defined(ARL_ACC_SECURITY) && !defined(ARL_STUDIO_BUILD) && !defined(_NOOPT) && !defined(_DEBUG) && (defined(_WIN32) || defined(__linux__))
     else
     {
         detectedExploit = (detectDllByExceptionChainStack<4>(&newParent, RBX::Security::kCheckDefault) != 0);
@@ -605,7 +685,7 @@ bool Instance::setParentInternal(Instance* newParent, bool ignoreLock)
 
 	raiseChanged(propParent);
 
-#if !defined(RBX_RCC_SECURITY) && !defined(RBX_STUDIO_BUILD) && !defined(_NOOPT) && !defined(_DEBUG) && defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
+#if !defined(ARL_ACC_SECURITY) && !defined(ARL_STUDIO_BUILD) && !defined(_NOOPT) && !defined(_DEBUG) && (defined(_WIN32) || defined(__linux__))
     if (detectedExploit)
     {
         VMProtectBeginVirtualization(NULL);
@@ -846,7 +926,7 @@ Instance::Instance()
 	,name("Instance")
 	,archivable(true)
 	,isParentLocked(false)
-	,robloxLocked(false)
+	,anorrlLocked(false)
 	,isSettingParent(false)
 {
 }
@@ -856,7 +936,7 @@ Instance::Instance(const char* name)
 	,name(name)
 	,archivable(true)
 	,isParentLocked(false)
-	,robloxLocked(false)
+	,anorrlLocked(false)
 	,isSettingParent(false)
 {
 }
@@ -923,13 +1003,13 @@ void Instance::setName(const std::string& value)
 	}
 }
 
-void Instance::setRobloxLocked(bool value)
+void Instance::setANORRLLocked(bool value)
 {
-	if(robloxLocked != value){
-		robloxLocked = value;
-		raisePropertyChanged(propRobloxLocked);
+	if(anorrlLocked != value){
+		anorrlLocked = value;
+		raisePropertyChanged(propANORRLLocked);
 	}
-    void (Instance::* thisFunction)(bool) = &Instance::setRobloxLocked;
+    void (Instance::* thisFunction)(bool) = &Instance::setANORRLLocked;
     checkRbxCaller<kCallCheckCodeOnly, callCheckSetApiFlag<kRbxLockedApiOffset> >(
         reinterpret_cast<void*>((void*&)(thisFunction)));
 }

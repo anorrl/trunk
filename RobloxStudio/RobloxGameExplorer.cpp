@@ -826,7 +826,7 @@ bool UniverseSettings::isLoadedAndParsed() const
 
 bool UniverseSettings::hasRootPlace()
 {
-	return properties.get<int>("RootPlace");
+	return properties.get<int>("RootPlace") != NULL;
 }
 
 int UniverseSettings::rootPlaceId()
@@ -3361,8 +3361,8 @@ void RobloxGameExplorer::checkRowForNameUpdate(EntityCategory category, QStandar
 					if (RobloxIDEDoc* ideDoc = RobloxDocManager::Instance().getPlayDoc())
 					{
 						QStringList list;
-						list.push_back(QString("rbxgameasset://%1").arg(QString::fromStdString(oldName.get())));
-						list.push_back(QString("rbxgameasset://%1").arg(newName));
+						list.push_back(QString("arlgameasset://%1").arg(QString::fromStdString(oldName.get())));
+						list.push_back(QString("arlgameasset://%1").arg(newName));
 						ideDoc->forceReloadImages(list);
 					}
 				}

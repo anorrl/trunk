@@ -13,7 +13,7 @@
     <addaction name="pasteAction" visible="false" />
     <addaction name="duplicateSelectionAction" visible="false" />
   </QuickAccessBar>
-  <SystemButton name="File" icon=":/images/RobloxStudio.png" tooltipicon=":/RibbonBar/images/Studio Ribbon Icons/roblox.png" tooltip="Click here to open, save or publish,&#xA;and to see everything else you can &#xA;do with the document">
+  <SystemButton name="File" icon=":/images/ANORRLStudio.png" tooltipicon=":/RibbonBar/images/Studio Ribbon Icons/anorrl.png" tooltip="Click here to open, save or publish,&#xA;and to see everything else you can &#xA;do with the document">
     <SystemPopup>
       <addaction name="fileNewAction"/>
       <addaction name="fileOpenAction"/>
@@ -22,9 +22,9 @@
       <addseparator />
       <addaction name="fileSaveAction"/>
       <addaction name="fileSaveAsAction"/>
-      <addaction name="publishToRobloxAction"/>
-      <addaction name="publishToRobloxAsAction"/>
-      <addaction name="publishSelectionToRobloxAction"/>
+      <addaction name="publishToANORRLAction"/>
+      <addaction name="publishToANORRLAsAction"/>
+      <addaction name="publishSelectionToANORRLAction"/>
       <addaction name="downloadPlaceCopyAction"/>
       <addseparator />
       <submenu name="Advanced">
@@ -35,7 +35,7 @@
         <addaction name="fastLogDumpAction"/>
       </submenu>
       <addseparator />
-      <addaction name="aboutRobloxAction"/>
+      <addaction name="aboutANORRLAction"/>
       <addaction name="onlineHelpAction"/>
       <addaction name="settingsAction"/>
     </SystemPopup>
@@ -293,7 +293,7 @@
         <addaction name="cleanupServersAndPlayersAction" style="textundericon" text="Cleanup" icon=":/RibbonBar/images/Studio 2.0 icons/32x32/delete_x_32.png"  width="32" height="32"/>
       </Group>
       <Group name ="Emulation">
-        <MenuButton handleMenuTrigger="true" name="emulateDeviceAction" style="textundericon" popupStyle="menubutton" text="Choose Device" tooltip="Emulate roblox as if it were another device" icon=":/RibbonBar/images/RibbonIcons/Test/EmulateComputer.png" width="32" height="32">
+        <MenuButton handleMenuTrigger="true" name="emulateDeviceAction" style="textundericon" popupStyle="menubutton" text="Choose Device" tooltip="Emulate ANORRL as if it were another device" icon=":/RibbonBar/images/RibbonIcons/Test/EmulateComputer.png" width="32" height="32">
           <addaction name="manageEmulationDeviceAction" style="textbesideicon" text="Manage Devices..." icon="images/Studio 2.0 icons/16x16/emulate_device_16.png" width="16" height="16"/>
         </MenuButton>
       </Group>
@@ -313,7 +313,7 @@
         <addseparator visible="false"/>
         <addaction name="viewPropertiesAction" style="textundericon" icon=":/RibbonBar/images/RibbonIcons/View/Properties.png" tooltip="View properties of objects" height="32" width="32"/>
         <addseparator visible="false"/>
-        <addaction name="actionStartPage" style="textbesideicon" icon=":/RibbonBar/images/RibbonIcons/View/Start-Page.png"  tooltip="Login, view places you own, browse your roblox catalog" height="32" width="32"/>
+        <addaction name="actionStartPage" style="textbesideicon" icon=":/RibbonBar/images/RibbonIcons/View/Start-Page.png"  tooltip="Login, view places you own, browse your ANORRL catalog" height="32" width="32"/>
         <addaction name="gameExplorerAction" style="textbesideicon" icon=":/RibbonBar/images/RibbonIcons/View/Explorer.png" tooltip="View Game Explorer" height="32" width="32"/>
         <addaction name="viewToolboxAction" text="Toolbox" style="textbesideicon" icon=":/images/ToolboxIcon.png" tooltip="Insert items from the toolbox" height="32" width="32"/>
         <addseparator visible="false"/>

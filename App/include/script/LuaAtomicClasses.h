@@ -233,7 +233,11 @@ namespace RBX { namespace Lua {
 		static void pushColor3(lua_State *L, const G3D::Color3& color);
 
 	private:
-		static int newColor3(lua_State *L);
+		static int newColor3(lua_State* L);
+		static int newColor3FromRGB(lua_State* L);
+		static int color3ToHSV(lua_State* L);
+		static int newColor3FromHSV(lua_State* L);
+		static int newColor3FromHex(lua_State* L);
 		static const luaL_reg classLibrary[];
 	};
 

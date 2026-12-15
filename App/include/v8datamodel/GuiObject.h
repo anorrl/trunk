@@ -189,6 +189,9 @@ namespace RBX
         bool setAbsoluteRotation(const Rotation2D& value);
 		const Rotation2D& getAbsoluteRotation() const { return absoluteRotation; }
 
+		void setAnchorPoint(Vector2 value);
+		Vector2 getAnchorPoint() const { return anchor; }
+
 		void setBorderSizePixel(int value);
 		int getBorderSizePixel() const { return borderSizePixel; }
 
@@ -340,6 +343,7 @@ namespace RBX
 
 		UDim2 size;
 		UDim2 position;
+		Vector2 anchor;
 
         RotationAngle rotation;
         Rotation2D absoluteRotation;

@@ -32,7 +32,7 @@ namespace RBX
 namespace Graphics
 {
 
-#if defined(RBX_PLATFORM_IOS) || defined(__ANDROID__)
+#if defined(ARL_PLATFORM_IOS) || defined(__ANDROID__)
 static const size_t kTextureCompositorActiveJobs = 2;
 #else
 static const size_t kTextureCompositorActiveJobs = 8;
@@ -45,7 +45,7 @@ static const unsigned int kTextureCompositorDefaultBudget = 8 * 1024 * 1024;
 static const unsigned int kTextureCompositorOrphanedBudgetLimit = 32 * 1024 * 1024;
 static const unsigned int kTextureCompositorOrphanedKeepAlive = 2;
 
-#if defined(RBX_PLATFORM_IOS) || defined(__ANDROID__)
+#if defined(ARL_PLATFORM_IOS) || defined(__ANDROID__)
 // OpenGL blits are really slow on iPad since they go through system memory (~240 ms for 1024x512)
 static const bool kTextureCompositorUseRenderTextures = true;
 
@@ -351,6 +351,9 @@ public:
 
 				context->bindProgram(program.get());
 
+                float offsetAndScale[] = { ld.desc.offsetAndScale.x, ld.desc.offsetAndScale.y, ld.desc.offsetAndScale.z, ld.desc.offsetAndScale.w };
+                context->setConstant(program->getConstantHandle("OffsetAndScale"), offsetAndScale, 1);
+
 				context->bindTexture(0, ld.texture.getTexture().get(), SamplerState(SamplerState::Filter_Linear, SamplerState::Address_Clamp));
 
                 float colorData[] = {ld.desc.color.r, ld.desc.color.g, ld.desc.color.b, (ld.desc.mode == TextureCompositorLayer::Composit_BlitTextureAlphaMagnify4x) ? 4.f : 1.f};
@@ -369,7 +372,7 @@ public:
 private:
     struct LayerData
     {
-        LayerData(): desc(MeshId(), TextureId()), mesh(NULL)
+        LayerData(): desc(MeshId(), TextureId(), RBX::Vector4(0,0,1,1)), mesh(NULL)
         {
         }
         

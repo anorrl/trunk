@@ -25,6 +25,7 @@
     <SccLocalPath>..</SccLocalPath>
     <SccProvider>MSSCCI:Perforce SCM</SccProvider>
     <Keyword>Win32Proj</Keyword>
+    <ProjectName>ACCService</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NoOpt|Win32'" Label="Configuration">
@@ -246,8 +247,8 @@ echo placeholder &gt; "$(ProjectDir)$(OutDir)boost.pdb"
     <ClCompile Include="..\Win\ErrorUploader.cpp" />
     <ClCompile Include="..\Win\LogManager.cpp" />
     <ClCompile Include="OperationalSecurity.cpp" />
-    <ClCompile Include="RCCService.cpp" />
-    <ClCompile Include="RCCServiceSoapServiceImpl.cpp" />
+    <ClCompile Include="ACCService.cpp" />
+    <ClCompile Include="ACCServiceSoapServiceImpl.cpp" />
     <ClCompile Include="stdafx.cpp" />
     <ClCompile Include="ThumbnailGenerator.cpp" />
     <ClCompile Include="..\Win\Tracer.cpp" />
@@ -255,7 +256,7 @@ echo placeholder &gt; "$(ProjectDir)$(OutDir)boost.pdb"
     <ClCompile Include="..\Win\VistaTools.cpp" />
     <ClCompile Include="gSOAP\stdsoap2.cpp" />
     <ClCompile Include="gSOAP\generated\soapC.cpp" />
-    <ClCompile Include="gSOAP\generated\soapRCCServiceSoapService.cpp" />
+    <ClCompile Include="gSOAP\generated\soapACCServiceSoapService.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DummyWindow.h" />
@@ -271,7 +272,7 @@ echo placeholder &gt; "$(ProjectDir)$(OutDir)boost.pdb"
     <ClInclude Include="gSOAP\stdsoap2.h" />
     <ClInclude Include="gSOAP\generated\prototypes.h" />
     <ClInclude Include="gSOAP\generated\soapH.h" />
-    <ClInclude Include="gSOAP\generated\soapRCCServiceSoapService.h" />
+    <ClInclude Include="gSOAP\generated\soapACCServiceSoapService.h" />
     <ClInclude Include="gSOAP\generated\soapStub.h" />
     <ClInclude Include="gSOAP\import\c14n.h" />
     <ClInclude Include="gSOAP\import\dom.h" />
@@ -305,7 +306,7 @@ echo placeholder &gt; "$(ProjectDir)$(OutDir)boost.pdb"
     <None Include="gSOAP\generate.bat" />
     <None Include="gSOAP\soapcpp2.exe" />
     <None Include="gSOAP\wsdl2h.exe" />
-    <None Include="gSOAP\generated\RCCServiceSoap.nsmap" />
+    <None Include="gSOAP\generated\ACCServiceSoap.nsmap" />
     <None Include="Message.mc" />
     <None Include="MSG00001.bin" />
   </ItemGroup>

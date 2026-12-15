@@ -33,7 +33,7 @@ AutoSaveDialog::AutoSaveDialog(QWidget* Parent)
 
     QString text = tr(
         "<font size=4><b>An auto-save recovery file was detected!</b></font><br><br>"
-        "This means that Roblox Studio was not shut down properly and <u><i>may not have saved your data</i></u>!<br><br>"
+        "This means that ANORRL Studio was not shut down properly and <u><i>may not have saved your data</i></u>!<br><br>"
         "Do you want to load the auto-save recovery file?<br>"
         "<ul>"
         "    <li>"
@@ -55,7 +55,7 @@ AutoSaveDialog::AutoSaveDialog(QWidget* Parent)
 
     QString text = tr(
         "<font size=4><font size=6><b>An auto-save recovery file was detected!</b></font><br><br>"
-        "This means that Roblox Studio was not shut down properly and <u><i>may not have saved your data</i></u>!<br><br>"
+        "This means that ANORRL Studio was not shut down properly and <u><i>may not have saved your data</i></u>!<br><br>"
         "Do you want to load the auto-save recovery file?<br>"
         "<ul>"
         "    <li>"
@@ -113,7 +113,7 @@ QStringList AutoSaveDialog::getFileList()
 	FASTLOGS(FLog::AutoSave, "Getting list of AutoSave files in dir %s", AuthoringSettings::singleton().autoSaveDir.absolutePath().toStdString());
 
     const QDir dir(AuthoringSettings::singleton().autoSaveDir);
-    const QStringList entries = dir.entryList(QStringList() << "*.rbxl");
+    const QStringList entries = dir.entryList(QStringList() << "*.arl");
     if ( entries.empty() )
         return list;
 
@@ -161,9 +161,9 @@ void AutoSaveDialog::onOpen()
     {
 		fileName = QFileDialog::getOpenFileName(
 			this, 
-			tr("Open Roblox File"), 
+			tr("Open ANORRL File"), 
 			dir.absolutePath(), 
-			tr("Roblox Places Files (*.rbxl)"));
+			tr("ANORRL Places Files (*.arl)"));
     }
 
 	FASTLOGS(FLog::AutoSave, "AutoSave open: file %s", fileName.toStdString());

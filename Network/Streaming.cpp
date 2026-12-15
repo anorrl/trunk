@@ -439,6 +439,18 @@ RakNet::BitStream& operator << (RakNet::BitStream& stream, const G3D::Color3& va
 	return stream;
 }
 
+RakNet::BitStream& operator << (RakNet::BitStream& stream, const G3D::Color3uint8& value)
+{
+	RBXASSERT_VERY_FAST(G3D::isFinite(value.r));
+	RBXASSERT_VERY_FAST(G3D::isFinite(value.g));
+	RBXASSERT_VERY_FAST(G3D::isFinite(value.b));
+
+	stream.Write(value.r);
+	stream.Write(value.g);
+	stream.Write(value.b);
+	return stream;
+}
+
 namespace Network {
 
 const float brickEpsilon = 0.0005f;
@@ -844,6 +856,20 @@ RakNet::BitStream& operator >> (RakNet::BitStream& stream, BrickColor& value)
 
 template<>
 RakNet::BitStream& operator >> (RakNet::BitStream& stream, G3D::Color3& value)
+{
+	stream >> value.r;
+	stream >> value.g;
+	stream >> value.b;
+
+	RBXASSERT_VERY_FAST(G3D::isFinite(value.r));
+	RBXASSERT_VERY_FAST(G3D::isFinite(value.g));
+	RBXASSERT_VERY_FAST(G3D::isFinite(value.b));
+
+	return stream;
+}
+
+template<>
+RakNet::BitStream& operator >> (RakNet::BitStream& stream, G3D::Color3uint8& value)
 {
 	stream >> value.r;
 	stream >> value.g;

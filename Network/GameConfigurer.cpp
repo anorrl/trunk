@@ -877,7 +877,7 @@ void StudioConfigurer::loadCoreModules()
 
 	shared_ptr<RBX::Folder> moduleScriptFolder = RBX::Creatable<Instance>::create<RBX::Folder>();
 	moduleScriptFolder->setName("Modules");
-	moduleScriptFolder->setRobloxLocked(true);
+	moduleScriptFolder->setANORRLLocked(true);
 	moduleScriptFolder->setParent(RBX::Instance::fastDynamicCast<RBX::Instance>(robloxScreenGui.get()));
 	
 	boost::unordered_map<std::string, ProtectedString> coreModules;
@@ -940,7 +940,7 @@ void StudioConfigurer::loadCoreModules()
 				{
 					shared_ptr<RBX::Folder> newFolder = RBX::Creatable<Instance>::create<RBX::Folder>();
 					newFolder->setName(token);
-					newFolder->setRobloxLocked(true);
+					newFolder->setANORRLLocked(true);
 					if (level == 0)
 					{
 						newFolder->setParent(moduleScriptFolder.get());
@@ -957,7 +957,7 @@ void StudioConfigurer::loadCoreModules()
 
 		moduleScript->setName(name);
 		moduleScript->setSource((*iter).second);
-		moduleScript->setRobloxLocked(true);
+		moduleScript->setANORRLLocked(true);
 
 		moduleScript->setParent(lastFolder.get());
 	}

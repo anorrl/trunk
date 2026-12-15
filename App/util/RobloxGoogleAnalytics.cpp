@@ -201,15 +201,15 @@ namespace RobloxGoogleAnalytics
 		googleAccountPropertyID = accountPropertyID;
 		RBXASSERT(googleAccountPropertyID.length() > 0);
 
-		std::string clientId = GameBasicSettings::singleton().getGoogleAnalyticsClientId();
+/*		std::string clientId = GameBasicSettings::singleton().getGoogleAnalyticsClientId();
 		if (clientId.length() == 0)
 		{
 			// generate and store new client ID
 			clientId = generateClientID();
 			GameBasicSettings::singleton().setGoogleAnalyticsClientId(clientId);
-		}
+		}*/
 
-		googleClientID = clientId;
+		googleClientID = "bullshit";
 		RBXASSERT(googleClientID.length() > 0);
 
 		static boost::scoped_ptr<ThreadPool> tp(new ThreadPool(kNumberThreadPoolThreads, BaseThreadPool::NoAction, maxThreadScheduleSize));

@@ -13,7 +13,7 @@
         <addaction name="pasteAction" visible="false" />
         <addaction name="duplicateSelectionAction" visible="false" />
     </QuickAccessBar>
-    <SystemButton name="File" icon=":/images/RobloxStudio.png" tooltipicon=":/RibbonBar/images/Studio Ribbon Icons/roblox.png" tooltip="Click here to open, save or publish,&#xA;and to see everything else you can &#xA;do with the document">
+    <SystemButton name="File" icon=":/images/ANORRLStudio.png" tooltipicon=":/RibbonBar/images/Studio Ribbon Icons/roblox.png" tooltip="Click here to open, save or publish,&#xA;and to see everything else you can &#xA;do with the document">
         <SystemPopup>
             <addaction name="fileNewAction"/>
             <addaction name="fileOpenAction"/>

@@ -833,7 +833,7 @@ namespace RBX
 		{
 			if (CoreGuiService* cgs = dataModel->find<CoreGuiService>())
 			{
-				if (Instance* parent = cgs->findFirstChildByName("RobloxGui"))
+				if (Instance* parent = cgs->findFirstChildByName("ANORRLGui"))
 				{
 					if (Instance* controlFrame = parent->findFirstChildByName("ControlFrame"))
 					{

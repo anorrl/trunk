@@ -22,7 +22,7 @@ local BACKGROUND_FADE = 0.50
 local BACKGROUND_COLOR = Color3.new(31/255, 31/255, 31/255)
 
 local SLOT_DRAGGABLE_COLOR = Color3.new(49/255, 49/255, 49/255)
-local SLOT_EQUIP_COLOR = Color3.new(90/255, 142/255, 233/255)
+local SLOT_EQUIP_COLOR = Color3.new(142/255, 90/255, 233/255)
 local SLOT_EQUIP_THICKNESS = 0.1 -- Relative
 local SLOT_FADE_LOCKED = 0.50 -- Locked means undraggable
 local SLOT_BORDER_COLOR = Color3.new(1, 1, 1) -- Appears when dragging
@@ -31,8 +31,8 @@ local TOOLTIP_BUFFER = 6
 local TOOLTIP_HEIGHT = 16
 local TOOLTIP_OFFSET = -25 -- From top
 
-local ARROW_IMAGE_OPEN = 'rbxasset://textures/ui/Backpack_Open.png'
-local ARROW_IMAGE_CLOSE = 'rbxasset://textures/ui/Backpack_Close.png'
+local ARROW_IMAGE_OPEN = 'arlasset://textures/ui/Backpack_Open.png'
+local ARROW_IMAGE_CLOSE = 'arlasset://textures/ui/Backpack_Close.png'
 local ARROW_SIZE = UDim2.new(0, 14, 0, 9)
 local ARROW_HOTKEY = Enum.KeyCode.Backquote.Value --TODO: Hookup '~' too?
 local ARROW_HOTKEY_STRING = '`'
@@ -67,10 +67,12 @@ local StarterGui = game:GetService('StarterGui')
 local GuiService = game:GetService('GuiService')
 local CoreGui = game:GetService('CoreGui')
 local ContextActionService = game:GetService('ContextActionService')
-local RobloxGui = CoreGui:WaitForChild('RobloxGui')
-RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-local isTenFootInterface = require(RobloxGui.Modules.TenFootInterface):IsEnabled()
-local utility = require(RobloxGui.Modules.Settings.Utility)
+local ANORRLGui = CoreGui:WaitForChild('ANORRLGui')
+ANORRLGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
+local isTenFootInterface = require(ANORRLGui.Modules.TenFootInterface):IsEnabled()
+local utility = require(ANORRLGui.Modules.Settings.Utility)
+local emotesModule = require(ANORRLGui.Modules.Emotes)
+
 local topbarEnabled = true
 
 if isTenFootInterface then
@@ -117,6 +119,9 @@ local TopBarEnabled = false
 local GamepadEnabled = false -- determines if our gui needs to be gamepad friendly
 
 local lastEquippedSlot = nil
+
+local Settings = UserSettings()
+local GameSettings = Settings.GameSettings
 
 -----------------
 --| Functions |--
@@ -792,6 +797,7 @@ local function OnCharacterAdded(character)
 end
 
 local function OnInputBegan(input, isProcessed)
+	if emotesModule:GetVisibility() then return end
 	-- Pass through keyboard hotkeys when not typing into a TextBox and not disabled (except for the Drop key)
 	if input.UserInputType == Enum.UserInputType.Keyboard and not TextBoxFocused and (WholeThingEnabled or input.KeyCode.Value == DROP_HOTKEY_VALUE) then
 		local hotkeyBehavior = HotkeyFns[input.KeyCode.Value]
@@ -823,8 +829,8 @@ local selectDirection = Vector2.new(0,0)
 local hotbarVisible = false
 
 function unbindAllGamepadEquipActions()
-	ContextActionService:UnbindCoreAction("RBXBackpackHasGamepadFocus")
-	ContextActionService:UnbindCoreAction("RBXCloseInventory")
+	ContextActionService:UnbindCoreAction("ARLBackpackHasGamepadFocus")
+	ContextActionService:UnbindCoreAction("ARLCloseInventory")
 end
 
 local function setHotbarVisibility(visible, isInventoryScreen)
@@ -1031,8 +1037,8 @@ function enableGamepadInventoryControl()
 		end
 	end
 
-	ContextActionService:BindCoreAction("RBXBackpackHasGamepadFocus", noOpFunc, false, Enum.UserInputType.Gamepad1)
-	ContextActionService:BindCoreAction("RBXCloseInventory", goBackOneLevel, false, Enum.KeyCode.ButtonB, Enum.KeyCode.ButtonStart)
+	ContextActionService:BindCoreAction("ARLBackpackHasGamepadFocus", noOpFunc, false, Enum.UserInputType.Gamepad1)
+	ContextActionService:BindCoreAction("ARLCloseInventory", goBackOneLevel, false, Enum.KeyCode.ButtonB, Enum.KeyCode.ButtonStart)
 
 	GuiService.SelectedCoreObject = HotbarFrame:FindFirstChild("1")
 end
@@ -1059,11 +1065,11 @@ end
 
 function gamepadConnected()
 	GamepadEnabled = true
-	GuiService:AddSelectionParent("RBXBackpackSelection", MainFrame)
+	GuiService:AddSelectionParent("ARLBackpackSelection", MainFrame)
 
 	if not gamepadActionsBound then
 		gamepadActionsBound = true
-		ContextActionService:BindCoreAction("RBXHotbarEquip", changeToolFunc, false, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1)
+		ContextActionService:BindCoreAction("ARLHotbarEquip", changeToolFunc, false, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1)
 	end
 
 	if InventoryFrame.Visible then
@@ -1095,11 +1101,11 @@ local function OnCoreGuiChanged(coreGuiType, enabled)
 		if GamepadEnabled then
 			if enabled then
 				gamepadActionsBound = true
-				ContextActionService:BindCoreAction("RBXHotbarEquip", changeToolFunc, false, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1)
+				ContextActionService:BindCoreAction("ARLHotbarEquip", changeToolFunc, false, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1)
 			else
 				disableGamepadInventoryControl()
 				gamepadActionsBound = false
-				ContextActionService:UnbindCoreAction("RBXHotbarEquip")
+				ContextActionService:UnbindCoreAction("ARLHotbarEquip")
 			end
 		end
 	end
@@ -1122,7 +1128,7 @@ pcall(function() TopBarEnabled = settings():GetFFlag('UseInGameTopBar') end)
 -- Make the main frame, which (mostly) covers the screen
 MainFrame = NewGui('Frame', 'Backpack')
 MainFrame.Visible = false
-MainFrame.Parent = RobloxGui
+MainFrame.Parent = ANORRLGui
 
 -- Make the HotbarFrame, which holds only the Hotbar Slots
 HotbarFrame = NewGui('Frame', 'Hotbar')
@@ -1237,9 +1243,9 @@ local function resizeGamepadHintsFrame()
 	end
 end
 
-addGamepadHint("rbxasset://textures/ui/Settings/Help/XButtonDark.png", "rbxasset://textures/ui/Settings/Help/XButtonDark@2x.png", "Remove From Hotbar")
-addGamepadHint("rbxasset://textures/ui/Settings/Help/AButtonDark.png", "rbxasset://textures/ui/Settings/Help/AButtonDark@2x.png", "Select/Swap")
-addGamepadHint("rbxasset://textures/ui/Settings/Help/BButtonDark.png", "rbxasset://textures/ui/Settings/Help/BButtonDark@2x.png", "Close Backpack")
+addGamepadHint("arlasset://textures/ui/Settings/Help/XButtonDark.png", "arlasset://textures/ui/Settings/Help/XButtonDark@2x.png", "Remove From Hotbar")
+addGamepadHint("arlasset://textures/ui/Settings/Help/AButtonDark.png", "arlasset://textures/ui/Settings/Help/AButtonDark@2x.png", "Select/Swap")
+addGamepadHint("arlasset://textures/ui/Settings/Help/BButtonDark.png", "arlasset://textures/ui/Settings/Help/BButtonDark@2x.png", "Close Backpack")
 
 do -- Search stuff
 	local searchFrame = NewGui('Frame', 'Search')
@@ -1395,10 +1401,10 @@ do -- Make the Inventory expand/collapse arrow (unless TopBar)
 			end
 		end
 	end
-
-	local function openClose()
+	
+	local function setVis(open)
 		if not next(Dragging) then -- Only continue if nothing is being dragged
-			InventoryFrame.Visible = not InventoryFrame.Visible
+			InventoryFrame.Visible = open
 			local nowOpen = InventoryFrame.Visible
 			if arrowIcon then
 				arrowIcon.Image = (nowOpen) and ARROW_IMAGE_CLOSE or ARROW_IMAGE_OPEN
@@ -1414,9 +1420,9 @@ do -- Make the Inventory expand/collapse arrow (unless TopBar)
 		if GamepadEnabled then
 			if InventoryFrame.Visible then 
 				local lastInputType = UserInputService:GetLastInputType()
-            			local currentlyUsingGamepad = (lastInputType == Enum.UserInputType.Gamepad1 or lastInputType == Enum.UserInputType.Gamepad2 or
-                                                lastInputType == Enum.UserInputType.Gamepad3 or lastInputType == Enum.UserInputType.Gamepad4)
-    				if currentlyUsingGamepad then
+						local currentlyUsingGamepad = (lastInputType == Enum.UserInputType.Gamepad1 or lastInputType == Enum.UserInputType.Gamepad2 or
+												lastInputType == Enum.UserInputType.Gamepad3 or lastInputType == Enum.UserInputType.Gamepad4)
+					if currentlyUsingGamepad then
 					resizeGamepadHintsFrame()
 					gamepadHintsFrame.Visible = true
 				end    
@@ -1428,19 +1434,36 @@ do -- Make the Inventory expand/collapse arrow (unless TopBar)
 		end
 
 		if InventoryFrame.Visible and GamepadEnabled then
-			ContextActionService:BindCoreAction("RBXRemoveSlot", removeHotBarSlot, false, Enum.KeyCode.ButtonX)
+			ContextActionService:BindCoreAction("ARLRemoveSlot", removeHotBarSlot, false, Enum.KeyCode.ButtonX)
 		elseif GamepadEnabled then
-			ContextActionService:UnbindCoreAction("RBXRemoveSlot")
+			ContextActionService:UnbindCoreAction("ARLRemoveSlot")
 		end
 
 		BackpackScript.IsOpen = InventoryFrame.Visible
 		BackpackScript.StateChanged:Fire(InventoryFrame.Visible)
+	end
+	
+	local function openClose()
 
-		local SettingsHub = require(RobloxGui.Modules.Settings:WaitForChild("SettingsHub"))
+		local SettingsHub = require(ANORRLGui.Modules:WaitForChild("PauseMenu"))
 		if SettingsHub.Instance.Visible then
-			SettingsHub:SetVisibility(false)
+			--SettingsHub:SetVisibility(false)
+			setVis(false)
+		else
+			if GameSettings:IsAeroEnabled() then
+				local sound = Instance.new("Sound", game.CoreGui)
+				sound.SoundId = "arlasset://sounds/aero/menu_command.mp3"
+				sound.Volume = 5
+				sound.Ended:connect(function()
+					sound:Remove()
+				end)
+				sound:Play()
+			end
+			
+			setVis(not InventoryFrame.Visible)
 		end
 	end
+	
 	HotkeyFns[ARROW_HOTKEY] = openClose
 	BackpackScript.OpenClose = openClose -- Exposed
 

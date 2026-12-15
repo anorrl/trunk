@@ -90,7 +90,7 @@ TextureId CharacterMesh::getBaseTextureId() const
 {
 	if(baseTextureAssetId != 0)
 	{
-		return TextureId(RBX::format("rbxassetid://%d", baseTextureAssetId));
+		return TextureId(RBX::format("arlassetid://%d", baseTextureAssetId));
 	}
 	else
 	{
@@ -101,7 +101,7 @@ TextureId CharacterMesh::getOverlayTextureId() const
 {
 	if(overlayTextureAssetId != 0)
 	{
-		return TextureId(RBX::format("rbxassetid://%d", overlayTextureAssetId));
+		return TextureId(RBX::format("arlassetid://%d", overlayTextureAssetId));
 	}
 	else
 	{
@@ -112,7 +112,7 @@ MeshId CharacterMesh::getMeshId() const
 {
 	if(meshAssetId != 0)
 	{
-		return MeshId(RBX::format("rbxassetid://%d", meshAssetId));
+		return MeshId(RBX::format("arlassetid://%d", meshAssetId));
 	}
 	else
 	{

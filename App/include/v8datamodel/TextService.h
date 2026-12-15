@@ -1,7 +1,7 @@
 #pragma once
 
-#include "V8Tree/Service.h"
-#include "V8Tree/Instance.h"
+#include "v8tree/Service.h"
+#include "v8tree/Instance.h"
 #include "GfxBase/Typesetter.h"
 
 namespace RBX {
@@ -66,8 +66,44 @@ namespace RBX {
 			FONT_SOURCESANSBOLD = 4,
 			FONT_SOURCESANSLIGHT = 5,
 			FONT_SOURCESANSITALIC = 6,
+			FONT_ANTIQUE = 7,
+			FONT_ARCADE = 8,
+			FONT_BODONI = 9,
+			FONT_CARTOON = 10,
+			FONT_CODE = 11,
+			FONT_FANTASY = 12,
+			FONT_GARAMOND = 13,
+			FONT_HIGHWAY = 14,
+			FONT_SCIFI = 15,
+			FONT_FINGERPAINT = 16,
 
-			FONT_LAST = 7
+			FONT_COMICSANS = 17,
+			FONT_COMICSANSBOLD = 18,
+			FONT_SILKSCREEN = 19,
+			FONT_PROXIMANOVA = 20,
+
+			FONT_NOTOSANS = 21,
+			FONT_NOTOSANSBOLD = 22,
+
+			FONT_VCR = 23,
+			FONT_DASHHORIZON = 24,
+			FONT_PUNKTYPE = 25,
+
+			FONT_COURIERNEW = 26,
+			FONT_ZENITH = 27,
+			FONT_KOSMOS = 28,
+			
+			FONT_PETSCOP_WIDE = 29,
+			FONT_PETSCOP_HAND = 30,
+			FONT_GOTHAMBLACK = 31,
+			FONT_GOTHAMBOOK = 32,
+			FONT_GOTHAMBOLD = 33,
+			FONT_GOTHAMSEMIBOLD = 34,
+			FONT_EUROSTILEEXTENDEDBLACK = 35,
+			FONT_MINECRAFT = 36,
+			FONT_RADIEREGULAR = 37,
+
+			FONT_LAST
 		};
 
 		static Font FromTextFont(Text::Font font);

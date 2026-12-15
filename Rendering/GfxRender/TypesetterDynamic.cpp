@@ -636,7 +636,7 @@ FASTINTVARIABLE(FontSizePadding, 1)
 			return -1;
 		}
 
-		Vector2 TypesetterDynamic::measure(const std::string& s, float size, const Vector2& availableSpace, bool* textFits) const
+		Vector2 TypesetterDynamic::measure(const std::string& s, float size, const Vector2& availableSpace, bool* textFits = false) const
 		{
             std::vector<unsigned> stringUnicode;
             decodeUTF8(s, &stringUnicode);

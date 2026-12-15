@@ -10,15 +10,15 @@ local HttpService = game:GetService("HttpService")
 local UserInputService = game:GetService("UserInputService")
 
 local CoreGui = game:GetService("CoreGui")
-local RobloxGui = CoreGui:WaitForChild("RobloxGui")
+local ANORRLGui = CoreGui:WaitForChild("ANORRLGui")
 
 ----------- UTILITIES --------------
-local utility = require(RobloxGui.Modules.Settings.Utility)
+local utility = require(ANORRLGui.Modules.Settings.Utility)
 
 
 ----------- VARIABLES --------------
-RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-local isTenFootInterface = require(RobloxGui.Modules.TenFootInterface):IsEnabled()
+ANORRLGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
+local isTenFootInterface = require(ANORRLGui.Modules.TenFootInterface):IsEnabled()
 
 ----------- CONSTANTS --------------
 local HEADER_SPACING = 5
@@ -91,7 +91,7 @@ local function Initialize()
 	local tabSelection = utility:Create'ImageLabel'
 	{
 		Name = "TabSelection",
-		Image = "rbxasset://textures/ui/Settings/MenuBarAssets/MenuSelection.png",
+		Image = "arlasset://textures/ui/Settings/MenuBarAssets/MenuSelection.png",
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(3,1,4,5),
 		Visible = false,
@@ -261,6 +261,8 @@ local function Initialize()
 			ValueChangerInstance.HubRef = this.HubRef
 		end
 	end
+
+	function this:SetActive(bool) end
 
 	return this
 end

@@ -39,6 +39,8 @@ local CHAT_COLORS =
 	BrickColor.new("Bright yellow").Color,
 	BrickColor.new("Light reddish violet").Color,
 	BrickColor.new("Brick yellow").Color,
+	BrickColor.new("Pastel blue").Color,
+	BrickColor.new("Nougat").Color,
 }
 --[[ END OF CONSTANTS ]]
 
@@ -62,6 +64,11 @@ local allowMoveChat = getMoveChatSuccess and moveChatActiveValue
 local getDisableChatBarSuccess, disableChatBarValue = pcall(function() return settings():GetFFlag("SetCoreDisableChatBar") end)
 local allowDisableChatBar = getDisableChatBarSuccess and disableChatBarValue
 
+local Settings = UserSettings()
+local GameSettings = Settings.GameSettings
+
+local emotesModule = nil
+
 --[[ SCRIPT VARIABLES ]]
 
 -- I am not fond of waiting at the top of the script here...
@@ -71,10 +78,11 @@ local Player = PlayersService.LocalPlayer
 local GuiRoot = nil
 if NON_CORESCRIPT_MODE then
 	GuiRoot = Instance.new("ScreenGui")
-	GuiRoot.Name = "RobloxGui"
+	GuiRoot.Name = "ANORRLGui"
 	GuiRoot.Parent = Player:WaitForChild('PlayerGui')
 else
-	GuiRoot = CoreGuiService:WaitForChild('RobloxGui')
+	GuiRoot = CoreGuiService:WaitForChild('ANORRLGui')
+	emotesModule = require(GuiRoot.Modules.Emotes)
 end
 
 local chatRepositioned = false
@@ -251,11 +259,10 @@ do
 	end
 
 	local baseUrl = game:GetService("ContentProvider").BaseUrl:lower()
-	baseUrl = string.gsub(baseUrl,"/m.","/www.") --mobile site does not work for this stuff!
+	baseUrl = string.gsub(baseUrl,"/m.","/anorrl.") --mobile site does not work for this stuff!
 	function Util.GetSecureApiBaseUrl()
 		local secureApiUrl = baseUrl
 		secureApiUrl = string.gsub(secureApiUrl,"http://","https://")
-		secureApiUrl = string.gsub(secureApiUrl,"www","api")
 		return secureApiUrl
 	end
 
@@ -363,6 +370,9 @@ local function CreateChatMessage()
 
 	function this:GetMessageFontSize(settings)
 		return Util.IsSmallScreenSize() and settings.SmallScreenFontSize or settings.FontSize
+		--[[local fontsize = game:GetService("TextService"):GetTextSize("W", settings.FontSize.Value, Enum.Font.NotoSans, Vector2.new(1, 1)).Y
+		print(fontsize)
+		return fontsize]]
 	end
 
 	function this:OnResize()
@@ -674,33 +684,40 @@ local function CreatePlayerChatMessage(settings, playerChatType, sendingPlayer, 
 
 	local function CreateMessageGuiElement()
 		local fontSize = this:GetMessageFontSize(this.Settings)
+		
+		local font = this.Settings.Font		
+		if this.SendingPlayer == Player and this.ReceivingPlayer then
+			font = this.ReceivingPlayer.ChatFont
+		else
+			font = this.SendingPlayer.ChatFont
+		end
 
 		local toMesasgeDisplayText = "To "
 		local toMessageSize = Util.GetStringTextBounds(toMesasgeDisplayText, this.Settings.Font, fontSize)
 		local fromMesasgeDisplayText = "From "
-		local fromMessageSize = Util.GetStringTextBounds(fromMesasgeDisplayText, this.Settings.Font, fontSize)
+		local fromMessageSize = Util.GetStringTextBounds(fromMesasgeDisplayText,  this.Settings.Font, fontSize)
 		local chatTypeDisplayText = this:FormatChatType()
-		local chatTypeSize = chatTypeDisplayText and Util.GetStringTextBounds(chatTypeDisplayText, this.Settings.Font, fontSize) or Vector2.new(0,0)
+		local chatTypeSize = chatTypeDisplayText and Util.GetStringTextBounds(chatTypeDisplayText,  this.Settings.Font, fontSize) or Vector2.new(0,0)
 		local playerNameDisplayText = this:FormatPlayerNameText()
 		local playerNameSize = Util.GetStringTextBounds(playerNameDisplayText, this.Settings.Font, fontSize)
 
-		local singleSpaceSize = Util.GetStringTextBounds(" ", this.Settings.Font, fontSize)
+		local singleSpaceSize = Util.GetStringTextBounds(" ",font, fontSize)
 		local numNeededSpaces = math.ceil(playerNameSize.X / singleSpaceSize.X) + 1
 		local chatMessageDisplayText = string.rep(" ", numNeededSpaces) .. this:FormatMessage()
-		local chatMessageSize = Util.GetStringTextBounds(chatMessageDisplayText, this.Settings.Font, fontSize, UDim2.new(0, 400 - 5 - playerNameSize.X, 0, 1000))
+		local chatMessageSize = Util.GetStringTextBounds(chatMessageDisplayText, font, fontSize, UDim2.new(0, 400 - 5 - playerNameSize.X, 0, 1000))
 
 
 		local playerColor = this.Settings.DefaultMessageTextColor
 		if this.SendingPlayer then
 			if this.PlayerChatType == Enum.PlayerChatType.Whisper then
 				if this.SendingPlayer == Player and this.ReceivingPlayer then
-					playerColor = Util.ComputeChatColor(this.ReceivingPlayer.Name)
+					playerColor = this.ReceivingPlayer.ChatColor --Util.ComputeChatColor(this.ReceivingPlayer.Name)
 				else
-					playerColor = Util.ComputeChatColor(this.SendingPlayer.Name)
+					playerColor = this.SendingPlayer.ChatColor --Util.ComputeChatColor(this.SendingPlayer.Name)
 				end
 			else
 				if this.SendingPlayer.Neutral then
-					playerColor = Util.ComputeChatColor(this.SendingPlayer.Name)
+					playerColor = this.SendingPlayer.ChatColor --Util.ComputeChatColor(this.SendingPlayer.Name)
 				else
 					playerColor = this.SendingPlayer.TeamColor.Color
 				end
@@ -769,7 +786,7 @@ local function CreatePlayerChatMessage(settings, playerChatType, sendingPlayer, 
 					BackgroundTransparency = 1;
 					Position = UDim2.new(0, 0, 0, math.max(0, ((playerNameSize and playerNameSize.Y or 0) - 14)/2) + 2);
 					BorderSizePixel = 0;
-					Image = "rbxasset://textures/ui/chat_teamButton.png";
+					Image = "arlasset://textures/ui/chat_teamButton.png";
 					ImageColor3 = playerColor;
 					Parent = container;
 				}
@@ -788,7 +805,7 @@ local function CreatePlayerChatMessage(settings, playerChatType, sendingPlayer, 
 				TextXAlignment = Enum.TextXAlignment.Left;
 				TextYAlignment = Enum.TextYAlignment.Top;
 				FontSize = fontSize;
-				Font = this.Settings.Font;
+				Font = font;
 				Size = UDim2.new(0, chatTypeSize.X, 0, chatTypeSize.Y);
 				TextStrokeColor3 = this.Settings.TextStrokeColor;
 				TextStrokeTransparency = this.Settings.TextStrokeTransparency;
@@ -861,7 +878,7 @@ local function CreatePlayerChatMessage(settings, playerChatType, sendingPlayer, 
 				TextWrapped = true;
 				TextColor3 = this.Settings.DefaultMessageTextColor;
 				FontSize = fontSize;
-				Font = this.Settings.Font;
+				Font = font;
 				TextStrokeColor3 = this.Settings.TextStrokeColor;
 				TextStrokeTransparency = this.Settings.TextStrokeTransparency;
 				Parent = container;
@@ -979,6 +996,7 @@ local function CreateChatBarWidget(settings)
 				this.SpecialKeyPressedConn = Util.DisconnectEvent(this.SpecialKeyPressedConn)
 				GuiService:AddSpecialKey(Enum.SpecialKey.ChatHotkey)
 				this.SpecialKeyPressedConn = GuiService.SpecialKeyPressed:connect(function(key)
+					if emotesModule and emotesModule:GetVisibility() then return end
 					if key == Enum.SpecialKey.ChatHotkey then
 						this:FocusChatBar()
 					end
@@ -1057,6 +1075,17 @@ local function CreateChatBarWidget(settings)
 			self.WidgetVisible = visible
 			self:CalculateVisibility()
 		end
+		
+		if GameSettings:IsAeroEnabled() then
+			local sound = Instance.new("Sound", game.CoreGui)
+			sound.SoundId = "arlasset://sounds/aero/menu_command.mp3"
+			sound.Volume = 5
+			sound.Ended:connect(function()
+				sound:Remove()
+			end)
+			sound:Play()
+		end
+		
 		if NON_CORESCRIPT_MODE or chatBarDisabled then
 			this.ChatBarContainer.Visible = false
 		end
@@ -1384,7 +1413,7 @@ local function CreateChatBarWidget(settings)
 				TextColor3 = this.Settings.GlobalTextColor;
 				TextXAlignment = Enum.TextXAlignment.Left;
 				TextYAlignment = Enum.TextYAlignment.Top;
-				Font = Enum.Font.SourceSansBold;
+				Font = Enum.Font.NotoSansBold;
 				FontSize = Enum.FontSize.Size18;
 				Parent = chatBarContainer;
 			}
@@ -1411,7 +1440,7 @@ local function CreateChatBarWidget(settings)
 				TextXAlignment = Enum.TextXAlignment.Left;
 				TextYAlignment = Enum.TextYAlignment.Top;
 				TextColor3 = this.Settings.GlobalTextColor;
-				Font = Enum.Font.SourceSansBold;
+				Font = Enum.Font.NotoSansBold;
 				FontSize = Enum.FontSize.Size18;
 				ClearTextOnFocus = false;
 				Visible = not Util.IsTouchDevice();
@@ -1437,7 +1466,7 @@ local function CreateChatBarWidget(settings)
 				TextColor3 = this.Settings.WhisperTextColor;
 				TextXAlignment = Enum.TextXAlignment.Left;
 				TextYAlignment = Enum.TextYAlignment.Top;
-				Font = Enum.Font.SourceSansBold;
+				Font = Enum.Font.NotoSans;
 				FontSize = Enum.FontSize.Size18;
 				Parent = chatBarContainer;
 			}
@@ -1900,9 +1929,9 @@ local function CreateChatWindowWidget(settings)
 				ZIndex = 1;
 				BackgroundColor3 = Color3.new(0, 0, 0);
 				BackgroundTransparency = 1;
-				BottomImage = "rbxasset://textures/ui/scroll-bottom.png";
-				MidImage = "rbxasset://textures/ui/scroll-middle.png";
-				TopImage = "rbxasset://textures/ui/scroll-top.png";
+				BottomImage = "arlasset://textures/ui/scroll-bottom.png";
+				MidImage = "arlasset://textures/ui/scroll-middle.png";
+				TopImage = "arlasset://textures/ui/scroll-top.png";
 				ScrollBarThickness = 0;
 				BorderSizePixel = 0;
 				ScrollingEnabled = false;
@@ -2106,10 +2135,10 @@ local function CreateChat()
 		WhisperTextColor = GetTopBarFlag() and Color3.new(77/255, 139/255, 255/255) or Color3.new(77/255, 139/255, 255/255);
 		TeamTextColor = Color3.new(230/255, 207/255, 0);
 		DefaultMessageTextColor = Color3.new(255/255, 255/255, 243/255);
-		AdminTextColor = Color3.new(1, 215/255, 0);
+		AdminTextColor = Color3.new(236/255, 204/255, 255/255);
 		TextStrokeTransparency = 0.75;
 		TextStrokeColor = Color3.new(34/255,34/255,34/255);
-		Font = Enum.Font.SourceSansBold;
+		Font = Enum.Font.NotoSans;
 		SmallScreenFontSize = Enum.FontSize.Size14;
 		FontSize = Enum.FontSize.Size18;
 		MaxWindowChatMessages = 50;
@@ -2142,6 +2171,7 @@ local function CreateChat()
 						self.SpecialKeyPressedConn = Util.DisconnectEvent(self.SpecialKeyPressedConn)
 						GuiService:AddSpecialKey(Enum.SpecialKey.ChatHotkey)
 						self.SpecialKeyPressedConn = GuiService.SpecialKeyPressed:connect(function(key)
+							if emotesModule and emotesModule:GetVisibility() then return end
 							if key == Enum.SpecialKey.ChatHotkey then
 								if self.Visible == false then
 									self:ToggleVisibility()
@@ -2300,7 +2330,7 @@ local function CreateChat()
 			Size = UDim2.new(0, 128, 0, 32);
 			Position = UDim2.new(0, 88, 0, 0);
 			BackgroundTransparency = 1.0;
-			Image = 'http://www.roblox.com/asset/?id=97078724';
+			Image = 'arlassetid://97078724';
 		};
 	end
 
@@ -2325,6 +2355,9 @@ local function CreateChat()
 			this.ChatWindowWidget:AddSystemChatMessage("/unblock [PlayerName] - Restore communications with Target Player")
 			this.ChatWindowWidget:AddSystemChatMessage("/mute [PlayerName] - Mute in-game communications from Target Player")
 			this.ChatWindowWidget:AddSystemChatMessage("/unmute [PlayerName] - Restore in-game communications with Target Player")
+			
+			this.ChatWindowWidget:AddSystemChatMessage("Emotes:")
+			this.ChatWindowWidget:AddSystemChatMessage("wave, point, cheer, laugh, caramelldansen, dwyec, otsukare, unlockit, californiagurls, hakari, torturedancion, mannrobics, minecraft, gangnam, gmod, retro, jumpstyle, awesomeface, creeper, rampage")
 		end
 	end
 
@@ -2651,4 +2684,3 @@ do
 end
 
 return moduleApiTable
-

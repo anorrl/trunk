@@ -114,6 +114,8 @@ FASTFLAG(GameExplorerUseV2AliasEndpoint)
 FASTFLAG(StudioEnableGameAnimationsTab)
 FASTFLAG(PhysicsAnalyzerEnabled)
 
+FASTFLAG(UseBuildGenericGameUrl)
+
 DYNAMIC_FASTFLAG(DraggerUsesNewPartOnDuplicate)
 DYNAMIC_FASTFLAG(RestoreTransparencyOnToolChange)
 
@@ -741,12 +743,12 @@ void InsertModelVerb::insertModel()
 {
 	RobloxSettings settings;
 
-	QString rbxmLastDir = settings.value("rbxm_last_directory").toString();
+	QString rbxmLastDir = settings.value("arlm_last_directory").toString();
 	if ( rbxmLastDir.isEmpty() )
         rbxmLastDir = RobloxMainWindow::getDefaultSavePath();
 
-	QString dlgTitle = m_bInsertInto ? QObject::tr("Open file to Insert") : QObject::tr("Open Roblox Model");
-	QString fileExtn = m_bInsertInto ? QObject::tr("Roblox Model Files (*.rbxm *.rbxmx);;Scripts (*.rbxs *.lua *.txt)") : QObject::tr("Roblox Model Files (*.rbxm *.rbxmx)");
+	QString dlgTitle = m_bInsertInto ? QObject::tr("Open file to Insert") : QObject::tr("Open ANORRL Model");
+	QString fileExtn = m_bInsertInto ? QObject::tr("ANORRL Model Files (*.arlm *.arlmx);;Scripts (*.rbxs *.lua *.txt)") : QObject::tr("ANORRL Model Files (*.arlm *.arlmx)");
 
 	QString fileName;
 
@@ -759,12 +761,12 @@ void InsertModelVerb::insertModel()
 	if (fileName.isEmpty())
 		return;
 
-	if (fileName.endsWith(".rbxm", Qt::CaseInsensitive) || fileName.endsWith(".rbxmx", Qt::CaseInsensitive))
+	if (fileName.endsWith(".arlmx", Qt::CaseInsensitive) || fileName.endsWith(".arlmx", Qt::CaseInsensitive))
 	    StudioUtilities::insertModel(RBX::shared_from(m_pDataModel), fileName, m_bInsertInto);
 	else
 		StudioUtilities::insertScript(RBX::shared_from(m_pDataModel), fileName);
 
-	settings.setValue("rbxm_last_directory", QFileInfo(fileName).absolutePath());
+	settings.setValue("arlm_last_directory", QFileInfo(fileName).absolutePath());
 }
 
 SelectionSaveToFileVerb::SelectionSaveToFileVerb(RBX::VerbContainer* pVerbContainer)
@@ -781,12 +783,12 @@ void SelectionSaveToFileVerb::saveToFile()
 {
 	RobloxSettings settings;
 
-	QString rbxmLastDir = settings.value("rbxm_last_directory").toString();
+	QString rbxmLastDir = settings.value("arlm_last_directory").toString();
 	if ( rbxmLastDir.isEmpty() )
         rbxmLastDir = RobloxMainWindow::getDefaultSavePath();
 
-    QString fileExtnModels("Roblox XML Model Files (*.rbxmx);;Roblox Model Files (*.rbxm)");
-    QString fileExtnScripts("Roblox Lua Scripts (*.lua)");
+    QString fileExtnModels("ANORRL XML Model Files (*.arlmx);;ANORRL Model Files (*.arlm)");
+    QString fileExtnScripts("ANORRL Lua Scripts (*.lua)");
 
 	QString fileExtn = fileExtnModels;
 
@@ -807,7 +809,7 @@ void SelectionSaveToFileVerb::saveToFile()
 		else
 		{
             fileExtn = fileExtnModels + ";;" + fileExtnScripts;
-			rbxmLastDir.append(".rbxm");
+			rbxmLastDir.append(".arlm");
 		}
 	}
 
@@ -831,7 +833,7 @@ void SelectionSaveToFileVerb::saveToFile()
 		nrDictionaryService->retrieveAllDescendants(*iter);
 	}
 
-	if (fileName.endsWith(".rbxm", Qt::CaseInsensitive) || fileName.endsWith(".rbxmx", Qt::CaseInsensitive))
+	if (fileName.endsWith(".arlm", Qt::CaseInsensitive) || fileName.endsWith(".arlmx", Qt::CaseInsensitive))
 	{
 	    QByteArray ba = fileName.toAscii();
 	    const char *c_str = ba.constData();
@@ -840,7 +842,7 @@ void SelectionSaveToFileVerb::saveToFile()
 	    std::ofstream stream;
 	    stream.open(c_str, std::ios_base::out | std::ios::binary);
 
-        const bool useBinaryFormat = !(fileName.endsWith(".rbxmx", Qt::CaseInsensitive));
+        const bool useBinaryFormat = !(fileName.endsWith(".arlmx", Qt::CaseInsensitive));
 
         if (useBinaryFormat)
         {
@@ -890,7 +892,7 @@ void SelectionSaveToFileVerb::saveToFile()
 		}
 	}
 
-	settings.setValue("rbxm_last_directory", QFileInfo(fileName).absolutePath());
+	settings.setValue("arlm_last_directory", QFileInfo(fileName).absolutePath());
 
 	for (std::vector<shared_ptr<RBX::Instance> >::const_iterator iter = pSelection->begin(); iter != pSelection->end(); ++iter)
 	{
@@ -1488,7 +1490,7 @@ PlaySoloVerb::PlaySoloVerb(RBX::VerbContainer* pVerbContainer)
 void PlaySoloVerb::doIt(RBX::IDataState*)
 {
 	// These should instead come from the Settings infra, once it is ready to go to the temp location
-	QString fileSaveLocation = QString("%1/visit.rbxl").arg(RobloxSettings::getTempLocation());
+	QString fileSaveLocation = QString("%1/visit.arl").arg(RobloxSettings::getTempLocation());
 	QString errorMessage;
 
 	// Remove debug data file, before starting new process
@@ -1504,9 +1506,9 @@ void PlaySoloVerb::doIt(RBX::IDataState*)
         return;
     }
 
-	// loadfile('http://www.anorrl.com/game/visit.ashx')()
+	// loadfile('http://www.anorrl.com/game/visit.slua')()
 	QString script;
-	script = QString("loadfile(\"%1/game/visit.ashx?IsPlaySolo=1&placeId=%2&universeId=%3\")()\n")
+	script = QString("loadfile(\"%1/game/visit.slua?IsPlaySolo=1&placeId=%2&universeId=%3\")()\n")
 		.arg(RobloxSettings::getBaseURL())
 		.arg(m_pDataModel->getPlaceID())
 		.arg(m_pDataModel->getUniverseId());
@@ -1613,7 +1615,7 @@ StartServerVerb::StartServerVerb(RBX::VerbContainer* pVerbContainer)
 void StartServerVerb::doIt(RBX::IDataState*)
 {
 	// These should instead come from the Settings infra, once it is ready to go to the temp location
-	QString fileSaveLocation = QString("%1/server.rbxl").arg(RobloxSettings::getTempLocation());
+	QString fileSaveLocation = QString("%1/server.arl").arg(RobloxSettings::getTempLocation());
 	QString errorMessage;
 
     if ( !StudioSerializerHelper::saveAs(fileSaveLocation,"Start Server",false,true,m_pDataModel,errorMessage,true) )
@@ -1625,17 +1627,16 @@ void StartServerVerb::doIt(RBX::IDataState*)
         return;
     }
 
-	// loadfile('http://www.anorrl.com/game/gameserver.ashx')(<placeid>, 53640)
+	// loadfile('http://www.anorrl.com/game/gameserver.slua')(<placeid>, 53640)
+	std::string scriptUrl = FFlag::UseBuildGenericGameUrl ? BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "") : RobloxSettings::getBaseURL().toStdString();
+
 	QString script;
 	script = QString(
-		"loadfile(\"%1/game/gameserver.ashx\")("
-		"%2, 53640, nil, nil, nil, "
-		"\"%1\", nil, nil, nil, nil, "
-		"nil, nil, nil, nil, nil, "
-		"nil, nil, %3)\n")
-		.arg(::trim_trailing_slashes(RobloxSettings::getBaseURL().toStdString()).c_str())
+		"loadfile(\"%1/game/gameserver.slua\")(%2, 53640, nil, nil, \"%4\", %3)\n")
+		.arg(::trim_trailing_slashes(scriptUrl).c_str())
 		.arg(m_pDataModel->getPlaceID())
-		.arg(m_pDataModel->getUniverseId());
+		.arg(m_pDataModel->getUniverseId())
+		.arg(::trim_trailing_slashes(RobloxSettings::getBaseURL().toStdString()).c_str());
 
 	if (RobloxIDEDoc::isEditMode(m_pDataModel) || RobloxIDEDoc::getIsCloudEditSession())
 		RobloxApplicationManager::instance().createNewStudioInstance(script, fileSaveLocation, true, false, NewInstanceMode_Server);
@@ -1652,8 +1653,9 @@ void StartPlayerVerb::doIt(RBX::IDataState*)
 {
     // loadfile('http://www.anorrl.com//game/join.ashx?UserID=0&serverPort=53640')()
 	QString script;
+	std::string scriptUrl = FFlag::UseBuildGenericGameUrl ? BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "") : RobloxSettings::getBaseURL().toStdString();
 	script = QString("loadfile(\"%1/game/join.ashx?UserID=0&serverPort=53640&universeId=%2\")()\n")
-		.arg(RobloxSettings::getBaseURL())
+		.arg(::trim_trailing_slashes(scriptUrl).c_str())
 		.arg(m_pDataModel->getUniverseId());
 	
 	if (RobloxIDEDoc::getIsCloudEditSession() || (!RBX::Network::Players::clientIsPresent(m_pDataModel) && !RBX::Network::Players::findConstLocalPlayer(m_pDataModel)))

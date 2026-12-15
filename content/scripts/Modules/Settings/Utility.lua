@@ -6,13 +6,13 @@
 --]]
 
 ------------------ CONSTANTS --------------------
-local SELECTED_COLOR = Color3.new(0,162/255,1)
+local SELECTED_COLOR = Color3.new(135/255,0,1)
 local NON_SELECTED_COLOR = Color3.new(78/255,84/255,96/255)
 
-local SELECTED_LEFT_IMAGE = "rbxasset://textures/ui/Settings/Slider/SelectedBarLeft.png"
-local NON_SELECTED_LEFT_IMAGE = "rbxasset://textures/ui/Settings/Slider/BarLeft.png"
-local SELECTED_RIGHT_IMAGE = "rbxasset://textures/ui/Settings/Slider/SelectedBarRight.png"
-local NON_SELECTED_RIGHT_IMAGE= "rbxasset://textures/ui/Settings/Slider/BarRight.png"
+local SELECTED_LEFT_IMAGE = "arlasset://textures/ui/Settings/Slider/SelectedBarLeft.png"
+local NON_SELECTED_LEFT_IMAGE = "arlasset://textures/ui/Settings/Slider/BarLeft.png"
+local SELECTED_RIGHT_IMAGE = "arlasset://textures/ui/Settings/Slider/SelectedBarRight.png"
+local NON_SELECTED_RIGHT_IMAGE= "arlasset://textures/ui/Settings/Slider/BarRight.png"
 
 local CONTROLLER_SCROLL_DELTA = 0.2
 local CONTROLLER_THUMBSTICK_DEADZONE = 0.8
@@ -23,14 +23,14 @@ local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
-local RobloxGui = CoreGui:FindFirstChild("RobloxGui")
+local ANORRLGui = CoreGui:FindFirstChild("ANORRLGui")
 local ContextActionService = game:GetService("ContextActionService")
 
 ------------------ VARIABLES --------------------
 local tenFootInterfaceEnabled = false
 do
-	RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-	tenFootInterfaceEnabled = require(RobloxGui.Modules.TenFootInterface):IsEnabled()
+	ANORRLGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
+	tenFootInterfaceEnabled = require(ANORRLGui.Modules.TenFootInterface):IsEnabled()
 end
 
 
@@ -313,6 +313,16 @@ local function isGuiVisible(gui, debug) -- true if any part of the gui is visibl
 	end
 end
 
+local couldBeFunc = nil
+
+game:GetService("UserInputService").InputBegan:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.Return then
+		if couldBeFunc then
+			couldBeFunc()
+		end
+	end
+end)
+
 local function MakeButton(name, text, size, clickFunc, pageRef, hubRef)
 	local SelectionOverrideObject = Util.Create'ImageLabel'
 	{
@@ -323,7 +333,7 @@ local function MakeButton(name, text, size, clickFunc, pageRef, hubRef)
 	local button = Util.Create'ImageButton'
 	{
 		Name = name .. "Button",
-		Image = "rbxasset://textures/ui/Settings/MenuBarAssets/MenuButton.png",
+		Image = "arlasset://textures/ui/Settings/MenuBarAssets/MenuButton.png",
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(8,6,46,44),
 		AutoButtonColor = false,
@@ -368,8 +378,12 @@ local function MakeButton(name, text, size, clickFunc, pageRef, hubRef)
 		end
 
 		if (hub and hub.Active or hub == nil) then
-			button.Image = "rbxasset://textures/ui/Settings/MenuBarAssets/MenuButtonSelected.png"
-
+			button.Image = "arlasset://textures/ui/Settings/MenuBarAssets/MenuButtonSelected.png"
+			
+			if clickFunc then
+				couldBeFunc = clickFunc
+			end
+				
 			local scrollTo = button
 			if rowRef then
 				scrollTo = rowRef
@@ -381,7 +395,10 @@ local function MakeButton(name, text, size, clickFunc, pageRef, hubRef)
 	end
 
 	local function deselectButton()
-		button.Image = "rbxasset://textures/ui/Settings/MenuBarAssets/MenuButton.png"
+		button.Image = "arlasset://textures/ui/Settings/MenuBarAssets/MenuButton.png"
+		if clickFunc and couldBeFunc == clickFunc then
+			couldBeFunc = nil
+		end
 	end
 
 	button.InputBegan:connect(function(inputObject)
@@ -490,13 +507,13 @@ local function CreateDropDown(dropDownStringTable, startPosition, settingsHub)
 		Visible = false,
 		Selectable = false,
 		AutoButtonColor = false,
-		Parent = CoreGui.RobloxGui
+		Parent = CoreGui.ANORRLGui
 	};
 
 	local DropDownSelectionFrame = Util.Create'ImageLabel'
 	{
 		Name = "DropDownSelectionFrame",
-		Image = "rbxasset://textures/ui/Settings/MenuBarAssets/MenuButton.png",
+		Image = "arlasset://textures/ui/Settings/MenuBarAssets/MenuButton.png",
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(8,6,46,44),
 		BackgroundTransparency = 1,
@@ -580,7 +597,7 @@ local function CreateDropDown(dropDownStringTable, startPosition, settingsHub)
 	local dropDownImage = Util.Create'ImageLabel'
 	{
 		Name = "DropDownImage",
-		Image = "rbxasset://textures/ui/Settings/DropDown/DropDown.png",
+		Image = "arlasset://textures/ui/Settings/DropDown/DropDown.png",
 		BackgroundTransparency = 1,
 		Size = UDim2.new(0,15,0,10),
 		Position = UDim2.new(1, -45,0.5,-7),
@@ -793,7 +810,6 @@ end
 
 
 local function CreateSelector(selectionStringTable, startPosition)
-
 	-------------------- VARIABLES ------------------------
 	local lastInputDirection = 0
 	local TweenTime = 0.15
@@ -861,7 +877,7 @@ local function CreateSelector(selectionStringTable, startPosition)
 		BackgroundTransparency = 1,
 		Position = UDim2.new(1,-24,0.5,-15),
 		Size =  UDim2.new(0,18,0,30),
-		Image =  "rbxasset://textures/ui/Settings/Slider/Left.png",
+		Image =  "arlasset://textures/ui/Settings/Slider/Left.png",
 		ZIndex = 2,
 		Active = true,
 		Parent = leftButton
@@ -872,7 +888,7 @@ local function CreateSelector(selectionStringTable, startPosition)
 		BackgroundTransparency = 1,
 		Position = UDim2.new(0,6,0.5,-15),
 		Size =  UDim2.new(0,18,0,30),
-		Image =  "rbxasset://textures/ui/Settings/Slider/Right.png",
+		Image =  "arlasset://textures/ui/Settings/Slider/Right.png",
 		ZIndex = 2,
 		Parent = rightButton
 	};
@@ -1000,7 +1016,7 @@ local function CreateSelector(selectionStringTable, startPosition)
 		elseif newIndex < 1 then
 			newIndex = #this.Selections
 		end
-
+		
 		setSelection(newIndex, direction)
 	end
 
@@ -1078,7 +1094,7 @@ local function CreateSelector(selectionStringTable, startPosition)
 
 		if inputObject.UserInputType ~= Enum.UserInputType.Gamepad1 and inputObject.UserInputType ~= Enum.UserInputType.Keyboard then return end
 		if GuiService.SelectedCoreObject ~= this.SelectorFrame then return end
-
+		
 		if inputObject.KeyCode == Enum.KeyCode.DPadLeft or inputObject.KeyCode == Enum.KeyCode.Left or inputObject.KeyCode == Enum.KeyCode.A then
 			stepFunc(inputObject, -1)
 		elseif inputObject.KeyCode == Enum.KeyCode.DPadRight or inputObject.KeyCode == Enum.KeyCode.Right or inputObject.KeyCode == Enum.KeyCode.D then
@@ -1121,7 +1137,7 @@ local function CreateSelector(selectionStringTable, startPosition)
 end
 
 local function ShowAlert(alertMessage, okButtonText, settingsHub, okPressedFunc, hasBackground)
-	if CoreGui.RobloxGui:FindFirstChild("AlertViewFullScreen") then return end
+	if CoreGui.ANORRLGui:FindFirstChild("AlertViewFullScreen") then return end
 
 	local NON_SELECTED_TEXT_COLOR = Color3.new(59/255, 166/255, 241/255)
 	local SELECTED_TEXT_COLOR = Color3.new(1,1,1)
@@ -1129,7 +1145,7 @@ local function ShowAlert(alertMessage, okButtonText, settingsHub, okPressedFunc,
 	local AlertViewBacking = Util.Create'ImageLabel'
 	{
 		Name = "AlertViewBacking",
-		Image = "rbxasset://textures/ui/Settings/MenuBarAssets/MenuButton.png",
+		Image = "arlasset://textures/ui/Settings/MenuBarAssets/MenuButton.png",
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(8,6,46,44),
 		BackgroundTransparency = 1,
@@ -1137,7 +1153,7 @@ local function ShowAlert(alertMessage, okButtonText, settingsHub, okPressedFunc,
 		Size = UDim2.new(0, 400, 0, 350),
 		Position = UDim2.new(0.5, -200, 0.5, -175),
 		ZIndex = 9,
-		Parent = CoreGui.RobloxGui
+		Parent = CoreGui.ANORRLGui
 	};
 	if hasBackground then 
 		AlertViewBacking.ImageTransparency = 0
@@ -1146,9 +1162,9 @@ local function ShowAlert(alertMessage, okButtonText, settingsHub, okPressedFunc,
 		AlertViewBacking.Position = UDim2.new(0.1, 0, 0.1, 0)
 	end
 
-	if CoreGui.RobloxGui.AbsoluteSize.Y <= AlertViewBacking.Size.Y.Offset then
+	if CoreGui.ANORRLGui.AbsoluteSize.Y <= AlertViewBacking.Size.Y.Offset then
 		AlertViewBacking.Size = UDim2.new(AlertViewBacking.Size.X.Scale, AlertViewBacking.Size.X.Offset, 
-											AlertViewBacking.Size.Y.Scale, CoreGui.RobloxGui.AbsoluteSize.Y)
+											AlertViewBacking.Size.Y.Scale, CoreGui.ANORRLGui.AbsoluteSize.Y)
 		AlertViewBacking.Position = UDim2.new(0.5, -AlertViewBacking.Size.X.Offset/2, 0.5, -AlertViewBacking.Size.Y.Offset/2)
 	end
 
@@ -1296,7 +1312,7 @@ local function CreateNewSlider(numOfSteps, startStep, minStep)
 		BackgroundTransparency = 1,
 		Position = UDim2.new(1,-24,0.5,-15),
 		Size =  UDim2.new(0,18,0,30),
-		Image =  "rbxasset://textures/ui/Settings/Slider/Left.png",
+		Image =  "arlasset://textures/ui/Settings/Slider/Left.png",
 		ZIndex = 2,
 		Parent = leftButton
 	};
@@ -1306,7 +1322,7 @@ local function CreateNewSlider(numOfSteps, startStep, minStep)
 		BackgroundTransparency = 1,
 		Position = UDim2.new(0,6,0.5,-15),
 		Size =  UDim2.new(0,18,0,30),
-		Image =  "rbxasset://textures/ui/Settings/Slider/Right.png",
+		Image =  "arlasset://textures/ui/Settings/Slider/Right.png",
 		ZIndex = 2,
 		Parent = rightButton
 	};
@@ -1577,7 +1593,7 @@ local function CreateNewSlider(numOfSteps, startStep, minStep)
 
 		if inputObject.UserInputType ~= Enum.UserInputType.Gamepad1 and inputObject.UserInputType ~= Enum.UserInputType.Keyboard then return end
 		if GuiService.SelectedCoreObject ~= this.SliderFrame then return end
-
+		
 		if inputObject.KeyCode == Enum.KeyCode.DPadLeft or inputObject.KeyCode == Enum.KeyCode.Left or inputObject.KeyCode == Enum.KeyCode.A then
 			lastInputDirection = -1
 			setCurrentStep(currentStep - 1)
@@ -1789,7 +1805,7 @@ local function AddNewRow(pageToAddTo, rowDisplayName, selectionType, rowValues, 
 		end)
 
 		local setRowSelection = function()
-			local fullscreenDropDown = CoreGui.RobloxGui:FindFirstChild("DropDownFullscreenFrame")
+			local fullscreenDropDown = CoreGui.ANORRLGui:FindFirstChild("DropDownFullscreenFrame")
 			if fullscreenDropDown and fullscreenDropDown.Visible then return end
 
 			local valueFrame = ValueChangerSelection
@@ -1826,7 +1842,7 @@ local function AddNewRow(pageToAddTo, rowDisplayName, selectionType, rowValues, 
 
 	if isARealRow then
 		local setRowSelection = function()
-			local fullscreenDropDown = CoreGui.RobloxGui:FindFirstChild("DropDownFullscreenFrame")
+			local fullscreenDropDown = CoreGui.ANORRLGui:FindFirstChild("DropDownFullscreenFrame")
 			if fullscreenDropDown and fullscreenDropDown.Visible then return end
 
 			local valueFrame = ValueChangerInstance.SliderFrame 

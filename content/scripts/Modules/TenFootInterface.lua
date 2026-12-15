@@ -12,22 +12,14 @@ local FORCE_TEN_FOOT_INTERFACE = false
 
 -------------- SERVICES --------------
 local CoreGui = game:GetService("CoreGui")
-local RobloxGui = CoreGui:WaitForChild("RobloxGui")
+local ANORRLGui = CoreGui:WaitForChild("ANORRLGui")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 
 ------------------ VARIABLES --------------------
 local tenFootInterfaceEnabled = false
 do
-	local platform = UserInputService:GetPlatform()
-
-	tenFootInterfaceEnabled = (platform == Enum.Platform.XBoxOne or platform == Enum.Platform.WiiU or platform == Enum.Platform.PS4 or 
-		platform == Enum.Platform.AndroidTV or platform == Enum.Platform.XBox360 or platform == Enum.Platform.PS3 or
-		platform == Enum.Platform.Ouya or platform == Enum.Platform.SteamOS)
-end
-
-if FORCE_TEN_FOOT_INTERFACE then
-	tenFootInterfaceEnabled = true
+	tenFootInterfaceEnabled = FORCE_TEN_FOOT_INTERFACE or GuiService:IsTenFootInterface()
 end
 
 local Util = {}
@@ -64,7 +56,7 @@ local function CreateModule()
 				Image = "";
 				Active = false;
 				BackgroundTransparency = 1;
-				Parent = RobloxGui;
+				Parent = ANORRLGui;
 			};
 		end
 	end

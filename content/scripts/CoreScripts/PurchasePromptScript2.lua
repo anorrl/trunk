@@ -16,7 +16,7 @@ local UserInputService = game:GetService('UserInputService')
 local RunService = game:GetService("RunService")
 
 --[[ Script Variables ]]--
-local RobloxGui = script.Parent
+local ANORRLGui = script.Parent
 local ThirdPartyProductName = nil
 
 --[[ Flags ]]--
@@ -30,8 +30,8 @@ local IsCurrentlyPrompting = false
 local IsCurrentlyPurchasing = false
 local IsPurchasingConsumable = false
 local IsCheckingPlayerFunds = false
-RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-local TenFootInterface = require(RobloxGui.Modules.TenFootInterface)
+ANORRLGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
+local TenFootInterface = require(ANORRLGui.Modules.TenFootInterface)
 local isTenFootInterface = TenFootInterface:IsEnabled()
 local freezeControllerActionName = "doNothingActionPrompt"
 local freezeThumbstick1Name = "doNothingThumbstickPrompt"
@@ -56,20 +56,20 @@ local BASE_URL = game:GetService('ContentProvider').BaseUrl:lower()
 BASE_URL = string.gsub(BASE_URL, "/m.", "/www.")
 local THUMBNAIL_URL = BASE_URL.."thumbs/asset.ashx?assetid="
 -- Images
-local BG_IMAGE = 'rbxasset://textures/ui/Modal.png'
-local PURCHASE_BG = 'rbxasset://textures/ui/LoadingBKG.png'
-local BUTTON_LEFT = 'rbxasset://textures/ui/ButtonLeft.png'
-local BUTTON_LEFT_DOWN = 'rbxasset://textures/ui/ButtonLeftDown.png'
-local BUTTON_RIGHT = 'rbxasset://textures/ui/ButtonRight.png'
-local BUTTON_RIGHT_DOWN = 'rbxasset://textures/ui/ButtonRightDown.png'
-local BUTTON = 'rbxasset://textures/ui/SingleButton.png'
-local BUTTON_DOWN = 'rbxasset://textures/ui/SingleButtonDown.png'
-local ROBUX_ICON = 'rbxasset://textures/ui/RobuxIcon.png'
-local TIX_ICON = 'rbxasset://textures/ui/TixIcon.png'
-local ERROR_ICON = 'rbxasset://textures/ui/ErrorIcon.png'
-local A_BUTTON = "rbxasset://textures/ui/Settings/Help/AButtonDark.png"
-local B_BUTTON = "rbxasset://textures/ui/Settings/Help/BButtonDark.png"
-local DEFAULT_XBOX_IMAGE = 'rbxasset://textures/ui/Shell/Icons/ROBUXIcon@1080.png'
+local BG_IMAGE = 'arlasset://textures/ui/Modal.png'
+local PURCHASE_BG = 'arlasset://textures/ui/LoadingBKG.png'
+local BUTTON_LEFT = 'arlasset://textures/ui/ButtonLeft.png'
+local BUTTON_LEFT_DOWN = 'arlasset://textures/ui/ButtonLeftDown.png'
+local BUTTON_RIGHT = 'arlasset://textures/ui/ButtonRight.png'
+local BUTTON_RIGHT_DOWN = 'arlasset://textures/ui/ButtonRightDown.png'
+local BUTTON = 'arlasset://textures/ui/SingleButton.png'
+local BUTTON_DOWN = 'arlasset://textures/ui/SingleButtonDown.png'
+local ROBUX_ICON = 'arlasset://textures/ui/RobuxIcon.png'
+local TIX_ICON = 'arlasset://textures/ui/TixIcon.png'
+local ERROR_ICON = 'arlasset://textures/ui/ErrorIcon.png'
+local A_BUTTON = "arlasset://textures/ui/Settings/Help/AButtonDark.png"
+local B_BUTTON = "arlasset://textures/ui/Settings/Help/BButtonDark.png"
+local DEFAULT_XBOX_IMAGE = 'arlasset://textures/ui/Shell/Icons/ROBUXIcon@1080.png'
 --Context Actions
 local CONTROLLER_CONFIRM_ACTION_NAME = "CoreScriptPurchasePromptControllerConfirm"
 local CONTROLLER_CANCEL_ACTION_NAME = "CoreScriptPurchasePromptControllerCancel"
@@ -78,7 +78,7 @@ local GAMEPAD_BUTTONS = {}
 local ERROR_MSG = {
 	PURCHASE_DISABLED = "In-game purchases are temporarily disabled",
 	INVALID_FUNDS = "your account does not have enough ROBUX",
-	UNKNOWN = "ROBLOX is performing maintenance",
+	UNKNOWN = "ANORRL is performing maintenance",
 	UNKNWON_FAILURE = "something went wrong"
 }
 local PURCHASE_MSG = {
@@ -254,7 +254,7 @@ end
 --[[ Begin Gui Creation ]]--
 local PurchaseDialog = isTenFootInterface and createFrame("PurchaseDialog", DIALOG_SIZE_TENFOOT, HIDE_POSITION_TENFOOT, 1, nil) or createFrame("PurchaseDialog", DIALOG_SIZE, HIDE_POSITION, 1, nil)
 PurchaseDialog.Visible = false
-PurchaseDialog.Parent = RobloxGui
+PurchaseDialog.Parent = ANORRLGui
 
 	local ContainerFrame = createFrame("ContainerFrame", UDim2.new(1, 0, 1, 0), nil, 1, nil)
 	ContainerFrame.Parent = PurchaseDialog
@@ -622,7 +622,7 @@ local function getRobuxProduct(amountNeeded, isBCMember)
 
 	if platform == Enum.Platform.XBoxOne then
 		productArray = {}
-		local platformCatalogData = require(RobloxGui.Modules.PlatformCatalogData)
+		local platformCatalogData = require(ANORRLGui.Modules.PlatformCatalogData)
 
 		local catalogInfo = platformCatalogData:GetCatalogInfoAsync()
 		if catalogInfo then
@@ -665,9 +665,9 @@ local function getRobuxProductToBuyItem(amountNeeded)
 		if isBCMember then
 			appendStr = "bc"
 		end
-		appPrefix = "com.roblox.client."
+		appPrefix = "com.anorrl.client."
 	elseif platform == Enum.Platform.XBoxOne then
-		local platformCatalogData = require(RobloxGui.Modules.PlatformCatalogData)
+		local platformCatalogData = require(ANORRLGui.Modules.PlatformCatalogData)
 
 		local catalogInfo = platformCatalogData:GetCatalogInfoAsync()
 		if catalogInfo then
@@ -679,7 +679,7 @@ local function getRobuxProductToBuyItem(amountNeeded)
 		end
 	else -- used by iOS
 		appendStr = isBCMember and "RobuxBC" or "RobuxNonBC"
-		appPrefix = "com.roblox.robloxmobile."
+		appPrefix = "com.anorrl.anorrlmobile."
 	end
 
 	local productStr = appPrefix..prependStr..tostring(productCost)..appendStr
@@ -702,7 +702,7 @@ local function setBuyMoreRobuxDialog(playerBalance)
 		ThirdPartyProductName, productCost = getRobuxProductToBuyItem(neededRobux)
 		--
 		if not ThirdPartyProductName then
-			descriptionText = "This item cost more ROBUX than you can purchase. Please visit www.roblox.com to purchase more ROBUX."
+			descriptionText = "This item cost more ROBUX than you can purchase. Please visit the site to purchase more ROBUX!"
 			purchaseState = PURCHASE_STATE.FAILED
 			setButtonsVisible(OkButton)
 		else
@@ -754,17 +754,17 @@ local function onPurchaseFailed(failType)
 		failedText = "This item is not currently for sale. Your account has not been charged."
 		setPreviewImage(PurchaseData.ProductInfo, PurchaseData.AssetId)
 	elseif failType == PURCHASE_FAILED.NOT_ENOUGH_TIX then
-		failedText = "This item cost more tickets than you currently have. Try trading currency on www.roblox.com to get more tickets."
+		failedText = "This item cost more tickets than you currently have. Try trading currency on the site to get more tickets."
 		setPreviewImage(PurchaseData.ProductInfo, PurchaseData.AssetId)
 	elseif failType == PURCHASE_FAILED.UNDER_13 then
 		failedText = "Your account is under 13. Purchase of this item is not allowed. Your account has not been charged."
 	elseif failType == PURCHASE_FAILED.LIMITED then
-		failedText = "This limited item has no more copies. Try buying from another user on www.roblox.com. Your account has not been charged."
+		failedText = "This limited item has no more copies. Try buying from another user on the site. Your account has not been charged."
 		setPreviewImage(PurchaseData.ProductInfo, PurchaseData.AssetId)
 	elseif failType == PURCHASE_FAILED.DID_NOT_BUY_ROBUX then
 		failedText = string.gsub(failedText, "errorReason", ERROR_MSG.INVALID_FUNDS)
 	elseif failType == PURCHASE_FAILED.PROMPT_PURCHASE_ON_GUEST then
-		failedText = "You need to create a ROBLOX account to buy items, visit www.roblox.com for more info."
+		failedText = "You need to create a ANORRL account to buy items, visit the site for more info."
 	elseif failType == PURCHASE_FAILED.THIRD_PARTY_DISABLED then
 		failedText = "Third-party item sales have been disabled for this place. Your account has not been charged."
 		setPreviewImage(PurchaseData.ProductInfo, PurchaseData.AssetId)
@@ -1052,8 +1052,8 @@ local function canPurchase(disableUpsell)
 		-- most places will not need to sell third party assets.
 		if areThirdPartySalesRestricted() and not game:GetService("Workspace").AllowThirdPartySales then
 			local ProductCreator = tonumber(PurchaseData.ProductInfo["Creator"]["Id"])
-			local RobloxCreator = 1
-			if ProductCreator ~= game.CreatorId and ProductCreator ~= RobloxCreator then
+			local ANORRLCreator = 1
+			if ProductCreator ~= game.CreatorId and ProductCreator ~= ANORRLCreator then
 				isRestrictedThirdParty = true
 			end
 		end

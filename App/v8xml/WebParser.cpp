@@ -147,7 +147,7 @@ namespace RBX
 					}
 					else if(type == "instance")
 					{
-						if(const XmlElement* robloxRoot = valueElement->findFirstChildByTag(tag_roblox)){
+						if(const XmlElement* robloxRoot = valueElement->findFirstChildByTag(tag_anorrl)){
 							Serializer serializer;
 							Instances instances;
 							serializer.loadInstancesFromText(robloxRoot, instances);

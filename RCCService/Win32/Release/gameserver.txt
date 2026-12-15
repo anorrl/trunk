@@ -1,6 +1,7 @@
 function start(placeId, port, url)
 ------------------- UTILITY FUNCTIONS --------------------------
 
+
 function waitForChild(parent, childName)
 	while true do
 		local child = parent:findFirstChild(childName)
@@ -37,7 +38,6 @@ scriptContext.ScriptsDisabled = true
 
 game:SetPlaceID(assetId, false)
 game:GetService("ChangeHistoryService"):SetEnabled(false)
-game:GetService("Players"):SetSysStatsUrl("/test")
 
 -- establish this peer as the Server
 local ns = game:GetService("NetworkServer")
@@ -86,10 +86,7 @@ if placeId~=nil and url~=nil then
 	wait()
 	
 	-- load the game
-	--game:Load("http://assetgame.anorrl.com/asset/?id=" .. placeId)
-	local part = Instance.new("Part", workspace)
-	part.Size = Vector3.new(512,1,512)
-	part.Anchored = true
+	game:Load(url .. "/asset/?id=" .. placeId)
 end
 
 -- Now start the connection

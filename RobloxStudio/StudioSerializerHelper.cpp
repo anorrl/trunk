@@ -54,8 +54,8 @@ bool StudioSerializerHelper::saveAs(
 
     // append file extension if it's not there already!
 	QString outputFilename(fileName);
-	if ( !outputFilename.endsWith(".rbxl", Qt::CaseInsensitive) && !outputFilename.endsWith(".rbxlx", Qt::CaseInsensitive) )
-		outputFilename.append(".rbxl");
+	if ( !outputFilename.endsWith(".arl", Qt::CaseInsensitive) && !outputFilename.endsWith(".arlx", Qt::CaseInsensitive) )
+		outputFilename.append(".arl");
 	
     // make sure the file can be written to
     QFileInfo outputFileInfo(outputFilename);
@@ -163,7 +163,7 @@ void StudioSerializerHelper::serializeXML(
     *outErrorMessage = "";
 
     // create a temp file on disk, open to force creation
-    QTemporaryFile tempFile(QDir::tempPath() + "/RBX-XXXXXX.rbxl");
+    QTemporaryFile tempFile(QDir::tempPath() + "/RBX-XXXXXX.arl");
     if ( !tempFile.open() )
     {
         *outErrorMessage = tr(
@@ -239,7 +239,7 @@ void StudioSerializerHelper::serializeXMLAsynchronous(
     RBXASSERT(xml);
 
     // create a temp file on disk, open to force creation
-    QTemporaryFile tempFile(QDir::tempPath() + "/RBX-XXXXXX.rbxl");
+    QTemporaryFile tempFile(QDir::tempPath() + "/RBX-XXXXXX.arl");
     if ( !tempFile.open() )
     {
         QString message = tr(
@@ -318,7 +318,7 @@ void StudioSerializerHelper::serializeBinary(
     *outErrorMessage = "";
 
     // create a temp file on disk, open to force creation
-    QTemporaryFile tempFile(QDir::tempPath() + "/RBX-XXXXXX.bin.rbxl");
+    QTemporaryFile tempFile(QDir::tempPath() + "/RBX-XXXXXX.bin.arl");
     if ( !tempFile.open() )
     {
         *outErrorMessage = tr(

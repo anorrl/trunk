@@ -1,20 +1,21 @@
-#include "reflection/enumconverter.h"
+#include "reflection/EnumConverter.h"
 
-#include "G3D/Color3uint8.h"
-#include "util/exception.h"
-#include "Util/BrickColor.h"
-#include "Util/NormalId.h"
-#include "Util/SystemAddress.h"
-#include "Util/Region3.h"
-#include "Util/Region3int16.h"
-#include "Util/UDim.h"
-#include "Util/Faces.h"
-#include "Util/Axes.h"
-#include "Util/BinaryString.h"
-#include "Util/base64.hpp"
-#include "Util/PhysicalProperties.h"
+#include "g3d/Color3uint8.h"
+#include "util/Exception.h"
+#include "util/BrickColor.h"
+#include "util/NormalId.h"
+#include "util/SystemAddress.h"
+#include "util/Region3.h"
+#include "util/Region3int16.h"
+#include "util/UDim.h"
+#include "util/Faces.h"
+#include "util/Axes.h"
+#include "util/BinaryString.h"
+#include "util/base64.hpp"
+#include "util/PhysicalProperties.h"
+//#include "util/TweenInfo.h"
 #include "v8tree/Instance.h"
-#include "Script/ThreadRef.h"
+#include "script/ThreadRef.h"
 #include "rbx/make_shared.h"
 #include "rbx/signal.h"
 
@@ -82,7 +83,7 @@ bool StringConverter<BinaryString>::convertToValue(const std::string& text, Bina
     return true;
 }
 
-} //namespace RBX
+} //namespace ARL
 
 
 namespace RBX {
@@ -242,7 +243,63 @@ bool TypedPropertyDescriptor<int>::setStringValue(DescribedBase* instance, const
 }
 
 template<>
-int TypedPropertyDescriptor<RBX::Region3>::getDataSize(const DescribedBase* instance) const 
+int TypedPropertyDescriptor<long>::getDataSize(const DescribedBase* instance) const
+{
+	return sizeof(long);
+}
+template<>
+bool TypedPropertyDescriptor<long>::hasStringValue() const
+{
+	return true;
+}
+template<>
+std::string TypedPropertyDescriptor<long>::getStringValue(const DescribedBase* instance) const
+{
+	return StringConverter<long>::convertToString(getValue(instance));
+}
+template<>
+bool TypedPropertyDescriptor<long>::setStringValue(DescribedBase* instance, const std::string& text) const
+{
+	long value;
+	if (StringConverter<long>::convertToValue(text, value))
+	{
+		setValue(instance, value);
+		return true;
+	}
+	else
+		return false;
+}
+
+template<>
+int TypedPropertyDescriptor<long long>::getDataSize(const DescribedBase* instance) const
+{
+	return sizeof(long long);
+}
+template<>
+bool TypedPropertyDescriptor<long long>::hasStringValue() const
+{
+	return true;
+}
+template<>
+std::string TypedPropertyDescriptor<long long>::getStringValue(const DescribedBase* instance) const
+{
+	return StringConverter<long long>::convertToString(getValue(instance));
+}
+template<>
+bool TypedPropertyDescriptor<long long>::setStringValue(DescribedBase* instance, const std::string& text) const
+{
+	long long value;
+	if (StringConverter<long long>::convertToValue(text, value))
+	{
+		setValue(instance, value);
+		return true;
+	}
+	else
+		return false;
+}
+
+template<>
+int TypedPropertyDescriptor<RBX::Region3>::getDataSize(const DescribedBase* instance) const
 {
     return sizeof(RBX::Region3);
 }
@@ -297,7 +354,7 @@ static void WriteValue(XmlElement* element, const Vector3int16& v)
 }
 
 template<>
-int TypedPropertyDescriptor<RBX::Region3int16>::getDataSize(const DescribedBase* instance) const 
+int TypedPropertyDescriptor<RBX::Region3int16>::getDataSize(const DescribedBase* instance) const
 {
     return sizeof(Region3int16);
 }
@@ -482,6 +539,40 @@ void RBX::Reflection::TypedPropertyDescriptor<int>::writeValue(const DescribedBa
 }
 
 template<>
+void RBX::Reflection::TypedPropertyDescriptor<long>::readValue(DescribedBase* instance, const XmlElement* element, IReferenceBinder& binder) const
+{
+	if (!element->isXsiNil())
+	{
+		long value;
+		if (element->getValue(value))
+			setValue(instance, value);
+	}
+}
+
+template<>
+void RBX::Reflection::TypedPropertyDescriptor<long>::writeValue(const DescribedBase* instance, XmlElement* element) const
+{
+	element->setValue(getValue(instance));
+}
+
+template<>
+void RBX::Reflection::TypedPropertyDescriptor<long long>::readValue(DescribedBase* instance, const XmlElement* element, IReferenceBinder& binder) const
+{
+	if (!element->isXsiNil())
+	{
+		long value;
+		if (element->getValue(value))
+			setValue(instance, value);
+	}
+}
+
+template<>
+void RBX::Reflection::TypedPropertyDescriptor<long long>::writeValue(const DescribedBase* instance, XmlElement* element) const
+{
+	element->setValue(getValue(instance));
+}
+
+template<>
 void RBX::Reflection::TypedPropertyDescriptor<class G3D::Vector2>::readValue(DescribedBase* instance, const XmlElement* element, IReferenceBinder& binder) const
 {
 	if (!element->isXsiNil())
@@ -592,6 +683,13 @@ const Type& Type::getSingleton<long>()
 	return type;
 }
 
+template<>
+const Type& Type::getSingleton<long long>()
+{
+	static TType<long long> type("int64");
+	return type;
+}
+
 
 template<>
 int& RBX::Reflection::Variant::convert<int>(void)
@@ -617,7 +715,74 @@ int& RBX::Reflection::Variant::convert<int>(void)
 		_type = &Type::singleton<int>();
 	}
 
+	else if (_type->isType<long long>())
+	{
+		value = (int)cast<long long>();
+		_type = &Type::singleton<int>();
+	}
+
 	return genericConvert<int>();
+}
+
+template<>
+long& RBX::Reflection::Variant::convert<long>(void)
+{
+	// Convert double to int
+	if (_type->isType<double>())
+	{
+		value = G3D::iRound(cast<double>());
+		_type = &Type::singleton<long>();
+	}
+
+	// Convert float to int
+	if (_type->isType<float>())
+	{
+		value = G3D::iRound(cast<float>());
+		_type = &Type::singleton<long>();
+	}
+
+	// Convert bool to int
+	if (_type->isType<bool>())
+	{
+		value = (cast<bool>() ? 1 : 0);
+		_type = &Type::singleton<long>();
+	}
+
+	return genericConvert<long>();
+}
+
+template<>
+long long& RBX::Reflection::Variant::convert<long long>(void)
+{
+	// Convert double to int64
+	if (_type->isType<double>())
+	{
+		value = G3D::llRound(cast<double>());
+		_type = &Type::singleton<long long>();
+	}
+
+	// Convert float to int64
+	if (_type->isType<float>())
+	{
+		value = G3D::llRound(cast<float>());
+		_type = &Type::singleton<long long>();
+	}
+
+	// int to int64
+	if (_type->isType<int>())
+	{
+		value = (long long)(cast<int>() != 0);
+		_type = &Type::singleton<long long>();
+	}
+
+	// Convert bool to int64
+	if (_type->isType<bool>())
+	{
+		value = (cast<bool>() ? 1 : 0);
+		_type = &Type::singleton<long long>();
+	}
+
+	return genericConvert<long long>();
 }
 
 template<>
@@ -648,6 +813,13 @@ bool& RBX::Reflection::Variant::convert<bool>(void)
 	else if (_type->isType<double>())
 	{
 		value = (bool) (cast<double>()!=0.0);
+		_type = &Type::singleton<bool>();
+	}
+
+	// Convert int64 to bool
+	else if (_type->isType<long long>())
+	{
+		value = (bool)(cast<long long>()!=0);
 		_type = &Type::singleton<bool>();
 	}
 
@@ -685,6 +857,12 @@ float& RBX::Reflection::Variant::convert<float>(void)
 		_type = &Type::singleton<float>();
 	}
 
+	else if (_type->isType<long long>())
+	{
+		value = (float)cast<long long>();
+		_type = &Type::singleton<float>();
+	}
+
 	return genericConvert<float>();
 }
 
@@ -719,6 +897,12 @@ double& RBX::Reflection::Variant::convert<double>(void)
 	else if (_type->isType<float>())
 	{
 		value = (double) cast<float>();
+		_type = &Type::singleton<double>();
+	}
+
+	else if (_type->isType<long long>())
+	{
+		value = (double)cast<long long>();
 		_type = &Type::singleton<double>();
 	}
 
@@ -828,6 +1012,11 @@ std::string& RBX::Reflection::Variant::convert<std::string>(void)
 	else if (isType<long>())
 	{
 		value = StringConverter<long>::convertToString(cast<long>());
+		_type = &Type::singleton<std::string>();
+	}
+	else if (isType<long long>())
+	{
+		value = StringConverter<long long>::convertToString(cast<long long>());
 		_type = &Type::singleton<std::string>();
 	}
 	else if (isType<float>())
@@ -1251,6 +1440,64 @@ void RBX::Reflection::TypedPropertyDescriptor<PhysicalProperties>::writeValue(co
 		elasticityWeightElement->setValue(currentProperties.getElasticityWeight());
 	}
 }
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+//
+// TweenInfo
+// convert, getSingleton, hasStringValue, getStringValue, setStringValue, readValue, writeValue
+/*
+template<>
+TweenInfo& RBX::Reflection::Variant::convert<TweenInfo>(void)
+{
+	return genericConvert<TweenInfo>();
+}
+
+template<>
+const Type& Type::getSingleton<TweenInfo>()
+{
+	static TType<TweenInfo> type("TweenInfo");
+	return type;
+}
+
+template<>
+int TypedPropertyDescriptor<TweenInfo>::getDataSize(const DescribedBase* instance) const
+{
+	return sizeof(TweenInfo);
+}
+
+template<>
+bool TypedPropertyDescriptor<TweenInfo>::hasStringValue() const
+{
+	return true;
+}
+
+template<>
+std::string TypedPropertyDescriptor<TweenInfo>::getStringValue(const DescribedBase* instance) const
+{
+	return StringConverter<TweenInfo>::convertToString(getValue(instance));
+}
+
+template<>
+bool TypedPropertyDescriptor<TweenInfo>::setStringValue(DescribedBase* instance, const std::string& text) const
+{
+	return false;
+}
+
+template<>
+void RBX::Reflection::TypedPropertyDescriptor<TweenInfo>::readValue(
+	DescribedBase* instance, const XmlElement* element, IReferenceBinder& binder) const
+{
+	return;
+}
+
+template<>
+void RBX::Reflection::TypedPropertyDescriptor<TweenInfo>::writeValue(const DescribedBase* instance, XmlElement* element) const
+{
+	return;
+}*/
+
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1691,6 +1938,80 @@ void RBX::Reflection::TypedPropertyDescriptor<G3D::Color3>::writeValue(const Des
 {
 	// Write the data out in accordance with ROBLOX Schema
 
+	XmlElement* xElement = element->addChild(tag_R);
+	XmlElement* yElement = element->addChild(tag_G);
+	XmlElement* zElement = element->addChild(tag_B);
+
+	G3D::Color3 v = getValue(instance);
+	xElement->setValue(v.r);
+	yElement->setValue(v.g);
+	zElement->setValue(v.b);
+}
+
+/////////////////////////////////////////////////////////////////////////////////////
+		/////////////////////////////////////////////////////////////////////////////////////
+		/////////////////////////////////////////////////////////////////////////////////////
+		//
+		// Color3uint8
+		// convert, getSingleton, hasStringValue, getStringValue, setStringValue, readValue, writeValue
+
+template<>
+G3D::Color3uint8& RBX::Reflection::Variant::convert<G3D::Color3uint8>(void)
+{
+	return genericConvert<G3D::Color3uint8>();
+}
+
+template<>
+const Type& Type::getSingleton<G3D::Color3uint8>()
+{
+	static TType<G3D::Color3uint8> type("Color3uint8");
+	return type;
+}
+
+template<>
+int TypedPropertyDescriptor<G3D::Color3uint8>::getDataSize(const DescribedBase* instance) const
+{
+	return sizeof(G3D::Color3uint8);
+}
+template<>
+bool TypedPropertyDescriptor<G3D::Color3uint8>::hasStringValue() const
+{
+	return true;
+}
+template<>
+std::string TypedPropertyDescriptor<G3D::Color3uint8>::getStringValue(const DescribedBase* instance) const
+{
+	return StringConverter<G3D::Color3uint8>::convertToString(getValue(instance));
+}
+template<>
+bool TypedPropertyDescriptor<G3D::Color3uint8>::setStringValue(DescribedBase* instance, const std::string& text) const
+{
+	G3D::Color3uint8 value;
+	if (StringConverter<G3D::Color3uint8>::convertToValue(text, value))
+	{
+		setValue(instance, value);
+		return true;
+	}
+	else
+		return false;
+}
+
+template<>
+void RBX::Reflection::TypedPropertyDescriptor<G3D::Color3uint8>::readValue(DescribedBase* instance, const XmlElement* element, IReferenceBinder& binder) const
+{
+	if (!element->isXsiNil())
+	{
+		unsigned int argb;
+		element->getValue(argb);
+		setValue(instance, G3D::Color3uint8::fromARGB(argb));
+	}
+}
+
+template<>
+void RBX::Reflection::TypedPropertyDescriptor<G3D::Color3uint8>::writeValue(const DescribedBase* instance, XmlElement* element) const
+{
+	// Write the data out in accordance with ROBLOX Schema
+
 	G3D::Color3uint8 v = G3D::Color3uint8(getValue(instance));
 	element->setValue(v.asUInt32());
 }
@@ -2012,4 +2333,3 @@ bool TypedPropertyDescriptor<BinaryString>::setStringValue(DescribedBase* instan
 }
 
 }} // namespaces
-

@@ -253,8 +253,8 @@ namespace RBX {
 			verifyScriptSignature(source, required);
             
             // search for the asset header
-            // looks like "--rbxassetid%1818%"
-            const char* assetHeader = "--rbxassetid%";
+            // looks like "--arlassetid%1818%"
+            const char* assetHeader = "--arlassetid%";
             const char* idInScript = strstr(script, assetHeader); // will find first occurrence, which should be safe
             if (idInScript)
             {
@@ -798,9 +798,9 @@ namespace RBX {
 	{
 		if (isHttpUrl(s))
 			return true;
-		if (s.find("rbxasset://")==0 && s.length() > std::string("rbxasset://").length())
+		if (s.find("arlasset://")==0 && s.length() > std::string("arlasset://").length())
 			return true;
-        if (s.find("rbxassetid://")==0 && s.length() > std::string("rbxassetid://").length())
+        if (s.find("arlassetid://")==0 && s.length() > std::string("arlassetid://").length())
             return true;
 		if (ContentId(s).isNamedAsset())
 			return true;

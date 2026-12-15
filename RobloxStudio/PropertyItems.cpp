@@ -19,9 +19,10 @@
 #include <QPainter>
 #include <QSettings>
 #include <QPixmapCache>
+#include <QHeaderView>
 
 // 3rd Party Headers
-#include "G3D/Vector3.h"
+#include "g3d/Vector3.h"
 
 // Roblox Headers
 #include "v8datamodel/DataModel.h"
@@ -30,6 +31,7 @@
 #include "v8datamodel/ModelInstance.h"
 #include "v8datamodel/Selection.h"
 #include "v8datamodel/PartInstance.h"
+//#include "v8datamodel/MeshPartInstance.h"
 #include "v8datamodel/PartOperation.h"
 #include "v8datamodel/Workspace.h"
 #include "util/ScopedAssign.h"
@@ -41,7 +43,7 @@
 #include "util/MeshId.h"
 #include "util/BrickColor.h"
 #include "util/PhysicalProperties.h"
-#include "reflection/reflection.h"
+#include "reflection/Reflection.h"
 #include "tool/ToolsArrow.h"
 #include "reflection/Type.h"
 #include "v8datamodel/NumberSequence.h"
@@ -75,7 +77,7 @@ FASTFLAG(GameExplorerImagesEnabled)
 FASTFLAG(StudioPropertyCompareOriginalVals)
 FASTFLAGVARIABLE(StudioPropertyErrorOutput, false)
 FASTFLAGVARIABLE(AnimationIdIsContentPropertyItem, false)
-FASTFLAGVARIABLE(FixColorSettingsCancel, false)
+FASTFLAGVARIABLE(FixColorSettingsCancel, true)
 FASTFLAGVARIABLE(TextFieldUTF8, false)
 DYNAMIC_FASTFLAG(MaterialPropertiesEnabled)
 FASTFLAG(CSGPhysicsLevelOfDetailEnabled)
@@ -242,7 +244,7 @@ public:
 			{
 				QtUtilities::RBXConfirmationMessageBox msgBox("Activating 'LoadStringEnabled' property might make your game vulnerable to exploits \
 													   (for more information\
-													    <a href=\"http://wiki.anorrl.com/index.php?title=Security#LoadStringEnabled\">click here</a>).\
+													    <a href=\"https://wiki.anorrl.com/index.php?title=Security#LoadStringEnabled\">click here</a>).\
 														Are you sure you want to enable it?");
 
 				msgBox.setMinimumWidth(410);
@@ -262,47 +264,171 @@ public:
 //--------------------------------------------------------------------------------------------
 // IntPropertyItem
 //--------------------------------------------------------------------------------------------
-class IntPropertyItem: public PropertyItem
+
+IntPropertyItem::IntPropertyItem(const RBX::Reflection::PropertyDescriptor *pPropertyDescriptor)
+: PropertyItem(pPropertyDescriptor)
+	, m_SpinBox(NULL)
+	, m_Slider(NULL)
 {
-public:
-	IntPropertyItem(const RBX::Reflection::PropertyDescriptor *pPropertyDescriptor)
-	: PropertyItem(pPropertyDescriptor)
+}
+
+IntPropertyItem::IntPropertyItem(PropertyItem *pParentItem, const QString &name)
+: PropertyItem(pParentItem, name)
+	, m_SpinBox(NULL)
+	, m_Slider(NULL)
+{
+}
+
+QString IntPropertyItem::getTextValue()
+{
+	int val = m_variantValue.get<int>();
+	return QString::number(val);
+}
+
+void IntPropertyItem::onSliderChanged(int value)
+{
+	setVariantValue((int)((double)value / m_SliderDivisor));
+	commitModification(false);
+	updateSpinBox();
+}
+
+void IntPropertyItem::onSpinBoxChanged()
+{
+	setVariantValue(m_SpinBox->value());
+	commitModification(false);
+	updateSlider();
+}
+
+void IntPropertyItem::onSliderReleased()
+{
+	commitModification();
+}
+
+
+void IntPropertyItem::updateSpinBox()
+{
+	if (m_SpinBox)
 	{
+		m_SpinBox->blockSignals(true);
+		m_SpinBox->setValue(m_variantValue.get<int>());
+		m_SpinBox->blockSignals(false);
+	}
+}
+
+void IntPropertyItem::updateSlider()
+{
+	if (m_Slider)
+	{
+		m_Slider->blockSignals(true);
+		m_Slider->setValue(m_variantValue.get<int>() * m_SliderDivisor);
+		m_Slider->blockSignals(false);
+	}
+}
+
+QWidget* IntPropertyItem::createEditor(QWidget *parent, const QStyleOptionViewItem &option)
+{
+	double minimum = 0;
+	double maximum = 0;
+
+	if (m_pPropertyDescriptor)
+	{
+		if (RBX::Reflection::Metadata::Item* metadata = RBX::Reflection::Metadata::Reflection::singleton()->get(*m_pPropertyDescriptor))
+		{
+			minimum = (int)metadata->minimum;
+			maximum = (int)metadata->maximum;
+		}
 	}
 
-	IntPropertyItem(PropertyItem *pParentItem, const QString &name)
-	: PropertyItem(pParentItem, name)
+	if (minimum != maximum)
 	{
+		QWidget* widget = new QWidget(parent);
+		QHBoxLayout* layout = new QHBoxLayout;
+
+		layout->setContentsMargins(0, 0, 0, 0);
+		layout->setSpacing(0);
+
+		m_Slider = new QSlider(Qt::Horizontal);
+		m_Slider->setStyleSheet(STRINGIFY(QSlider{ background: white; }));
+		m_Slider->setRange(minimum * m_SliderDivisor, maximum * m_SliderDivisor);
+		m_Slider->setFocusPolicy(Qt::WheelFocus);
+		m_Slider->installEventFilter(this);
+		m_Slider->setValue(m_variantValue.get<int>() * m_SliderDivisor);
+
+		m_SpinBox = new QSpinBox(widget);
+		m_SpinBox->setSingleStep(1);
+		m_SpinBox->setRange(minimum, maximum);
+		m_SpinBox->setFocusPolicy(Qt::WheelFocus);
+		m_SpinBox->installEventFilter(this);
+		m_SpinBox->setValue(m_variantValue.get<int>());
+
+		layout->addWidget(m_SpinBox);
+		layout->addWidget(m_Slider);
+
+		widget->setLayout(layout);
+		widget->setGeometry(option.rect);
+
+		connect(m_Slider, SIGNAL(valueChanged(int)), this, SLOT(onSliderChanged(int)));
+		connect(m_Slider, SIGNAL(sliderReleased()), this, SLOT(onSliderReleased()));
+		connect(m_SpinBox, SIGNAL(valueChanged(double)), this, SLOT(onSpinBoxChanged()));
+
+		widget->setFocusProxy(m_SpinBox);
+
+		return widget;
 	}
 
-	QString getTextValue()
-	{
-		int val = m_variantValue.get<int>();
-		return QString::number(val);
-	}
+	QSpinBox* pSpinBox = new QSpinBox(parent);
+	pSpinBox->setGeometry(option.rect);		
+	pSpinBox->setMinimum(INT_MIN);
+    pSpinBox->setMaximum(INT_MAX);
+	pSpinBox->setFrame(false);
+	return pSpinBox; 
+}
 
-	QWidget* createEditor(QWidget *parent, const QStyleOptionViewItem &option)
-	{
-		QSpinBox *pSpinBox = new QSpinBox(parent);
-		pSpinBox->setGeometry(option.rect);		
-		pSpinBox->setMinimum(INT_MIN);
-        pSpinBox->setMaximum(INT_MAX);
-		pSpinBox->setFrame(false);
-		return pSpinBox; 
-	}
-
-	void setEditorData(QWidget *editor)
-	{
-		QSpinBox *pSpinBox = dynamic_cast<QSpinBox *>(editor);
-		if (!pSpinBox)
-			return;
+void IntPropertyItem::setEditorData(QWidget *editor)
+{
+	QSpinBox *pSpinBox = dynamic_cast<QSpinBox *>(editor);
+	if (!pSpinBox)
+		return;
 	
-		pSpinBox->setValue(text(1).toInt());
+	pSpinBox->setValue(text(1).toInt());
+}
+
+bool IntPropertyItem::eventFilter(QObject* obj, QEvent* evt)
+{
+	if (evt->type() == QEvent::FocusIn || evt->type() == QEvent::FocusOut)
+	{
+		QWidget* focus = QApplication::focusWidget();
+
+		if (focus != m_Slider && focus != m_SpinBox)
+		{
+			QWidget* parentEditor = static_cast<QWidget*>(m_SpinBox->parent());
+			setModelData(parentEditor);
+			getTreeWidget()->closeEditor(parentEditor, QAbstractItemDelegate::NoHint);
+		}
 	}
 
-	void setModelData(QWidget *editor)
+	return false;
+}
+
+void IntPropertyItem::setModelData(QWidget* editor)
+{
+	if (m_Slider)
 	{
-		QSpinBox *pSpinBox = dynamic_cast<QSpinBox *>(editor);
+		if (m_SpinBox)
+		{
+			setVariantValue(m_SpinBox->value());
+			commitModification();
+
+			m_SpinBox->removeEventFilter(this);
+			m_SpinBox = NULL;
+		}
+
+		m_Slider->removeEventFilter(this);
+		m_Slider = NULL;
+	}
+	else
+	{
+		QSpinBox* pSpinBox = dynamic_cast<QSpinBox*>(editor);
 		if (!pSpinBox)
 			return;
 
@@ -312,8 +438,17 @@ public:
 			setVariantValue(pSpinBox->value());
 			commitModification();
 		}
-	}	
-};
+	}
+}
+
+void IntPropertyItem::setVariantValue(const RBX::Reflection::Variant& value)
+{
+	m_variantValue = value;
+
+	//check if the value will be changed
+	setTextValue(getTextValue());
+}
+
 
 //--------------------------------------------------------------------------------------------
 // DoublePropertyItem
@@ -428,7 +563,7 @@ QWidget* DoublePropertyItem::createEditor(QWidget *parent, const QStyleOptionVie
 		widget->setFocusProxy(m_SpinBox);
 
 		return widget;
-		}
+	}
 
 	DoubleSpinBoxWidget *pSpinBoxWidget = new DoubleSpinBoxWidget(parent);
 	pSpinBoxWidget->setGeometry(option.rect);
@@ -659,8 +794,8 @@ void BrickColorPropertyItem::updateIcon()
 	}
 	else
 	{
-		RBX::BrickColor rbxColor = m_variantValue.get<RBX::BrickColor>();
-		G3D::Color4uint8 colorToConvert = rbxColor.color4uint8();
+		RBX::BrickColor arlColor = m_variantValue.get<RBX::BrickColor>();
+		G3D::Color4uint8 colorToConvert = arlColor.color4uint8();
 		QColor qtColor(colorToConvert.r, colorToConvert.g, colorToConvert.b, colorToConvert.a);
 		setIcon(1, getColorIcon(qtColor));
 	}
@@ -760,6 +895,190 @@ void BrickColorPropertyItem::updatePropertyValue(int selectedColor)
 
 	m_isMultiValued = false;
 	updateIcon();
+}
+
+//--------------------------------------------------------------------------------------------
+// Color3PropertyItem
+//--------------------------------------------------------------------------------------------
+Color3PropertyItem::Color3PropertyItem(const RBX::Reflection::PropertyDescriptor *pPropertyDescriptor)
+	: PropertyItem(pPropertyDescriptor)
+	, m_pPopupLaunchEditor(NULL)
+	, m_pProxyLineEdit(NULL)
+{
+}
+
+Color3PropertyItem::Color3PropertyItem(PropertyItem* parent, const QString& name)
+	: PropertyItem(parent, name)
+	, m_pPopupLaunchEditor(NULL)
+	, m_pProxyLineEdit(NULL)
+{
+}
+
+QString Color3PropertyItem::getTextValue()
+{
+	G3D::Color3uint8 color = m_variantValue.get<G3D::Color3uint8>();
+	return QString("[%1, %2, %3]").arg((int)(color.r)).arg((int)(color.g)).arg((int)(color.b));
+}
+
+void Color3PropertyItem::updateIcon()
+{
+	if (m_isMultiValued)
+	{
+		setIcon(1, QIcon());
+	}
+	else
+	{
+		G3D::Color3uint8 color = m_variantValue.get<G3D::Color3uint8>();
+		QColor qtColor(color.r, color.g, color.b);
+		setIcon(1, getColorIcon(qtColor));
+	}
+}
+
+bool Color3PropertyItem::update()
+{
+	if (!PropertyItem::update())
+		return false;
+
+	updateIcon();
+
+	return true;
+}
+
+QWidget* Color3PropertyItem::createEditor(QWidget *parent, const QStyleOptionViewItem &option)
+{
+	m_pProxyLineEdit = new QLineEdit();
+	m_pProxyLineEdit->setFrame(false);
+
+	m_pPopupLaunchEditor = new PopupLaunchEditor(this, parent, icon(1), text(1), PROP_BUTTON_SIZE, m_pProxyLineEdit);
+	m_pPopupLaunchEditor->setGeometry(option.rect);
+	m_pPopupLaunchEditor->setAutoFillBackground(true);
+
+	return m_pPopupLaunchEditor;
+}
+
+void Color3PropertyItem::setEditorData(QWidget *editor)
+{
+	m_pProxyLineEdit->setParent(m_pPopupLaunchEditor);
+
+	G3D::Color3uint8 color = m_variantValue.get<G3D::Color3uint8>();
+	m_pProxyLineEdit->setText(QString("%1, %2, %3").arg((int)(color.r * 255)).arg((int)(color.g * 255)).arg((int)(color.b * 255)));
+}
+
+bool Color3PropertyItem::customLaunchEditorHook(QMouseEvent* event)
+{
+	getTreeWidget()->storeOriginalValues(this);
+	int sectionPos = treeWidget()->header()->sectionViewportPosition(1);
+	if (sectionPos <= event->pos().x() && sectionPos + popupLauncherButtonSize() >= event->pos().x())
+	{
+		buttonClicked();
+		return true;
+	}
+	return false;
+}
+
+void Color3PropertyItem::buttonClicked(const QString& buttonName)
+{
+	// restore the custom colors the user has set
+	QSettings settings;
+	for (int i = 0; i < QColorDialog::customCount(); i++)
+	{
+		QRgb c = settings.value("CustomColor/" + QString::number(i), -1).toInt();
+		QColorDialog::setCustomColor(i, c);
+	}
+
+	// set the original color in the color dialog
+	G3D::Color3uint8 originalColor = m_variantValue.get<G3D::Color3uint8>();
+	QColor originalQColor(originalColor.r * 255, originalColor.g * 255, originalColor.b * 255);
+	QColorDialog colorDialog(originalQColor, getTreeWidget());
+
+	connect(&colorDialog, SIGNAL(currentColorChanged(QColor)), this, SLOT(updatePropertyValue(QColor)));
+
+	if (colorDialog.exec())
+	{
+		getTreeWidget()->resetPropertyCallback();
+
+		QColor selectedColor = colorDialog.selectedColor();
+
+		G3D::Color3uint8 color = G3D::Color3uint8::fromARGB(selectedColor.rgba());
+		setVariantValue(color);
+		commitModification();
+
+		m_isMultiValued = false;
+		updateIcon();
+
+		// save the custom colors the user might have set
+		for (int i = 0; i < QColorDialog::customCount(); i++)
+			settings.setValue("CustomColor/" + QString::number(i), QColorDialog::customColor(i));
+	}
+	else
+	{
+		getTreeWidget()->resetPropertyCallback();
+		if (FFlag::FixColorSettingsCancel && !getTreeWidget()->hasOriginalValues())
+		{
+			setVariantValue(originalColor);
+			commitModification();
+			m_isMultiValued = false;
+			updateIcon();
+		}
+		else
+		{
+			getTreeWidget()->restoreOriginalValues(this);
+			getTreeWidget()->resetOriginalValues();
+		}
+	}
+
+	m_pPopupLaunchEditor = NULL; m_pProxyLineEdit = NULL;
+}
+
+void Color3PropertyItem::updatePropertyValue(QColor selectedColor)
+{
+	G3D::Color3uint8 color = G3D::Color3uint8::fromARGB(selectedColor.rgba());
+	setVariantValue(color);
+
+	commitModification(false);
+
+	m_isMultiValued = false;
+	updateIcon();
+}
+
+void Color3PropertyItem::setModelDataSafe(QWidget *editor)
+{
+	if (m_pPopupLaunchEditor && m_pProxyLineEdit && (m_pProxyLineEdit->text() != text(1)))
+	{
+		G3D::Color3uint8 editedColor;
+		if (RBX::StringConverter<G3D::Color3uint8>::convertToValue(m_pProxyLineEdit->text().toStdString(), editedColor))
+		{
+			setVariantValue(G3D::Color3uint8(editedColor.r / 255.0f, editedColor.g / 255.0f, editedColor.b / 255.0f));
+			commitModification();
+
+			m_isMultiValued = false;
+			updateIcon();
+		}
+	}
+}
+
+void Color3PropertyItem::setModelData(QWidget *editor)
+{
+	if (m_pPopupLaunchEditor && m_pProxyLineEdit && (m_pProxyLineEdit->text() != text(1)))
+	{
+		G3D::Color3uint8 editedColor;
+		if (RBX::StringConverter<G3D::Color3uint8>::convertToValue(m_pProxyLineEdit->text().toStdString(), editedColor))
+		{
+			setVariantValue(G3D::Color3uint8(editedColor.r / 255.0f, editedColor.g / 255.0f, editedColor.b / 255.0f));
+			commitModification();
+
+			m_isMultiValued = false;
+			updateIcon();
+		}
+
+		m_pPopupLaunchEditor = NULL; m_pProxyLineEdit = NULL;
+	}
+
+}
+
+int Color3PropertyItem::popupLauncherButtonSize()
+{
+	return PROP_BUTTON_SIZE;
 }
 
 //--------------------------------------------------------------------------------------------
@@ -2375,7 +2694,7 @@ public:
 			pLineEdit->text().toInt(&ok);
 
 			if (ok)
-				pLineEdit->setText(QString("rbxassetid://%1").arg(pLineEdit->text()));
+				pLineEdit->setText(QString("arlassetid://%1").arg(pLineEdit->text()));
 			
 			if (RBX::ContentProvider::isUrl(pLineEdit->text().toStdString()) || pLineEdit->text().isEmpty())
 			{
@@ -2438,6 +2757,48 @@ public:
 	}
 };
 
+//--------------------------------------------------------------------------------------------
+// AudioAssetPropertyItem
+//--------------------------------------------------------------------------------------------
+
+class AudioAssetPropertyItem : public ContentPropertyItem
+{
+public:
+	AudioAssetPropertyItem(const RBX::Reflection::PropertyDescriptor *pPropertyDescriptor)
+		: ContentPropertyItem(pPropertyDescriptor)
+	{
+	}
+
+	virtual Qt::TextElideMode getTextElideMode() const
+	{
+		return Qt::ElideLeft;
+	}
+
+	bool customLaunchEditorHook(QMouseEvent* event)
+	{
+		if (UpdateUIManager::Instance().getViewWidget<RobloxGameExplorer>(eDW_GAME_EXPLORER)
+			.getCurrentGameId() > 0)
+		{
+			QRect rect = getTreeWidget()->visualItemRect(this);
+			QPoint location = getTreeWidget()->mapToGlobal(rect.bottomLeft());
+			boost::shared_ptr<RBX::DataModel> dm = getTreeWidget()->getDataModel();
+
+			//AudioPickerWidget pickerFrame(treeWidget());
+			//QString string = pickerFrame.getAudioUrl(text(1), location, dm);
+
+			/*{
+				RBX::DataModel::LegacyLock lock(dm, RBX::DataModelJob::Write);
+
+				setVariantValue(string.toStdString());
+				commitModification();
+			}*/
+
+			return true;
+		}
+		return false;
+	}
+};
+
 
 //--------------------------------------------------------------------------------------------
 // ScriptAssetPropertyItem
@@ -2464,7 +2825,14 @@ public:
 	QString getTextValue()
 	{
 		QString value = QString::fromStdString(getVariantValue().cast<RBX::ContentId>().toString());
-		if (value.isEmpty())
+		/*if ((*propertyDescriptor() == RBX::MeshPartInstance::prop_meshPartTextureId ||
+			*propertyDescriptor() == RBX::MeshPartInstance::prop_meshPartId) &&
+			value.isEmpty())
+		{
+			return "";
+		}
+
+		else*/ if (value.isEmpty())
 		{
 			value = kUseEmbeddedSourceText;
 		}
@@ -2923,6 +3291,10 @@ PropertyItem* PropertyItem::createItem(const RBX::Reflection::PropertyDescriptor
 	const RBX::Reflection::TypedPropertyDescriptor<G3D::Color3>* pColorProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<G3D::Color3>*>(pPropertyDescriptor);
 	if (pColorProp)
 		return new ColorPropertyItem(pPropertyDescriptor);
+
+	const RBX::Reflection::TypedPropertyDescriptor<G3D::Color3uint8>* pColor3uint8Prop = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<G3D::Color3uint8>*>(pPropertyDescriptor);
+	if (pColor3uint8Prop)
+		return new Color3PropertyItem(pPropertyDescriptor);
 			
 	const RBX::Reflection::EnumPropertyDescriptor* pEnumProp = dynamic_cast<const RBX::Reflection::EnumPropertyDescriptor*>(pPropertyDescriptor);
 	if (pEnumProp)
@@ -2959,10 +3331,10 @@ PropertyItem* PropertyItem::createItem(const RBX::Reflection::PropertyDescriptor
 	const RBX::Reflection::TypedPropertyDescriptor<RBX::TextureId>* pTextureProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::TextureId>*>(pPropertyDescriptor);
 	if (pTextureProp)
 		return new ImageAssetPropertyItem(pPropertyDescriptor);
-		
+
 	const RBX::Reflection::TypedPropertyDescriptor<RBX::Soundscape::SoundId>* pSoundProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::Soundscape::SoundId>*>(pPropertyDescriptor);
 	if (pSoundProp)		
-		return new ContentPropertyItem(pPropertyDescriptor);
+		return new AudioAssetPropertyItem(pPropertyDescriptor);
 	
 	if (FFlag::AnimationIdIsContentPropertyItem)
 	{
@@ -2976,7 +3348,7 @@ PropertyItem* PropertyItem::createItem(const RBX::Reflection::PropertyDescriptor
 		return new FontPropertyItem(pPropertyDescriptor);
 
     const RBX::Reflection::TypedPropertyDescriptor<QDir>* pDirProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<QDir>*>(pPropertyDescriptor);
- 	if ( pDirProp )
+	if ( pDirProp )
 		return new DirPropertyItem(pPropertyDescriptor);
 
     const RBX::Reflection::TypedPropertyDescriptor<RBX::NumberSequence>* pNSProp = dynamic_cast< const RBX::Reflection::TypedPropertyDescriptor<RBX::NumberSequence>*>(pPropertyDescriptor);
@@ -2992,12 +3364,14 @@ PropertyItem* PropertyItem::createItem(const RBX::Reflection::PropertyDescriptor
         return new ColorSequencePropertyItem(pPropertyDescriptor);
 
 	const RBX::Reflection::TypedPropertyDescriptor<RBX::ContentId>* pContentProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::ContentId>*>(pPropertyDescriptor);
-	if (pContentProp)
+	if (pContentProp) //&& !(*pPropertyDescriptor == RBX::MeshPartInstance::prop_meshPartTextureId || *pPropertyDescriptor == RBX::MeshPartInstance::prop_meshPartId))
 		return new ScriptAssetPropertyItem(pPropertyDescriptor);
 
 	const RBX::Reflection::TypedPropertyDescriptor<RBX::Rect2D>* pRectProp = dynamic_cast< const RBX::Reflection::TypedPropertyDescriptor<RBX::Rect2D>*>(pPropertyDescriptor);
 	if( pRectProp )
 		return new RectPropertyItem(pPropertyDescriptor);
+
+	
 
 	if (pPropertyDescriptor->hasStringValue())
 		return new StringPropertyItem(pPropertyDescriptor);

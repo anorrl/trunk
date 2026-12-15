@@ -12,27 +12,27 @@ local PC_TABLE_SPACING = 4
 
 -------------- SERVICES --------------
 local CoreGui = game:GetService("CoreGui")
-local RobloxGui = CoreGui:WaitForChild("RobloxGui")
+local ANORRLGui = CoreGui:WaitForChild("ANORRLGui")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 
 ----------- UTILITIES --------------
-local utility = require(RobloxGui.Modules.Settings.Utility)
+local utility = require(ANORRLGui.Modules.Settings.Utility)
 
 ------------ Variables -------------------
 local PageInstance = nil
-RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-local isTenFootInterface = require(RobloxGui.Modules.TenFootInterface):IsEnabled()
+ANORRLGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
+local isTenFootInterface = require(ANORRLGui.Modules.TenFootInterface):IsEnabled()
 
 ----------- CLASS DECLARATION --------------
 
 local function Initialize()
-	local settingsPageFactory = require(RobloxGui.Modules.Settings.SettingsPageFactory)
+	local settingsPageFactory = require(ANORRLGui.Modules.Settings.SettingsPageFactory)
 	local this = settingsPageFactory:CreateNewPage()
 	this.HelpPages = {}
 
 	-- TODO: Change dev console script to parent this to somewhere other than an engine created gui
-	local ControlFrame = RobloxGui:WaitForChild('ControlFrame')
+	local ControlFrame = ANORRLGui:WaitForChild('ControlFrame')
 	local ToggleDevConsoleBindableFunc = ControlFrame:WaitForChild('ToggleDevConsole')
 	local lastInputType = nil
 
@@ -168,19 +168,17 @@ local function Initialize()
 		local hideHudSuccess, hideHudFlagValue = pcall(function() return settings():GetFFlag("AllowHideHudShortcut") end)
 		if (hideHudSuccess and hideHudFlagValue) then
 			miscFrame = createPCGroup("Misc", {	[1] = {["Screenshot"] = "Print Screen"}, 
-												[2] = {["Record Video"] = isOSX and "F12/fn + F12" or "F12"},
-												[3] = {["Hide HUD"] = isOSX and "F7/fn + F7" or "F7"},
-												[4] = {["Dev Console"] = isOSX and "F9/fn + F9" or "F9"},
-												[5] = {["Mouselock"] = "Shift"},
-												[6] = {["Graphics Level"] = isOSX and "F10/fn + F10" or "F10"},
-												[7] = {["Fullscreen"] = isOSX and "F11/fn + F11" or "F11"} })
-		else
-			miscFrame = createPCGroup("Misc", {	[1] = {["Screenshot"] = "Print Screen"}, 
-												[2] = {["Record Video"] = isOSX and "F12/fn + F12" or "F12"},
+												[2] = {["Hide HUD"] = isOSX and "F7/fn + F7" or "F7"},
 												[3] = {["Dev Console"] = isOSX and "F9/fn + F9" or "F9"},
 												[4] = {["Mouselock"] = "Shift"},
 												[5] = {["Graphics Level"] = isOSX and "F10/fn + F10" or "F10"},
 												[6] = {["Fullscreen"] = isOSX and "F11/fn + F11" or "F11"} })
+		else
+			miscFrame = createPCGroup("Misc", {	[1] = {["Screenshot"] = "Print Screen"}, 
+												[2] = {["Dev Console"] = isOSX and "F9/fn + F9" or "F9"},
+												[3] = {["Mouselock"] = "Shift"},
+												[4] = {["Graphics Level"] = isOSX and "F10/fn + F10" or "F10"},
+												[5] = {["Fullscreen"] = isOSX and "F11/fn + F11" or "F11"} })
 		end
 		miscFrame.Position = UDim2.new(2/3,PC_TABLE_SPACING * 2,0,0)
 		miscFrame.Parent = parentFrame
@@ -192,7 +190,7 @@ local function Initialize()
 		camFrame.Position = UDim2.new(0,0,charMoveFrame.Size.Y.Scale,charMoveFrame.Size.Y.Offset + rowOffset)
 		camFrame.Parent = parentFrame
 
-		local menuFrame = createPCGroup("Menu Items", {		[1] = {["ROBLOX Menu"] = "ESC"}, 
+		local menuFrame = createPCGroup("Menu Items", {		[1] = {["ANORRL Menu"] = "ESC"}, 
 														 	[2] = {["Backpack"] = "~"},
 															[3] = {["Playerlist"] = "TAB"},
 															[4] = {["Chat"] = "/"} })
@@ -204,15 +202,15 @@ local function Initialize()
 	end
 
 	local function createGamepadHelp(parentFrame)
-		local gamepadImage = "rbxasset://textures/ui/Settings/Help/GenericController.png"
+		local gamepadImage = "arlasset://textures/ui/Settings/Help/GenericController.png"
 		local imageSize = UDim2.new(0,650,0,239)
 		local imagePosition = UDim2.new(0.5,-imageSize.X.Offset/2,0.5,-imageSize.Y.Offset/2)
-		if UserInputService:GetPlatform() == Enum.Platform.XBoxOne or UserInputService:GetPlatform() == Enum.Platform.XBox360 then
-			gamepadImage = "rbxasset://textures/ui/Settings/Help/XboxController.png"
+		if UserInputService:GetPlatform() == Enum.Platform.XBoxOne then
+			gamepadImage = "arlasset://textures/ui/Settings/Help/XboxController.png"
 			imageSize = UDim2.new(0,1334,0,570)
 			imagePosition = UDim2.new(0.5, (-imageSize.X.Offset/2) - 50, 0.5, -imageSize.Y.Offset/2)
-		elseif UserInputService:GetPlatform() == Enum.Platform.PS4 or UserInputService:GetPlatform() == Enum.Platform.PS3 then
-			gamepadImage = "rbxasset://textures/ui/Settings/Help/PSController.png"
+		elseif UserInputService:GetPlatform() == Enum.Platform.PS4 then
+			gamepadImage = "arlasset://textures/ui/Settings/Help/PSController.png"
 		end
 
 		local gamepadImageLabel = utility:Create'ImageLabel'
@@ -247,13 +245,13 @@ local function Initialize()
 
 		local textVerticalSize = (gamepadFontSize == Enum.FontSize.Size36) and 36 or 24
 
-		if gamepadImage == "rbxasset://textures/ui/Settings/Help/XboxController.png" then
+		if gamepadImage == "arlasset://textures/ui/Settings/Help/XboxController.png" then
 			createGamepadLabel("Switch Tool", UDim2.new(0,50,0,-textVerticalSize/2), UDim2.new(0,100,0,textVerticalSize))
 			createGamepadLabel("Game Menu Toggle", UDim2.new(0,-38,0.15,-textVerticalSize/2), UDim2.new(0,164,0,textVerticalSize))
 			createGamepadLabel("Move", UDim2.new(0,-80,0.31,-textVerticalSize/2), UDim2.new(0,46,0,textVerticalSize))
 			createGamepadLabel("Menu Navigation", UDim2.new(0,-50,0.46,-textVerticalSize/2), UDim2.new(0,164,0,textVerticalSize))
 			createGamepadLabel("Use Tool", UDim2.new(0.96,0,0,-textVerticalSize/2), UDim2.new(0,73,0,textVerticalSize))
-			createGamepadLabel("ROBLOX Menu", UDim2.new(0.96,0,0.15,-textVerticalSize/2), UDim2.new(0,122,0,textVerticalSize))
+			createGamepadLabel("ANORRL Menu", UDim2.new(0.96,0,0.15,-textVerticalSize/2), UDim2.new(0,122,0,textVerticalSize))
 			createGamepadLabel("Back", UDim2.new(0.96,0,0.31,-textVerticalSize/2), UDim2.new(0,43,0,textVerticalSize))
 			createGamepadLabel("Jump", UDim2.new(0.96,0,0.46,-textVerticalSize/2), UDim2.new(0,49,0,textVerticalSize))
 			createGamepadLabel("Rotate Camera", UDim2.new(1,0,0.62,-textVerticalSize/2), UDim2.new(0,132,0,textVerticalSize))
@@ -264,7 +262,7 @@ local function Initialize()
 			createGamepadLabel("Move", UDim2.new(-0.08,0,0.31,-textVerticalSize/2), UDim2.new(0,46,0,textVerticalSize))
 			createGamepadLabel("Menu Navigation", UDim2.new(-0.125,0,0.46,-textVerticalSize/2), UDim2.new(0,164,0,textVerticalSize))
 			createGamepadLabel("Use Tool", UDim2.new(0.96,0,0,-textVerticalSize/2), UDim2.new(0,73,0,textVerticalSize))
-			createGamepadLabel("ROBLOX Menu", UDim2.new(0.9,0,0.15,-textVerticalSize/2), UDim2.new(0,122,0,textVerticalSize))
+			createGamepadLabel("ANORRL Menu", UDim2.new(0.9,0,0.15,-textVerticalSize/2), UDim2.new(0,122,0,textVerticalSize))
 			createGamepadLabel("Back", UDim2.new(1.01,0,0.31,-textVerticalSize/2), UDim2.new(0,43,0,textVerticalSize))
 			createGamepadLabel("Jump", UDim2.new(0.91,0,0.46,-textVerticalSize/2), UDim2.new(0,49,0,textVerticalSize))
 			createGamepadLabel("Rotate Camera", UDim2.new(0.91,0,0.62,-textVerticalSize/2), UDim2.new(0,132,0,textVerticalSize))
@@ -289,7 +287,7 @@ local function Initialize()
 			Name = "AButtonImage",
 			Size = UDim2.new(0,55,0,55),
 			Position = UDim2.new(0,5,0.5,-28),
-			Image = "rbxasset://textures/ui/Settings/Help/AButtonDark.png",
+			Image = "arlasset://textures/ui/Settings/Help/AButtonDark.png",
 			BackgroundTransparency = 1,
 			ZIndex = 2,
 			Parent = devConsoleButton
@@ -330,7 +328,7 @@ local function Initialize()
 				Size = UDim2.new(1,0,1,0),
 				Position = UDim2.new(0,0,0,2),
 				BackgroundTransparency = 1,
-				Image = "rbxasset://textures/ui/Settings/Radial/RadialLabel.png",
+				Image = "arlasset://textures/ui/Settings/Radial/RadialLabel.png",
 				ScaleType = Enum.ScaleType.Slice,
 				SliceCenter = Rect.new(12,2,65,21),
 				ZIndex = 2,
@@ -367,11 +365,11 @@ local function Initialize()
 		if not smallScreen then equipLabel.Position = UDim2.new(0.5,-60,0.95,0) end
 
 		local zoomLabel = createTouchLabel("Zoom In/Out", UDim2.new(0.15,-60,0.02,0), UDim2.new(0,120,0,ySize), parentFrame)
-		createTouchGestureImage("ZoomImage", "rbxasset://textures/ui/Settings/Help/ZoomGesture.png", UDim2.new(0.5,-26,1,3), UDim2.new(0,53,0,59), zoomLabel)
+		createTouchGestureImage("ZoomImage", "arlasset://textures/ui/Settings/Help/ZoomGesture.png", UDim2.new(0.5,-26,1,3), UDim2.new(0,53,0,59), zoomLabel)
 		local rotateLabel = createTouchLabel("Rotate Camera", UDim2.new(0.5,-60,0.02,0), UDim2.new(0,120,0,ySize), parentFrame)
-		createTouchGestureImage("RotateImage", "rbxasset://textures/ui/Settings/Help/RotateCameraGesture.png", UDim2.new(0.5,-32,1,3), UDim2.new(0,65,0,48), rotateLabel)
+		createTouchGestureImage("RotateImage", "arlasset://textures/ui/Settings/Help/RotateCameraGesture.png", UDim2.new(0.5,-32,1,3), UDim2.new(0,65,0,48), rotateLabel)
 		local useToolLabel = createTouchLabel("Use Tool", UDim2.new(0.85,-60,0.02,0), UDim2.new(0,120,0,ySize), parentFrame)
-		createTouchGestureImage("ToolImage", "rbxasset://textures/ui/Settings/Help/UseToolGesture.png", UDim2.new(0.5,-19,1,3), UDim2.new(0,38,0,52), useToolLabel)
+		createTouchGestureImage("ToolImage", "arlasset://textures/ui/Settings/Help/UseToolGesture.png", UDim2.new(0.5,-19,1,3), UDim2.new(0,38,0,52), useToolLabel)
 
 	end
 
@@ -426,14 +424,14 @@ local function Initialize()
 	------ TAB CUSTOMIZATION -------
 	this.TabHeader.Name = "HelpTab"
 
-	this.TabHeader.Icon.Image = "rbxasset://textures/ui/Settings/MenuBarIcons/HelpTab.png"
+	this.TabHeader.Icon.Image = "arlasset://textures/ui/Settings/MenuBarIcons/HelpTab.png"
 	
 	if utility:IsSmallTouchScreen() then
 		this.TabHeader.Icon.Size = UDim2.new(0,33,0,33)
 		this.TabHeader.Icon.Position = UDim2.new(this.TabHeader.Icon.Position.X.Scale,this.TabHeader.Icon.Position.X.Offset,0.5,-16)
 		this.TabHeader.Size = UDim2.new(0,100,1,0)
 	elseif isTenFootInterface then
-		this.TabHeader.Icon.Image = "rbxasset://textures/ui/Settings/MenuBarIcons/HelpTab@2x.png"
+		this.TabHeader.Icon.Image = "arlasset://textures/ui/Settings/MenuBarIcons/HelpTab@2x.png"
 		this.TabHeader.Icon.Size = UDim2.new(0,90,0,90)
 		this.TabHeader.Icon.Position = UDim2.new(0,0,0.5,-43)
 		this.TabHeader.Size = UDim2.new(0,210,1,0)

@@ -32,11 +32,11 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>Pair Roblox Developer Device</string>
+   <string>Pair ANORRL Developer Device</string>
   </property>
   <property name="windowIcon">
    <iconset>
-    <normaloff>images/RobloxStudio.png</normaloff>images/RobloxStudio.png</iconset>
+    <normaloff>images/ANORRLStudio.png</normaloff>images/ANORRLStudio.png</iconset>
   </property>
   <property name="windowOpacity">
    <double>3.000000000000000</double>

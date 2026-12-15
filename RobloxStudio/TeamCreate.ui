@@ -142,7 +142,8 @@
                  <string>Publish</string>
                 </property>
                 <property name="styleSheet">
-                  <string notr="true">background-color: #02b757;
+                  <string notr="true">
+                    background-color: #6f02b7;
                     color: rgb(255, 255, 255);
                   </string>
                 </property>
@@ -375,7 +376,8 @@
                        <string>Log In</string>
                       </property>
                       <property name="styleSheet">
-                        <string notr="true"> background-color: #02b757;
+                        <string notr="true">
+                          background-color: #6f02b7;
                           color: rgb(255, 255, 255);
                         </string>
                       </property>
@@ -514,7 +516,8 @@
                           <string>Turn ON</string>
                          </property>
                         <property name="styleSheet">
-                          <string notr="true">background-color: #02b757;
+                          <string notr="true">
+                            background-color: #6f02b7;
                             color: rgb(255, 255, 255);
                           </string>
                         </property>
@@ -905,7 +908,7 @@
                <string/>
               </property>
               <property name="icon">
-               <iconset resource="RobloxStudio.qrc">
+               <iconset resource="ANORRLStudio.qrc">
                 <normaloff>:/16x16/images/Studio 2.0 icons/16x16/team_create_more.png</normaloff>:/16x16/images/Studio 2.0 icons/16x16/team_create_more.png</iconset>
               </property>
               <property name="iconSize">
@@ -1083,7 +1086,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="RobloxStudio.qrc"/>
+  <include location="ANORRLStudio.qrc"/>
  </resources>
  <connections/>
 </ui>

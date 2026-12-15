@@ -9,5 +9,5 @@ const char* const RBX::sRobloxReplicatedStorage = "RobloxReplicatedStorage";
 RobloxReplicatedStorage::RobloxReplicatedStorage(void)
 {
 	setName(sRobloxReplicatedStorage);
-	setRobloxLocked(true);
+	setANORRLLocked(true);
 }

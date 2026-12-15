@@ -480,7 +480,7 @@ void InsertObjectWidget::SetObjectDefaultValues(boost::shared_ptr<RBX::Instance>
 		RBX::TextService::FontSize defaultFontSize = RBX::TextService::SIZE_14;
 		RBX::TextService::Font defaultFont = RBX::TextService::FONT_SOURCESANS;
 
-		std::string defaultImage = "rbxassetid://133293265";
+		std::string defaultImage = "arlassetid://133293265";
 
 		// have to check for text/image elements separately (no inheritance is being used, only macros....)
 		// trying to get rid of macros leads to diamond inheritance, needs to spend some time on that
@@ -522,7 +522,7 @@ void InsertObjectWidget::SetObjectDefaultValues(boost::shared_ptr<RBX::Instance>
 		spawnLocation->setSurfaceType(RBX::NORM_Y, RBX::NO_SURFACE);
 		// create default decal
 		boost::shared_ptr<RBX::Decal> decal = RBX::Creatable<RBX::Instance>::create<RBX::Decal>();
-		decal->setTexture("rbxasset://Textures/SpawnLocation.png");
+		decal->setTexture("arlasset://Textures/SpawnLocation.png");
 		decal->setFace(RBX::NORM_Y);
 		decal->setParent(spawnLocation);
 	}

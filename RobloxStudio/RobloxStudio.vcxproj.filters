@@ -306,7 +306,7 @@
     <ClCompile Include="moc_WebDialog.cpp">
       <Filter>Generated Files</Filter>
     </ClCompile>
-    <ClCompile Include="qrc_RobloxStudio.cpp">
+    <ClCompile Include="qrc_ANORRLStudio.cpp">
       <Filter>Generated Files</Filter>
     </ClCompile>
     <ClCompile Include="ShortcutHelpDialog.cpp">
@@ -695,7 +695,7 @@
     <ClInclude Include="..\Win\VistaTools.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ui_RBXMainWindow.h">
+    <ClInclude Include="ui_ARLMainWindow.h">
       <Filter>Generated Files</Filter>
     </ClInclude>
     <ClInclude Include="RobloxNetworkAccessManager.h">
@@ -763,7 +763,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Uic Include="RBXMainWindow.ui">
+    <Uic Include="ARLMainWindow.ui">
       <Filter>Resource Files</Filter>
     </Uic>
     <Uic Include="Roblox Studio 2013 dialog.ui">
@@ -786,12 +786,12 @@
     </Uic>
   </ItemGroup>
   <ItemGroup>
-    <Rcc Include="RobloxStudio.qrc">
+    <Rcc Include="ANORRLStudio.qrc">
       <Filter>Resource Files</Filter>
     </Rcc>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="RobloxStudio.rc">
+    <ResourceCompile Include="ANORRLStudio.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
   </ItemGroup>

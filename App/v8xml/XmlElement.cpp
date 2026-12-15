@@ -1,10 +1,10 @@
 #include "stdafx.h"
 
-#include "RbxAssert.h"
-#include "V8Xml/XmlElement.h"
-#include "V8Xml/XmlSerializer.h"
-#include "Util/Guid.h"
-#include "Util/Utilities.h"
+#include "RBXAssert.h"
+#include "v8xml/XmlElement.h"
+#include "v8xml/XmlSerializer.h"
+#include "util/Guid.h"
+#include "util/Utilities.h"
 #include "rbx/Debug.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -23,10 +23,10 @@ const XmlTag& name_xsinil = Name::declare("xsi:nil");
 const XmlTag& name_xsitype = Name::declare("xsi:type");
 const XmlTag& tag_xmlnsxsi = Name::declare("xmlns:xsi");
 
-// TODO: Put these in a file that knows about the Roblox schema
+// TODO: Put these in a file that knows about the ANORRL schema
 const XmlTag& name_root = Name::declare("root");
 const XmlTag& name_referent = Name::declare("referent");
-const XmlTag& tag_roblox = Name::declare("roblox");
+const XmlTag& tag_anorrl = Name::declare("anorrl");
 const XmlTag& tag_version = Name::declare("version");
 const XmlTag& tag_assettype = Name::declare("assettype");
 const XmlTag& tag_External = Name::declare("External");
@@ -294,6 +294,50 @@ bool XmlNameValuePair::getValue(unsigned int& value) const
 			clearValue();
 			uintValue = value;
 			valueType = UINT;
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool XmlNameValuePair::getValue(long& value) const
+{
+	if (valueType == LONG)
+	{
+		value = longValue;
+		return true;
+	}
+
+	if (valueType == STRING)
+	{
+		if (StringConverter<long>::convertToValue(*stringValue, value))
+		{
+			clearValue();
+			longValue = value;
+			valueType = LONG;
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool XmlNameValuePair::getValue(long long& value) const
+{
+	if (valueType == LONGLONG)
+	{
+		value = longlongValue;
+		return true;
+	}
+
+	if (valueType == STRING)
+	{
+		if (StringConverter<long long>::convertToValue(*stringValue, value))
+		{
+			clearValue();
+			longlongValue = value;
+			valueType = LONGLONG;
 			return true;
 		}
 	}

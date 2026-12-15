@@ -10,11 +10,11 @@ local BUTTON_SPACING = 10
 
 -------------- SERVICES --------------
 local CoreGui = game:GetService("CoreGui")
-local RobloxGui = CoreGui:WaitForChild("RobloxGui")
+local ANORRLGui = CoreGui:WaitForChild("ANORRLGui")
 local GuiService = game:GetService("GuiService")
 
 ----------- UTILITIES --------------
-local utility = require(RobloxGui.Modules.Settings.Utility)
+local utility = require(ANORRLGui.Modules.Settings.Utility)
 
 ------------ Variables -------------------
 local PageInstance = nil
@@ -22,13 +22,13 @@ local PageInstance = nil
 ----------- CLASS DECLARATION --------------
 
 local function Initialize()
-	local settingsPageFactory = require(RobloxGui.Modules.Settings.SettingsPageFactory)
+	local settingsPageFactory = require(ANORRLGui.Modules.Settings.SettingsPageFactory)
 	local this = settingsPageFactory:CreateNewPage()
 	
 	------ TAB CUSTOMIZATION -------
 	this.TabHeader.Name = "HomeTab"
 
-	this.TabHeader.Icon.Image = "rbxasset://textures/ui/Settings/MenuBarIcons/HomeTab.png"
+	this.TabHeader.Icon.Image = "arlasset://textures/ui/Settings/MenuBarIcons/HomeTab.png"
 	this.TabHeader.Icon.Size = UDim2.new(0,32,0,30)
 	this.TabHeader.Icon.Position = UDim2.new(0,5,0.5,-15)
 

@@ -157,7 +157,7 @@ void SerializerV2::loadXML(std::istream& stream, RBX::DataModel* dataModel)
 	TextXmlParser machine(stream.rdbuf());
 	std::auto_ptr<XmlElement> root(machine.parse());
 	
-	if (root->getTag() == tag_roblox) 
+	if (root->getTag() == tag_anorrl) 
 	{
 		if(const XmlAttribute* version = root->findAttribute(tag_version))
         {
@@ -218,7 +218,7 @@ void SerializerV2::loadInstancesXML(const XmlElement* root, Instances& result, I
 	//       Find a way of combining these code chunks
 	bool v4model = false;
 
-	if (root->getTag() == tag_roblox) {
+	if (root->getTag() == tag_anorrl) {
 		const XmlAttribute* version = root->findAttribute(tag_version);
 		if (version!=NULL && version->getValue(schemaVersionLoading) && schemaVersionLoading >= 4) {
 			v4model = true;
@@ -247,7 +247,7 @@ XmlElement* SerializerV2::newRootElement(const std::string& type)
 {
 	static const XmlTag& tag_xmlnsxmime = Name::declare("xmlns:xmime");
 
-	XmlElement* root = new XmlElement(tag_roblox);
+	XmlElement* root = new XmlElement(tag_anorrl);
 	root->addAttribute(tag_xmlnsxmime, "http://www.w3.org/2005/05/xmlmime");
 	root->addAttribute(tag_xmlnsxsi, "http://www.w3.org/2001/XMLSchema-instance");
 	root->addAttribute(tag_xsinoNamespaceSchemaLocation, "http://www.anorrl.com/roblox.xsd");

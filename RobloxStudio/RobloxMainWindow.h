@@ -36,7 +36,7 @@
 #include "util/Http.h"
 
 // Roblox Studio Headers
-#include "ui_RBXMainWindow.h"
+#include "ui_ARLMainWindow.h"
 #include "IRobloxDoc.h"
 #include "ScriptComboBox.h"
 #include "RobloxRibbonMainWindow.h"

@@ -2,14 +2,14 @@
 
 #pragma once
 
-#include "Reflection/Reflection.h"
-#include "Reflection/Event.h"
-#include "V8Tree/Property.h"
-#include "V8Xml/Reference.h"
-#include "V8Tree/Verb.h"
+#include "reflection/Reflection.h"
+#include "reflection/Event.h"
+#include "v8tree/Property.h"
+#include "v8xml/Reference.h"
+#include "v8tree/Verb.h"
 
 #include "rbx/Countable.h"
-#include "Util/Guid.h"
+#include "util/Guid.h"
 
 #include <vector>
 #include <string>
@@ -159,7 +159,7 @@ private:
 
 	bool archivable;
 	bool isParentLocked;
-	bool robloxLocked;
+	bool anorrlLocked;
 	bool isSettingParent;
 	
 	boost::flyweight<std::string> name;
@@ -207,7 +207,7 @@ public:
 
 	static const Reflection::PropDescriptor<Instance, std::string> desc_Name;
 	static const Reflection::RefPropDescriptor<Instance, Instance> propParent;
-	static const Reflection::PropDescriptor<Instance, bool> propRobloxLocked;
+	static const Reflection::PropDescriptor<Instance, bool> propANORRLLocked;
 
 	enum CombinedSignalType
 	{
@@ -342,8 +342,8 @@ public:
 	static Instance* getRootAncestor(Instance* instance) { return instance ? instance->getRootAncestor() : NULL; }
 	static const Instance* getRootAncestor(const Instance* instance) { return instance ? instance->getRootAncestor() : NULL; }
 
-	bool getRobloxLocked() const { return robloxLocked; }
-	void setRobloxLocked(bool value);
+	bool getANORRLLocked() const { return anorrlLocked; }
+	void setANORRLLocked(bool value);
 
 	bool contains(const Instance* child) const;		// Recursive. Also returns true if this==child
 
@@ -428,16 +428,46 @@ public:
 	Instance* findFirstChildByName(const std::string& findName) {
 		return const_cast<Instance*>(findConstFirstChildByName(findName));
 	}
-	Instance* findFirstChildByNameDangerous(const std::string& findName) const {		// used by reflection - breaking from const to non const
+	Instance* findFirstChildByNameDangerous(const std::string& findName) const {		// used by reflectionmetadata - breaking from const to non const
 		return const_cast<Instance*>(findConstFirstChildByName(findName));
 	}
 
 	// breadth-first search
 	Instance* findFirstChildByNameRecursive(const std::string& findName);
 
+	shared_ptr<Instance> findFirstChildOfClass(std::string className) {
+		return shared_from(findFirstChildOfType(className));
+	}
+
+	Instance* findFirstChildWhichIsATypeRecursive(const std::string& findName);
+	shared_ptr<Instance> findFirstChildWhichIsA(std::string className, bool recursive) {
+		return recursive ? shared_from(findFirstChildWhichIsATypeRecursive(className)) : shared_from(findFirstChildWhichIsAType(className));
+	}
+
 	// Used for Reflection:
 	shared_ptr<Instance> findFirstChildByName2(std::string findName, bool recursive) {
 		return recursive ? shared_from(findFirstChildByNameRecursive(findName)) : shared_from(findFirstChildByName(findName));
+	}
+
+	const Instance* findConstFirstAncestorByName(const std::string& findName) const;
+	Instance* findFirstAncestorByName(const std::string& findName) {
+		return const_cast<Instance*>(findConstFirstAncestorByName(findName));
+	}
+
+	// breadth-first search
+	Instance* findFirstAncestorByNameRecursive(const std::string& findName);
+
+	// Used for Reflection:
+	shared_ptr<Instance> findFirstAncestorByName2(std::string findName) {
+		return shared_from(findFirstAncestorByNameRecursive(findName));
+	}
+	// Used for Reflection:
+	shared_ptr<Instance> findFirstAncestorOfClass(std::string findName) {
+		return shared_from(findFirstAncestorOfType(findName));
+	}
+	// Used for Reflection:
+	shared_ptr<Instance> findFirstAncestorWhichIsA(std::string findName) {
+		return shared_from(findFirstAncestorWhichIsAType(findName));
 	}
 
 	// queryTypedChild
@@ -509,7 +539,10 @@ public:
 
 	// Used for reflection. Note that it might return NULL (or an empty container)
 	// TODO - this is dangerous?  getting const children?
-	shared_ptr<const Instances> getChildren2() { return children.read(); }		
+	shared_ptr<const Instances> getChildren2() { return children.read(); }
+
+	inline int  getDescendants(lua_State* L);
+	inline void readDescendants(shared_ptr<Instance> inst, Instances& instances);
 
 	template<class Func>
 	inline void visitChildren(const Func& func) const {
@@ -585,6 +618,42 @@ public:
 			}
 		}
 		return NULL;
+	}
+
+	Instance* findFirstChildWhichIsAType(const std::string& className)
+	{
+		if (children)
+		{
+			Instances::const_iterator end = children->end();
+			for (Instances::const_iterator iter = children->begin(); iter != end; ++iter) {
+				if (iter->get()->isA(className))
+					return iter->get();
+			}
+		}
+		return NULL;
+	}
+
+	Instance* findFirstAncestorOfType(const std::string& className)
+	{
+		if (!parent)
+			return NULL;
+
+		if (parent->getClassNameStr() == className)
+			return parent;
+
+		return parent->findFirstAncestorOfType(className);
+	}
+
+
+	Instance* findFirstAncestorWhichIsAType(const std::string& className)
+	{
+		if (!parent)
+			return NULL;
+
+		if (parent->isA(className))
+			return parent;
+
+		return parent->findFirstAncestorWhichIsAType(className);
 	}
 
 	template<class C>

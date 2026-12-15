@@ -61,6 +61,8 @@ public:
 	VisualEngine(Device* device, CRenderSettings* renderSettings);
     virtual ~VisualEngine();
 
+    void resetTypesetter();
+
     void bindWorkspace(const shared_ptr<DataModel>& dm);
     
     void setViewport(int width, int height);

@@ -55,10 +55,10 @@ BOOST_AUTO_TEST_CASE(Split)
     }
     
     {
-        const std::string url_string = "rbxasset://fonts/character3.rbxm";
+        const std::string url_string = "arlasset://fonts/character3.rbxm";
         RBX::Url url = RBX::Url::fromString(url_string);
         BOOST_CHECK(url.isValid());
-        BOOST_CHECK_EQUAL(url.scheme(), "rbxasset");
+        BOOST_CHECK_EQUAL(url.scheme(), "arlasset");
         BOOST_CHECK_EQUAL(url.host(), "fonts");
         BOOST_CHECK_EQUAL(url.path(), "/character3.rbxm");
         BOOST_CHECK(url.query().empty());

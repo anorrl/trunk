@@ -709,7 +709,7 @@ bool RbxWorkspace::OpenVideoFolder()
 
 void RbxWorkspace::UploadVideo(const QString &token, bool doPost, int postSetting, const QString &title) 
 {
-	RBX::GameBasicSettings::singleton().setUploadVideoSetting((RBX::GameSettings::UploadSetting)postSetting);
+	//RBX::GameBasicSettings::singleton().setUploadVideoSetting((RBX::GameSettings::UploadSetting)postSetting);
 	if (doPost != 1)
 		return;
 

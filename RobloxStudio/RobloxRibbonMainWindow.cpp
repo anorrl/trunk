@@ -6,7 +6,7 @@
 #include "stdafx.h"
 #include "RobloxRibbonMainWindow.h"
 
-// Qt includes
+ // Qt includes
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDesktopServices>
@@ -37,102 +37,104 @@
 #include "RobloxCustomWidgets.h"
 #include "RobloxQuickAccessConfig.h"
 #include "StudioDeviceEmulator.h"
+#include "AuthenticationHelper.h"
 
-FASTFLAGVARIABLE(SurfaceLightEnabled, false)
+FASTFLAGVARIABLE(SurfaceLightEnabled, true)
 
 FASTFLAG(StudioSeparateActionByActivationMethod)
 
-//static const char* newLayoutXmlConfigFile = "RobloxStudioRibbonRelease.xml";
 static const char* updatedLayoutXmlConfigFile = "RobloxStudioRibbon.xml";
 
-static const char* elemMainWindow      = "MainWindow";
+static const char* elemMainWindow = "MainWindow";
 
-static const char* elemQuickAccessBar  = "QuickAccessBar";
-static const char* elemeSystemButton   = "SystemButton";
-static const char* elemSystemPopup     = "SystemPopup";
-static const char* elemRibbonBar       = "RibbonBar";
+static const char* elemQuickAccessBar = "QuickAccessBar";
+static const char* elemeSystemButton = "SystemButton";
+static const char* elemSystemPopup = "SystemPopup";
+static const char* elemRibbonBar = "RibbonBar";
 
-static const char* elemTabPage         = "tabpage";
-static const char* elemGroup           = "group";
+static const char* elemTabPage = "tabpage";
+static const char* elemGroup = "group";
 
-static const char* elemAddAction       = "addaction";
-static const char* elemAddRadioButton  = "addradiobutton";
-static const char* elemAddCheckBox     = "addcheckbox";
-static const char* elemAddComboBox     = "addcombobox";
-static const char* elemAddSeparator    = "addseparator";
-static const char* elemActionGroup     = "actiongroup";
-static const char* elemSubMenu         = "submenu";
-static const char* elemMenuButton      = "menubutton";
+static const char* elemAddAction = "addaction";
+static const char* elemAddRadioButton = "addradiobutton";
+static const char* elemAddCheckBox = "addcheckbox";
+static const char* elemAddComboBox = "addcombobox";
+static const char* elemAddSeparator = "addseparator";
+static const char* elemActionGroup = "actiongroup";
+static const char* elemSubMenu = "submenu";
+static const char* elemMenuButton = "menubutton";
 static const char* elemMenuPopupButton = "menupopupbutton";
-static const char* elemColorPicker     = "colorpicker";
-static const char* elemButtonGroup     = "buttongroup";
-static const char* elemSplitButton     = "splitbutton";
-static const char* elemRibbonGallery   = "ribbongallery";
-static const char* elemGalleryItem     = "galleryitem";
-static const char* elemComboBoxItem    = "comboboxitem";
-static const char* elemGroupOptionsMenu= "groupoptionsmenu";
+static const char* elemColorPicker = "colorpicker";
+static const char* elemButtonGroup = "buttongroup";
+static const char* elemSplitButton = "splitbutton";
+static const char* elemRibbonGallery = "ribbongallery";
+static const char* elemGalleryItem = "galleryitem";
+static const char* elemComboBoxItem = "comboboxitem";
+static const char* elemGroupOptionsMenu = "groupoptionsmenu";
 
-static const char* attribName          = "name";
-static const char* attribText          = "text";
-static const char* attribStyle         = "style";
-static const char* attribPopupStyle    = "popupStyle";
-static const char* attribToolTip       = "tooltip";
+static const char* attribName = "name";
+static const char* attribText = "text";
+static const char* attribStyle = "style";
+static const char* attribPopupStyle = "popupStyle";
+static const char* attribToolTip = "tooltip";
 
-static const char* attribIcon          = "icon";
-static const char* attribIconWidth     = "width";
-static const char* attribIconHeight    = "height";
-static const char* attribColumns       = "columns";
+static const char* attribIcon = "icon";
+static const char* attribIconWidth = "width";
+static const char* attribIconHeight = "height";
+static const char* attribColumns = "columns";
 
-static const char* attribVisible       = "visible";
-static const char* attribCheckable     = "ischeckable";
-static const char* attribProxyAction   = "isProxy";
-static const char* attribEnabled       = "enabled";
-static const char* attribRequiresAuth  = "requiresauthentication";
-static const char* attribChecked       = "checked";
-static const char* attribDefaultValue  = "defaultvalue";
+static const char* attribVisible = "visible";
+static const char* attribCheckable = "ischeckable";
+static const char* attribProxyAction = "isProxy";
+static const char* attribEnabled = "enabled";
+static const char* attribRequiresAuth = "requiresauthentication";
+static const char* attribChecked = "checked";
+static const char* attribDefaultValue = "defaultvalue";
 static const char* attribIconVisibleInMenu = "iconvisibleinmenu";
 
-static const char* attribType          = "type";
-static const char* attribValue         = "value";
-static const char* attribInstanceName  = "instancename";
-static const char* attribMenuTrigger   = "handleMenuTrigger";
-static const char* attribCommonSlot    = "iscommonslot";
-static const char* attribPopup         = "popup";
+static const char* attribType = "type";
+static const char* attribValue = "value";
+static const char* attribInstanceName = "instancename";
+static const char* attribMenuTrigger = "handleMenuTrigger";
+static const char* attribCommonSlot = "iscommonslot";
+static const char* attribPopup = "popup";
 static const char* attribSelectChangesText = "selectChangesText";
 
-static const char* attribFFlag         = "fflag";
-static const char* attribWinOnly       = "iswinonly";
+static const char* attribFFlag = "fflag";
+static const char* attribWinOnly = "iswinonly";
 #ifdef _WIN32
-static const char* attribMacOnly       = "ismaconly";
+static const char* attribMacOnly = "ismaconly";
 #endif
 
-static const char* attribMinButton     = "minimizeButton";
-static const char* attribThemeOptions  = "themeoptions";
-static const char* attribToolTipIcon   = "tooltipicon";
-static const char* attribFont          = "font";
+static const char* attribMinButton = "minimizeButton";
+static const char* attribThemeOptions = "themeoptions";
+static const char* attribToolTipIcon = "tooltipicon";
+static const char* attribFont = "font";
 
-static const char* attribContextTitle  = "contexttitle";
-static const char* attribContextColor  = "contextcolor";
+static const char* attribContextTitle = "contexttitle";
+static const char* attribContextColor = "contextcolor";
 
-static const char* attribItemWidth     = "itemwidth";
-static const char* attribItemHeight    = "itemheight";
-static const char* attribSetting       = "setting";
+static const char* attribItemWidth = "itemwidth";
+static const char* attribItemHeight = "itemheight";
+static const char* attribSetting = "setting";
 
-static const char* actionCheckBox      = "checkbox";
-static const char* actionRadio         = "radio";
-static const char* actionPlugin        = "plugin";
+static const char* actionCheckBox = "checkbox";
+static const char* actionRadio = "radio";
+static const char* actionPlugin = "plugin";
 
-static const char* settingRibbonMinimized   = "rbxRibbonMinimized";
-static const char* settingRecentFiles       = "rbxRecentFiles";
-static const char* settingLastDirectory     = "rbxl_last_directory";
+static const char* settingRibbonMinimized = "arlRibbonMinimized";
+static const char* settingRecentFiles = "arlRecentFiles";
+static const char* settingLastDirectory = "arl_last_directory";
 
 RobloxRibbonMainWindow::RobloxRibbonMainWindow(RobloxMainWindow* pMainWindow)
-: Qtitan::RibbonMainWindow(NULL)
-, m_LastDirectory(".")
-, m_pRibbonStyle(NULL)
-, m_pRibbonMinimizeAction(NULL)
-, m_pQuickAccessConfigDialog(NULL)
-, m_bInitialized(false)
+	: Qtitan::RibbonMainWindow(NULL)
+	, m_LastDirectory(".")
+	, m_pRibbonStyle(NULL)
+	, m_pRibbonMinimizeAction(NULL)
+	, m_pQuickAccessConfigDialog(NULL)
+	, m_authenticatedMenu(NULL)
+	, m_actionLogOut(NULL)
+	, m_bInitialized(false)
 {
 	// DO NOT ADD MORE HERE
 	// Try to keep most initialization logic in setupRibbonBar
@@ -146,23 +148,25 @@ void RobloxRibbonMainWindow::setupRibbonBar()
 	//create ribbonbar
 	QString xmlFilePath(RobloxSettings::getResourcesFolder());
 	xmlFilePath.append("/");
-    xmlFilePath.append(updatedLayoutXmlConfigFile);
+	xmlFilePath.append(updatedLayoutXmlConfigFile);
 
 	QFile file(xmlFilePath);
 	if (!file.open(QIODevice::ReadOnly))
 		throw RBX::runtime_error("Failed to open configuration XML file.");
 
 	QDomDocument doc("appRibbonBar");
-	if (!doc.setContent(&file)) 
+	if (!doc.setContent(&file))
 		throw RBX::runtime_error("Failed to parse configuration XML file.");
-	
+
 	QDomElement docElem = doc.documentElement();
-	if(docElem.tagName() != elemMainWindow)
+	if (docElem.tagName() != elemMainWindow)
 		throw RBX::runtime_error("Failed to parse configuration XML file.  File must start with MainWindow element!");
-	
+
+	connect(&AuthenticationHelper::Instance(), SIGNAL(authenticationChanged(bool)), this, SLOT(onAuthenticationChanged(bool)));
+
 	// initialize default data and do required cleanup
-	initialize();	
-	
+	initialize();
+
 	// now create system button
 	parseAndCreateSystemButton(docElem);
 
@@ -171,9 +175,9 @@ void RobloxRibbonMainWindow::setupRibbonBar()
 
 	// quickaccess bar must be created in the last, as there can be some actions created from XML file
 	parseAndCreateQuickAccessBar(docElem);
-	
-    ribbonBar()->setFrameThemeEnabled(false);
-	ribbonBar()->setTitleBarVisible(false);
+
+	ribbonBar()->setFrameThemeEnabled(true);
+	ribbonBar()->setTitleBarVisible(true);
 	ribbonBar()->getSystemButton()->setToolButtonStyle(Qt::ToolButtonTextOnly);
 
 	m_bInitialized = true;
@@ -195,7 +199,7 @@ RibbonPage* RobloxRibbonMainWindow::createRibbonPage(const QString& objectName, 
 	// update the index property of this page and all pages after
 	for (int ii = insertedPosition; ii < ribbonBar()->getPageCount(); ii++)
 		ribbonBar()->getPage(ii)->setProperty("index", ii);
-	
+
 	return pRibbonPage;
 }
 
@@ -215,7 +219,7 @@ RibbonGroup* RobloxRibbonMainWindow::createRibbonGroup(RibbonPage* pParent, cons
 	return pRibbonGroup;
 }
 
-void RobloxRibbonMainWindow::parseAndCreateQuickAccessBar(const QDomElement &docElem)
+void RobloxRibbonMainWindow::parseAndCreateQuickAccessBar(const QDomElement& docElem)
 {
 	QDomElement quickAccessBarElement = docElem.firstChildElement(elemQuickAccessBar);
 	if (quickAccessBarElement.isNull())
@@ -238,23 +242,23 @@ void RobloxRibbonMainWindow::parseAndCreateQuickAccessBar(const QDomElement &doc
 
 	// load QuickAccess configuration from settings
 	bool configLoaded = RobloxQuickAccessConfig::singleton().loadQuickAccessConfig();
-	
+
 	RobloxSettings settings;
 	// parse data from XML 
 	RobloxQuickAccessConfig::QuickAccessActionCollection defaultQuickAccessCollection;
 	QDomElement addActionElement = quickAccessBarElement.firstChildElement(elemAddAction);
-	while (!addActionElement.isNull()) 
+	while (!addActionElement.isNull())
 	{
 		QString actionName = getName(addActionElement);
 		if (!actionName.isEmpty())
 		{
-			QAction *pChildAction = findChildAction(actionName);
+			QAction* pChildAction = findChildAction(actionName);
 			if (pChildAction)
 			{
 				// check if action is visible in quick access bar
 				bool actVisible = false;
 				if (!addActionElement.attribute(attribVisible).isEmpty())
-					actVisible = addActionElement.attribute(attribVisible) == "true" ;
+					actVisible = addActionElement.attribute(attribVisible) == "true";
 
 				// if not loaded from settings, then add actions from XML config
 				if (!configLoaded)
@@ -278,74 +282,80 @@ void RobloxRibbonMainWindow::parseAndCreateQuickAccessBar(const QDomElement &doc
 	connect(customizeQuickAccessAction, SIGNAL(triggered()), this, SLOT(customizeQuickAccess()));
 }
 
-void RobloxRibbonMainWindow::updateInternalWidgetsState(QAction* pAction, bool enabledState,bool checkedState)
+void RobloxRibbonMainWindow::updateInternalWidgetsState(QAction* pAction, bool enabledState, bool checkedState)
 {
 	// update internal widgets is required only if we have ribbon bar
 	if (QAbstractButton* pCorrelaryButton = qobject_cast<QAbstractButton*>(m_mCorrelaryActionMap.value(pAction)))
 	{
-		if  (QThread::currentThread() == thread())
+		if (QThread::currentThread() == thread())
 		{
 			pCorrelaryButton->setEnabled(enabledState);
 			pCorrelaryButton->setChecked(checkedState);
 		}
 		else
 		{
-			QMetaObject::invokeMethod(pCorrelaryButton,"setEnabled",Qt::QueuedConnection,Q_ARG(bool,enabledState));
-			QMetaObject::invokeMethod(pCorrelaryButton,"setChecked",Qt::QueuedConnection,Q_ARG(bool,checkedState));
-		}	
+			QMetaObject::invokeMethod(pCorrelaryButton, "setEnabled", Qt::QueuedConnection, Q_ARG(bool, enabledState));
+			QMetaObject::invokeMethod(pCorrelaryButton, "setChecked", Qt::QueuedConnection, Q_ARG(bool, checkedState));
+		}
 	}
 }
 
 QString RobloxRibbonMainWindow::getDefaultSavePath()
 {
-    QString doc_path = QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation);
-    QDir(doc_path).mkdir("ANORRL");
-    return doc_path + "/ANORRL";
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 0, 0))
+	QString doc_path = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+#else
+	QString doc_path = QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation);
+#endif
+	QDir(doc_path).mkdir("ANORRL");
+	return doc_path + "/ANORRL";
 }
 
 QStringList RobloxRibbonMainWindow::getRecentFiles() const
-{	return RobloxSettings().value(settingRecentFiles).toStringList(); }
+{
+	return RobloxSettings().value(settingRecentFiles).toStringList();
+}
 
 /**
  * Sets the current path and stores it in the settings.
  *  If the path is null, the default path will be used.
  *  If the path is a filename, the filename part will be stripped off.
- * 
+ *
  * @param path  new path for current directory
  */
 void RobloxRibbonMainWindow::setCurrentDirectory(const QString& path)
 {
-    QString newPath = path;
-    QFileInfo info(newPath);
+	QString newPath = path;
+	QFileInfo info(newPath);
 
-    // if it's a file, get the path
-    if (info.isFile())
-        newPath = info.absolutePath();
+	// if it's a file, get the path
+	if (info.isFile())
+		newPath = info.absolutePath();
 	else
 		newPath = info.absoluteFilePath();
 
-    // if empty or doesn't exist, get the default path
-    if ( newPath.isEmpty() || !QDir(newPath).exists() )
-        newPath = getDefaultSavePath();
+	// if empty or doesn't exist, get the default path
+	if (newPath.isEmpty() || !QDir(newPath).exists())
+		newPath = getDefaultSavePath();
 
 	// don't change to the auto-save path
-	if ( newPath == AuthoringSettings::singleton().autoSaveDir.absolutePath() )
+	if (newPath == AuthoringSettings::singleton().autoSaveDir.absolutePath())
 		return;
 
-    m_LastDirectory = newPath;
-    QDir::setCurrent(m_LastDirectory);
+	m_LastDirectory = newPath;
+	QDir::setCurrent(m_LastDirectory);
 
-    // save into settings
-    RobloxSettings().setValue(settingLastDirectory, m_LastDirectory);
+	// save into settings
+	RobloxSettings().setValue(settingLastDirectory, m_LastDirectory);
 }
 
 void RobloxRibbonMainWindow::updateRecentFile(const QString& fileName)
 {
 	//update the recent files
-	if(!fileName.isEmpty()
-       && (fileName.endsWith(".rbxl", Qt::CaseInsensitive) || fileName.endsWith(".rbxlx", Qt::CaseInsensitive))
-       && !(fileName.endsWith("visit.rbxl", Qt::CaseSensitive))
-       && !(fileName.endsWith("server.rbxl", Qt::CaseSensitive)))
+	if (!fileName.isEmpty()
+		&& (fileName.endsWith(".arl", Qt::CaseInsensitive) || fileName.endsWith(".arlx", Qt::CaseInsensitive))
+		&& !(fileName.endsWith("visit.arl", Qt::CaseSensitive))
+		&& !(fileName.endsWith("server.arl", Qt::CaseSensitive)))
 	{
 		RobloxSettings settings;
 		QStringList files = getRecentFiles();
@@ -384,15 +394,15 @@ void RobloxRibbonMainWindow::actionEvent(QActionEvent* evt)
 	connect(evt->action(), SIGNAL(changed()), this, SLOT(updateProxyAction()));
 }
 
-void RobloxRibbonMainWindow::parseAndCreateSystemButton(const QDomElement &docElem)
+void RobloxRibbonMainWindow::parseAndCreateSystemButton(const QDomElement& docElem)
 {
 	QDomElement systemButtonElement = docElem.firstChildElement(elemeSystemButton);
 	if (systemButtonElement.isNull())
 		return;
 
 	QString buttonName = getName(systemButtonElement);
-	QString icon       = systemButtonElement.attribute(attribIcon);
-	QString helpIcon   = systemButtonElement.attribute(attribToolTipIcon);
+	QString icon = systemButtonElement.attribute(attribIcon);
+	QString helpIcon = systemButtonElement.attribute(attribToolTipIcon);
 
 	QIcon iconLogo;
 	if (!helpIcon.isEmpty())
@@ -408,15 +418,15 @@ void RobloxRibbonMainWindow::parseAndCreateSystemButton(const QDomElement &docEl
 	{
 		QPixmap iconPixmap(icon);
 		if (!iconPixmap.isNull())
-			iconLogo.addPixmap(iconPixmap.scaled(32, 32, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+			iconLogo.addPixmap(iconPixmap.scaled(64, 64, Qt::KeepAspectRatio, Qt::SmoothTransformation));
 	}
 
-	if(QAction* actionFile = ribbonBar()->addSystemButton(iconLogo, buttonName)) 
+	if (QAction* actionFile = ribbonBar()->addSystemButton(iconLogo, buttonName))
 	{
 		// set current theme (default theme)
 		setTheme(m_pRibbonStyle->getTheme());
 
-		QString tooltip  = getToolTip(systemButtonElement);
+		QString tooltip = getToolTip(systemButtonElement);
 		actionFile->setToolTip(tooltip);
 
 		QDomElement popupElement = systemButtonElement.firstChildElement(elemSystemPopup);
@@ -426,34 +436,35 @@ void RobloxRibbonMainWindow::parseAndCreateSystemButton(const QDomElement &docEl
 			connect(popupBar, SIGNAL(aboutToShow()), &UpdateUIManager::Instance(), SLOT(onMenuShow()));
 
 			parseAndCreateChildren(popupElement, popupBar);
-			
+
 			RibbonPageSystemRecentFileList* pageRecentFile = popupBar->addPageRecentFile(tr("Recent Files"));
 			pageRecentFile->setSize(MAX_RECENT_FILES);
 			pageRecentFile->setObjectName("recentFileList");
 			connect(pageRecentFile, SIGNAL(openRecentFile(const QString&)), this, SLOT(openRecentFile(const QString&)));
-						
-			QAction* pActionExit =  popupBar->addPopupBarAction(tr("Exit"));
+
+			QAction* pActionExit = popupBar->addPopupBarAction(tr("Exit"));
 			connect(pActionExit, SIGNAL(triggered()), this, SLOT(close()));
 
-			//QAction* pActionOption = popupBar->addPopupBarAction(tr("Settings"));
-			//connect(pActionOption, SIGNAL(triggered()), this, SLOT(openSettingsDialog()));						
+			QAction* pActionOption = popupBar->addPopupBarAction(tr("Settings"));
+			connect(pActionOption, SIGNAL(triggered()), this, SLOT(openSettingsDialog()));
 		}
 	}
 }
 
-void RobloxRibbonMainWindow::parseAndCreateRibbonBar(const QDomElement &docElem)
+void RobloxRibbonMainWindow::parseAndCreateRibbonBar(const QDomElement& docElem)
 {
 	QDomElement ribbonBarElement = docElem.firstChildElement(elemRibbonBar);
 	if (!ribbonBarElement.isNull())
-	{								
+	{
+		createAuthenticatedMenu();
 		// Add online help button
 		ribbonBar()->addAction(onlineHelpAction, Qt::ToolButtonIconOnly);
 		onlineHelpAction->setIcon(QIcon(":/RibbonBar/images/Studio Ribbon Icons/about.png"));
-		
+
 		// Add theme style options
 		if (ribbonBarElement.attribute(attribThemeOptions) == "true")
 			createThemeOptions();
-		
+
 		// Add a minimize button
 		if (ribbonBarElement.attribute(attribMinButton) == "true")
 		{
@@ -465,21 +476,21 @@ void RobloxRibbonMainWindow::parseAndCreateRibbonBar(const QDomElement &docElem)
 			QtUtilities::setActionShortcuts(*m_pRibbonMinimizeAction, m_pRibbonMinimizeAction->shortcuts());
 
 			if (FFlag::StudioSeparateActionByActivationMethod)
-            	connect(m_pRibbonMinimizeAction, SIGNAL(triggered()), this, SLOT(commonSlot()));
+				connect(m_pRibbonMinimizeAction, SIGNAL(triggered()), this, SLOT(commonSlot()));
 			else
 				connect(m_pRibbonMinimizeAction, SIGNAL(triggered()), this, SLOT(toggleRibbonMinimize()));
 			connect(ribbonBar(), SIGNAL(minimizationChanged(bool)), this, SLOT(handleRibbonMinimizationChanged(bool)));
-            
+
 			// add this to registry
-            RobloxSettings settings;
+			RobloxSettings settings;
 			ribbonBar()->setMinimized(settings.value(settingRibbonMinimized, false).toBool());
-		}	
+		}
 
 		// Create our tab pages and their children, recursively
 		parseAndCreateChildren(ribbonBarElement, ribbonBar());
 
-        if (ribbonBarElement.hasAttribute(attribFont))
-        {
+		if (ribbonBarElement.hasAttribute(attribFont))
+		{
 			QString fontStr = ribbonBarElement.attribute(attribFont);
 			if (fontStr.isEmpty())
 			{
@@ -489,27 +500,27 @@ void RobloxRibbonMainWindow::parseAndCreateRibbonBar(const QDomElement &docElem)
 			{
 				QFont font;
 				font.fromString(fontStr);
-#ifdef Q_WS_MAC
+#ifdef Q_OS_MAC
 				// On Mac we need to have bigger fonts
 				font.setPointSize(font.pointSize() + 4);
 #endif
 				// Now update fonts
 				updateFonts(font);
 			}
-        }
+		}
 	}
 }
 
 void RobloxRibbonMainWindow::parseAndCreateChildren(const QDomElement& tabPageElement, QObject* pParent)
 {
-	for (QDomElement domElementIterator = tabPageElement.firstChildElement(); !domElementIterator.isNull(); domElementIterator = domElementIterator.nextSiblingElement()) 
-	{		
-#ifdef Q_WS_MAC
-        if (domElementIterator.attribute(attribWinOnly) == "true")
-            continue;
+	for (QDomElement domElementIterator = tabPageElement.firstChildElement(); !domElementIterator.isNull(); domElementIterator = domElementIterator.nextSiblingElement())
+	{
+#ifndef Q_OS_WIN
+		if (domElementIterator.attribute(attribWinOnly) == "true")
+			continue;
 #else
-        if (domElementIterator.attribute(attribMacOnly) == "true")
-            continue;
+		if (domElementIterator.attribute(attribMacOnly) == "true")
+			continue;
 #endif
 		//check if we need to enable any element via fflag?
 		QString flagName = domElementIterator.attribute(attribFFlag);
@@ -533,8 +544,8 @@ void RobloxRibbonMainWindow::parseAndCreateChildren(const QDomElement& tabPageEl
 				RBXASSERT(false);
 			}
 		}
-		
-		QObject* pCreatedElement   = NULL;
+
+		QObject* pCreatedElement = NULL;
 		QString  domElementTagName = domElementIterator.tagName().toLower();
 
 		if (domElementTagName == elemTabPage)
@@ -543,7 +554,7 @@ void RobloxRibbonMainWindow::parseAndCreateChildren(const QDomElement& tabPageEl
 		}
 		else if (domElementTagName == elemGroup)
 		{
-			pCreatedElement = parseAndCreateRibbonGroup(domElementIterator, pParent);	
+			pCreatedElement = parseAndCreateRibbonGroup(domElementIterator, pParent);
 		}
 		else if (domElementTagName == elemColorPicker)
 		{
@@ -555,7 +566,7 @@ void RobloxRibbonMainWindow::parseAndCreateChildren(const QDomElement& tabPageEl
 		}
 		else if (domElementTagName == elemMenuButton)
 		{
-			pCreatedElement = parseAndCreateMenu(domElementIterator, pParent);			
+			pCreatedElement = parseAndCreateMenu(domElementIterator, pParent);
 		}
 		else if (domElementTagName == elemSplitButton)
 		{
@@ -563,22 +574,22 @@ void RobloxRibbonMainWindow::parseAndCreateChildren(const QDomElement& tabPageEl
 		}
 		else if (domElementTagName == elemRibbonGallery)
 		{
-			pCreatedElement = parseAndCreateRibbonGallery(domElementIterator, pParent);			
-		}		
+			pCreatedElement = parseAndCreateRibbonGallery(domElementIterator, pParent);
+		}
 		else if (domElementTagName == elemAddAction)
 		{
 			QString actionType = domElementIterator.attribute(attribType);
 			if (actionType == actionCheckBox)
-			{			
-				pCreatedElement = parseAndCreateCheckBox(domElementIterator, pParent);				
-			}			
+			{
+				pCreatedElement = parseAndCreateCheckBox(domElementIterator, pParent);
+			}
 			else if (actionType == actionRadio)
 			{
-				pCreatedElement = parseAndCreateRadioButton(domElementIterator, pParent);				
+				pCreatedElement = parseAndCreateRadioButton(domElementIterator, pParent);
 			}
-            else if ((actionType == actionPlugin) || actionType.isNull())
+			else if ((actionType == actionPlugin) || actionType.isNull())
 			{
-                pCreatedElement = parseAndCreateRibbonAction(domElementIterator, pParent);
+				pCreatedElement = parseAndCreateRibbonAction(domElementIterator, pParent);
 			}
 			else
 			{
@@ -587,8 +598,8 @@ void RobloxRibbonMainWindow::parseAndCreateChildren(const QDomElement& tabPageEl
 		}
 		else if (domElementTagName == elemAddSeparator)
 		{
-			pCreatedElement = parseAndCreateSeparator(domElementIterator, pParent);			
-		}		
+			pCreatedElement = parseAndCreateSeparator(domElementIterator, pParent);
+		}
 		else if (domElementTagName == elemActionGroup)
 		{
 			pCreatedElement = parseAndCreateActionGroup(domElementIterator, pParent);
@@ -624,10 +635,10 @@ void RobloxRibbonMainWindow::parseAndCreateChildren(const QDomElement& tabPageEl
 
 		// add dynamic properties if any
 		if (pCreatedElement)
-		{	
+		{
 			if (!domElementIterator.attribute(attribValue).isEmpty())
 				pCreatedElement->setProperty("user_value", domElementIterator.attribute(attribValue));
-            
+
 			if (!domElementIterator.attribute(attribVisible).isEmpty())
 				pCreatedElement->setProperty(attribVisible, domElementIterator.attribute(attribVisible) == "true");
 
@@ -654,7 +665,7 @@ RibbonPage* RobloxRibbonMainWindow::parseAndCreateRibbonPage(const QDomElement& 
 	RibbonPage* pRibbonPage = createRibbonPage(objectName, pageTitle);
 
 	// Check to see if this is a context tab 
-	QString contextTitle = domElement.attribute(attribContextTitle); 
+	QString contextTitle = domElement.attribute(attribContextTitle);
 	if (!contextTitle.isEmpty())
 	{
 		pRibbonPage->setContextTitle(contextTitle);
@@ -677,7 +688,7 @@ Qtitan::RibbonGroup* RobloxRibbonMainWindow::parseAndCreateRibbonGroup(const QDo
 
 	Qtitan::RibbonGroup* pRibbonGroup = createRibbonGroup(pParentPage, getName(domElement));
 	RBXASSERT(pRibbonGroup);
-	
+
 	pRibbonGroup->setBaseSize(getSize(domElement, QSize(100, 50)));
 	pRibbonGroup->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
@@ -697,24 +708,24 @@ QWidget* RobloxRibbonMainWindow::parseAndCreateColorPicker(const QDomElement& do
 		throw RBX::runtime_error("Menu buttons must have a ribbon group parent element!");
 
 	QString text = getText(domElement);
-	QIcon icon   = getIcon(domElement);
+	QIcon icon = getIcon(domElement);
 	if (icon.isNull() && text.isEmpty())
 		throw RBX::runtime_error("Colorpicker must have an icon or text!");
 
 	QMenu* pDummyMenu = new QMenu;
-	connect(pDummyMenu, SIGNAL(aboutToShow ()), this, SLOT(handleColorPickMenu()));
-        
-    QAction* pAction = getAction(domElement);
-    if (!pAction)
-        throw RBX::runtime_error("Failed to create action: %s", getName(domElement).toStdString().c_str());
+	connect(pDummyMenu, SIGNAL(aboutToShow()), this, SLOT(handleColorPickMenu()));
+
+	QAction* pAction = getAction(domElement);
+	if (!pAction)
+		throw RBX::runtime_error("Failed to create action: %s", getName(domElement).toStdString().c_str());
 	QAction* pAddedAction = pRibbonGroup->addAction(pAction, getStyle(domElement), pDummyMenu);
-    pAddedAction->setIcon(icon);
-    pAddedAction->setText(text);
+	pAddedAction->setIcon(icon);
+	pAddedAction->setText(text);
 	pAddedAction->setObjectName(getName(domElement));
 	pAddedAction->setToolTip(getToolTip(domElement));
 
-	QLayoutItem* pLayoutItem = pRibbonGroup->layout()->itemAt(pRibbonGroup->layout()->count()-1);
-    QToolButton* pToolButton = qobject_cast<QToolButton*>(pLayoutItem ? pLayoutItem->widget() : NULL);
+	QLayoutItem* pLayoutItem = pRibbonGroup->layout()->itemAt(pRibbonGroup->layout()->count() - 1);
+	QToolButton* pToolButton = qobject_cast<QToolButton*>(pLayoutItem ? pLayoutItem->widget() : NULL);
 	if (pToolButton)
 	{
 		if (!domElement.attribute(attribCheckable).isEmpty() && (domElement.attribute(attribCheckable) == "true"))
@@ -727,7 +738,7 @@ QWidget* RobloxRibbonMainWindow::parseAndCreateColorPicker(const QDomElement& do
 		pToolButton->setObjectName(getName(domElement));
 		connect(pToolButton, SIGNAL(clicked()), this, SLOT(handleToolButtonClicked()));
 	}
-    
+
 	return pToolButton;
 }
 
@@ -737,41 +748,41 @@ QMenu* RobloxRibbonMainWindow::parseAndCreateMenuPopupButton(const QDomElement& 
 	if (!pRibbonGroup)
 		throw RBX::runtime_error("Menu buttons must have a ribbon group parent element!");
 
-    QString text = getText(domElement);
+	QString text = getText(domElement);
 	QIcon icon = getIcon(domElement);
 	if (icon.isNull() && text.isEmpty())
 		throw RBX::runtime_error("Drop downs must have an icon or text!");
 
 	Qt::ToolButtonStyle style = getStyle(domElement);
-    QToolButton::ToolButtonPopupMode popupMode = getPopupStyle(domElement);
+	QToolButton::ToolButtonPopupMode popupMode = getPopupStyle(domElement);
 
 	QString objectName = getName(domElement);
 	ToolButtonProxyMenu* menu = new ToolButtonProxyMenu(objectName, pRibbonGroup);
-    QAction* action = menu->menuAction();
-    action->setText(text);
+	QAction* action = menu->menuAction();
+	action->setText(text);
 
-    if (menu->selectChangesText && 
-        !domElement.attribute(attribSelectChangesText).isEmpty() &&
-        domElement.attribute(attribSelectChangesText) == "true")
-    {
-        menu->selectChangesText = true;
-    }
+	if (menu->selectChangesText &&
+		!domElement.attribute(attribSelectChangesText).isEmpty() &&
+		domElement.attribute(attribSelectChangesText) == "true")
+	{
+		menu->selectChangesText = true;
+	}
 
 	action->setIcon(icon);
 	action->setToolTip(getToolTip(domElement));
-	
-    pRibbonGroup->addAction(action);
 
-    QString settingName;
-    
-    if (domElement.attribute(attribSetting) == "true")
-    {
-        settingName = objectName + "_RibbonSetting";
-    }
-    
-    QLayoutItem* item = pRibbonGroup->layout()->itemAt(pRibbonGroup->layout()->count()-1);
-    if (QToolButton* widgetAction = qobject_cast<QToolButton*>(item ? item->widget() : Q_NULL)) 
-    {
+	pRibbonGroup->addAction(action);
+
+	QString settingName;
+
+	if (domElement.attribute(attribSetting) == "true")
+	{
+		settingName = objectName + "_RibbonSetting";
+	}
+
+	QLayoutItem* item = pRibbonGroup->layout()->itemAt(pRibbonGroup->layout()->count() - 1);
+	if (QToolButton* widgetAction = qobject_cast<QToolButton*>(item ? item->widget() : Q_NULL))
+	{
 		if (!domElement.attribute(attribCheckable).isEmpty() && (domElement.attribute(attribCheckable) == "true"))
 		{
 			widgetAction->defaultAction()->setObjectName(getName(domElement));
@@ -779,75 +790,75 @@ QMenu* RobloxRibbonMainWindow::parseAndCreateMenuPopupButton(const QDomElement& 
 			widgetAction->setCheckable(true);
 		}
 		widgetAction->setToolButtonStyle(style);
-        widgetAction->setPopupMode(popupMode);
+		widgetAction->setPopupMode(popupMode);
 		connect(widgetAction, SIGNAL(clicked()), this, SLOT(handleToolButtonClicked()));
 		widgetAction->setObjectName(objectName);
-        menu->toolButton = widgetAction;
-        menu->settingName = settingName;
-    }
+		menu->toolButton = widgetAction;
+		menu->settingName = settingName;
+	}
 
 	menu->setObjectName(objectName);
 	menu->menuAction()->setObjectName(objectName);
-	
+
 	// check if we need to handle menu execution at top level
 	if (!domElement.attribute(attribMenuTrigger).isEmpty() && domElement.attribute(attribMenuTrigger) == "true")
 		connect(menu, SIGNAL(triggered(QAction*)), this, SLOT(handleActionSelected(QAction*)));
 
 	// now recursively create child elements
 	parseAndCreateChildren(domElement, menu);
-    
+
 	QString value = domElement.attribute(attribValue);
-    
-    if (!settingName.isEmpty())
-    {
-        value = RobloxSettings().value(settingName, value).toString();
-    }
 
-    action->setProperty("selectedItem", value);
-    
-    QList<QAction*> actions = menu->actions();
-    for (QList<QAction*>::iterator iter = actions.begin();
-         iter != actions.end();
-         iter++)
-    {
-        if ((*iter)->objectName() == value)
-        {
-            menu->toolButton->connect(menu->toolButton, SIGNAL(clicked()), *iter, SLOT(trigger()));
-            menu->connect(*iter, SIGNAL(changed()), menu, SLOT(onChanged()));
-            menu->boundAction = *iter;
+	if (!settingName.isEmpty())
+	{
+		value = RobloxSettings().value(settingName, value).toString();
+	}
 
-            QString iconPath = (*iter)->property("iconPath").toString();
-            QSize iconSize = menu->toolButton->icon().availableSizes().first();
-            
-            menu->toolButton->defaultAction()->setIcon(QIcon(QPixmap(iconPath).scaled(iconSize)));
+	action->setProperty("selectedItem", value);
 
-            if (!settingName.isEmpty())
-            {
-                RobloxSettings().setValue(settingName, value);
-            }
-        }
-    }
-    
+	QList<QAction*> actions = menu->actions();
+	for (QList<QAction*>::iterator iter = actions.begin();
+		iter != actions.end();
+		iter++)
+	{
+		if ((*iter)->objectName() == value)
+		{
+			menu->toolButton->connect(menu->toolButton, SIGNAL(clicked()), *iter, SLOT(trigger()));
+			menu->connect(*iter, SIGNAL(changed()), menu, SLOT(onChanged()));
+			menu->boundAction = *iter;
+
+			QString iconPath = (*iter)->property("iconPath").toString();
+			QSize iconSize = menu->toolButton->icon().availableSizes().first();
+
+			menu->toolButton->defaultAction()->setIcon(QIcon(QPixmap(iconPath).scaled(iconSize)));
+
+			if (!settingName.isEmpty())
+			{
+				RobloxSettings().setValue(settingName, value);
+			}
+		}
+	}
+
 	return menu;
 }
 
 void ToolButtonProxyMenu::onChanged()
 {
-    QAction* action = qobject_cast<QAction*>(sender());
-    
-    if (action->isEnabled() != toolButton->isEnabled())
-        toolButton->setEnabled(action->isEnabled());
+	QAction* action = qobject_cast<QAction*>(sender());
+
+	if (action->isEnabled() != toolButton->isEnabled())
+		toolButton->setEnabled(action->isEnabled());
 }
 
 QMenu* RobloxRibbonMainWindow::parseAndCreateMenu(const QDomElement& domElement, QObject* pParent)
-{	
+{
 	Qtitan::RibbonGroup* pRibbonGroup = qobject_cast<Qtitan::RibbonGroup*>(pParent);
 	if (!pRibbonGroup)
 		throw RBX::runtime_error("Menu buttons must have a ribbon group parent element!");
 
 	QString text = getText(domElement);
-	QIcon icon   = getIcon(domElement);
-	if ( icon.isNull() && text.isEmpty() )
+	QIcon icon = getIcon(domElement);
+	if (icon.isNull() && text.isEmpty())
 		throw RBX::runtime_error("Drop downs must have an icon or text!");
 
 	QMenu* pMenu = pRibbonGroup->addMenu(icon, text, getStyle(domElement));
@@ -860,18 +871,18 @@ QMenu* RobloxRibbonMainWindow::parseAndCreateMenu(const QDomElement& domElement,
 	pMenu->setObjectName(objectName);
 	pMenu->menuAction()->setToolTip(getToolTip(domElement));
 	pMenu->menuAction()->setObjectName(objectName);
-	
+
 	// check if we need to handle menu execution at top level
 	if (!domElement.attribute(attribMenuTrigger).isEmpty() && domElement.attribute(attribMenuTrigger) == "true")
 		connect(pMenu, SIGNAL(triggered(QAction*)), this, SLOT(handleMenuActionTrigger(QAction*)));
 
 	// now recursively create child elements
 	if (objectName == "emulateDeviceAction")
-        StudioDeviceEmulator::Instance().addEmulationChildren(this, pMenu);
-	
+		StudioDeviceEmulator::Instance().addEmulationChildren(this, pMenu);
+
 	parseAndCreateChildren(domElement, pMenu);
 
-	if ( !domElement.attribute(attribCheckable).isEmpty() )
+	if (!domElement.attribute(attribCheckable).isEmpty())
 		pMenu->menuAction()->setCheckable(domElement.attribute(attribCheckable) == "true");
 
 	if (domElement.attribute(attribIconVisibleInMenu) == "false")
@@ -893,15 +904,15 @@ Qtitan::RibbonGallery* RobloxRibbonMainWindow::parseAndCreateRibbonGallery(const
 	Qtitan::RibbonGallery* pGallery = new Qtitan::RibbonGallery;
 	pGallery->setObjectName(getName(domElement));
 	pGallery->setScrollBarPolicy(Qt::ScrollBarAsNeeded);
-	
-    Qtitan::RibbonGalleryGroup* pGalleryGroup = Qtitan::RibbonGalleryGroup::createGalleryGroup();
+
+	Qtitan::RibbonGalleryGroup* pGalleryGroup = Qtitan::RibbonGalleryGroup::createGalleryGroup();
 	pGalleryGroup->setClipItems(false);
 
 	// Set up the size of each color spot and populate colors
 	QSize itemSize(domElement.attribute(attribItemWidth).toInt(), domElement.attribute(attribItemHeight).toInt());
 	pGalleryGroup->setSize(itemSize.isNull() ? QSize(16, 16) : itemSize);
 
-    pGallery->setGalleryGroup(pGalleryGroup);
+	pGallery->setGalleryGroup(pGalleryGroup);
 
 	// check if we need to create color gallery (special case)
 	if (domElement.attribute(attribType) == "color")
@@ -921,15 +932,15 @@ Qtitan::RibbonGallery* RobloxRibbonMainWindow::parseAndCreateRibbonGallery(const
 	if (!numColumns)
 		numColumns = 5;
 
-	int galleryWidth  = (itemSize.width() * numColumns);
-	int galleryHeight = (qCeil(pGalleryGroup->getItemCount()/(float)numColumns)*itemSize.height());
-	
+	int galleryWidth = (itemSize.width() * numColumns);
+	int galleryHeight = (qCeil(pGalleryGroup->getItemCount() / (float)numColumns) * itemSize.height());
+
 	if (!domElement.attribute(attribPopup).isEmpty() && domElement.attribute(attribPopup).toLower() == "false")
 	{
 		if (galleryHeight > 64)
 		{
 			galleryHeight = 64;
-			galleryWidth  = galleryWidth + qApp->style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+			galleryWidth = galleryWidth + qApp->style()->pixelMetric(QStyle::PM_ScrollBarExtent);
 
 			pGallery->setScrollBarPolicy(Qt::ScrollBarAlwaysOn);
 		}
@@ -939,9 +950,9 @@ Qtitan::RibbonGallery* RobloxRibbonMainWindow::parseAndCreateRibbonGallery(const
 	}
 	else
 	{
-		pGallery->setBaseSize(QSize(galleryWidth+4, galleryHeight+2));
-		
-		OfficePopupMenu* pPopupMenu = OfficePopupMenu::createPopupMenu(ribbonBar());	
+		pGallery->setBaseSize(QSize(galleryWidth + 4, galleryHeight + 2));
+
+		OfficePopupMenu* pPopupMenu = OfficePopupMenu::createPopupMenu(ribbonBar());
 		pPopupMenu->addWidget(pGallery);
 
 		QAction* pAction = pRibbonGroup->addAction(getIcon(domElement), getText(domElement), getStyle(domElement), pPopupMenu, QToolButton::InstantPopup);
@@ -978,7 +989,7 @@ Qtitan::RibbonGalleryItem* RobloxRibbonMainWindow::parseAndCreateGalleryItem(con
 QActionGroup* RobloxRibbonMainWindow::parseAndCreateActionGroup(const QDomElement& domElement, QObject* pParent)
 {
 	Qtitan::RibbonGroup* pGroup = qobject_cast<Qtitan::RibbonGroup*>(pParent);
-	QMenu* pMenu                = qobject_cast<QMenu*>(pParent);
+	QMenu* pMenu = qobject_cast<QMenu*>(pParent);
 	if (!pGroup && !pMenu)
 		throw RBX::runtime_error("actiongroup elements must be beneath a group or menu");
 
@@ -1077,7 +1088,7 @@ QAction* RobloxRibbonMainWindow::parseAndCreateSeparator(const QDomElement& domE
 
 	if (Qtitan::RibbonGroup* pParentGroup = qobject_cast<Qtitan::RibbonGroup*>(pParent))
 		return pParentGroup->addSeparator();
-	
+
 	//none of the above - throw
 	throw RBX::runtime_error("addseparator elements must be beneath a menu or group!");
 }
@@ -1085,7 +1096,7 @@ QAction* RobloxRibbonMainWindow::parseAndCreateSeparator(const QDomElement& domE
 QRadioButton* RobloxRibbonMainWindow::parseAndCreateRadioButton(const QDomElement& domElement, QObject* pParent)
 {
 	Qtitan::RibbonGroup* pRibbonGroup = qobject_cast<Qtitan::RibbonGroup*>(pParent);
-	QButtonGroup*  pButtonGroup       = qobject_cast<QButtonGroup*>(pParent);
+	QButtonGroup* pButtonGroup = qobject_cast<QButtonGroup*>(pParent);
 	if (!pRibbonGroup && !pButtonGroup)
 		throw RBX::runtime_error("radio buttons must be beneath a button/ribbon group");
 
@@ -1105,13 +1116,13 @@ QRadioButton* RobloxRibbonMainWindow::parseAndCreateRadioButton(const QDomElemen
 	else
 		addButtonToButtonGroup(pButtonGroup, pRadioButton);
 
-    QAction* pAction = getAction(domElement);
-    if (!pAction)
-        throw RBX::runtime_error("Failed to create action: %s", getName(domElement).toStdString().c_str());
-    
-    connect(pRadioButton, SIGNAL(clicked()), pAction, SLOT(trigger()));
+	QAction* pAction = getAction(domElement);
+	if (!pAction)
+		throw RBX::runtime_error("Failed to create action: %s", getName(domElement).toStdString().c_str());
+
+	connect(pRadioButton, SIGNAL(clicked()), pAction, SLOT(trigger()));
 	if (!FFlag::StudioSeparateActionByActivationMethod)
-        connect(pAction, SIGNAL(triggered()), pRadioButton, SLOT(toggle()));
+		connect(pAction, SIGNAL(triggered()), pRadioButton, SLOT(toggle()));
 
 	return pRadioButton;
 }
@@ -1139,7 +1150,7 @@ QCheckBox* RobloxRibbonMainWindow::parseAndCreateCheckBox(const QDomElement& dom
 	// if no action is associated then connect with clicked signal to populate valuestore
 	if (!actionMode)
 		connect(pCheckBox, SIGNAL(clicked(bool)), this, SLOT(handleCheckBoxClicked(bool)));
-	
+
 	return pCheckBox;
 }
 
@@ -1158,7 +1169,7 @@ QComboBox* RobloxRibbonMainWindow::parseAndCreateComboBox(const QDomElement& dom
 	pComboBox->setObjectName(getName(domElement));
 
 	// add combobox items
-	for (QDomElement domElementIterator = domElement.firstChildElement(); !domElementIterator.isNull(); domElementIterator = domElementIterator.nextSiblingElement()) 
+	for (QDomElement domElementIterator = domElement.firstChildElement(); !domElementIterator.isNull(); domElementIterator = domElementIterator.nextSiblingElement())
 	{
 		if (domElementIterator.tagName().toLower() == elemComboBoxItem)
 		{
@@ -1176,7 +1187,7 @@ QComboBox* RobloxRibbonMainWindow::parseAndCreateComboBox(const QDomElement& dom
 	addWidgetToRibbonGroup(pRibbonGroup, pComboBox);
 
 	connect(pComboBox, SIGNAL(activated(int)), this, SLOT(handleComboBoxActivated(int)));
-	
+
 	return pComboBox;
 }
 
@@ -1189,7 +1200,7 @@ QAction* RobloxRibbonMainWindow::parseAndCreateRibbonAction(const QDomElement& d
 	if (!pAction)
 		throw RBX::runtime_error("Failed to create action: %s", getName(domElement).toStdString().c_str());
 
-	addActionToParent(pAction, pParent, domElement);	
+	addActionToParent(pAction, pParent, domElement);
 
 	// If we have verbs that handle these actions, we just need to connect these actions to the common slot,
 	// which will invoke the associated verb.  In the future we should consider making the verb list in the common 
@@ -1197,7 +1208,7 @@ QAction* RobloxRibbonMainWindow::parseAndCreateRibbonAction(const QDomElement& d
 	// instead of marking them as "iscommonslot=true" in the RobloxStudioRibbon.xml file.
 	if (!FFlag::StudioSeparateActionByActivationMethod && domElement.attribute(attribCommonSlot) == "true")
 		connect(pAction, SIGNAL(triggered(bool)), this, SLOT(commonSlot(bool)));
-	
+
 	return pAction;
 }
 
@@ -1236,7 +1247,7 @@ QMenu* RobloxRibbonMainWindow::parseAndCreateSubMenu(const QDomElement& domEleme
 	QMenu* menuParent = qobject_cast<QMenu*>(parent);
 	if (!menuParent)
 		throw RBX::runtime_error("submenu must be beneath a QMenu");
-	
+
 	QMenu* submenu = new QMenu(domElement.attribute("name"));
 	parseAndCreateChildren(domElement, submenu);
 	menuParent->addMenu(submenu);
@@ -1274,26 +1285,28 @@ void RobloxRibbonMainWindow::updateProxyAction()
 
 ///// Utility functions /////
 QString RobloxRibbonMainWindow::getName(const QDomElement& domElement) const
-{	return domElement.attribute(attribName); }
+{
+	return domElement.attribute(attribName);
+}
 
 QString RobloxRibbonMainWindow::getToolTip(const QDomElement& domElement) const
-{	
+{
 	// if we've tool tip then return 
 	if (!domElement.attribute(attribToolTip).isEmpty())
-		return domElement.attribute(attribToolTip); 
+		return domElement.attribute(attribToolTip);
 
 	// return "text"(i.e. title)
 	if (!domElement.attribute(attribText).isEmpty())
-		return domElement.attribute(attribText); 
+		return domElement.attribute(attribText);
 
 	// nothing, return name
 	return getName(domElement);
 }
 
 QString RobloxRibbonMainWindow::getText(const QDomElement& domElement) const
-{	
+{
 	if (!domElement.attribute(attribText).isEmpty())
-		return domElement.attribute(attribText); 
+		return domElement.attribute(attribText);
 
 	return domElement.attribute(attribName);
 }
@@ -1306,7 +1319,7 @@ QSize RobloxRibbonMainWindow::getSize(const QDomElement& domElement, const QSize
 	if (width > 0)
 		size.setWidth(width);
 
-    int height = domElement.attribute(attribIconHeight).toInt();
+	int height = domElement.attribute(attribIconHeight).toInt();
 	if (height > 0)
 		size.setHeight(height);
 
@@ -1324,7 +1337,7 @@ QIcon RobloxRibbonMainWindow::getIcon(const QDomElement& domElement, const QSize
 	return QIcon(pixmap);
 }
 
-Qt::ToolButtonStyle RobloxRibbonMainWindow::getStyle( const QDomElement& domElement ) const
+Qt::ToolButtonStyle RobloxRibbonMainWindow::getStyle(const QDomElement& domElement) const
 {
 	QString style = domElement.attribute(attribStyle);
 	if (style == "icononly")
@@ -1347,7 +1360,7 @@ enum QToolButton::ToolButtonPopupMode RobloxRibbonMainWindow::getPopupStyle(cons
 		return QToolButton::MenuButtonPopup;
 	if (style == "instant")
 		return QToolButton::InstantPopup;
-    
+
 	return QToolButton::InstantPopup;
 }
 
@@ -1378,23 +1391,23 @@ QAction* RobloxRibbonMainWindow::getAction(const QDomElement& domElement)
 		pAction->setVisible(true);
 	}
 
-	if ( !domElement.attribute(attribText).isEmpty() )
+	if (!domElement.attribute(attribText).isEmpty())
 		pAction->setText(domElement.attribute(attribText));
 
-    if ( !domElement.attribute(attribIcon).isEmpty())
-        pAction->setProperty("iconPath", domElement.attribute(attribIcon));
-    
+	if (!domElement.attribute(attribIcon).isEmpty())
+		pAction->setProperty("iconPath", domElement.attribute(attribIcon));
+
 	QIcon icon = getIcon(domElement);
 	if (!icon.isNull())
 		pAction->setIcon(icon);
 
-	if ( !domElement.attribute(attribToolTip).isEmpty() )
+	if (!domElement.attribute(attribToolTip).isEmpty())
 		pAction->setToolTip(domElement.attribute(attribToolTip));
 
-	if ( !domElement.attribute(attribInstanceName).isEmpty() )
+	if (!domElement.attribute(attribInstanceName).isEmpty())
 		pAction->setData(domElement.attribute(attribInstanceName));
 
-	if ( !domElement.attribute(attribCheckable).isEmpty() )
+	if (!domElement.attribute(attribCheckable).isEmpty())
 		pAction->setCheckable(domElement.attribute(attribCheckable) == "true");
 
 	if (domElement.attribute(attribType) == "plugin")
@@ -1403,7 +1416,7 @@ QAction* RobloxRibbonMainWindow::getAction(const QDomElement& domElement)
 		if (QAction* mappedAction = quickAccessConfig.mapProxyAction(pAction))
 			quickAccessConfig.addToQuickAccessBar(mappedAction, quickAccessConfig.visibleInQuickAccessBar(pAction));
 	}
-	
+
 	if (domElement.attribute(attribProxyAction) == "true")
 	{
 		// since this action is a proxy action, it's source action will be added to quick access dialog
@@ -1440,23 +1453,23 @@ void RobloxRibbonMainWindow::addWidgetToRibbonGroup(Qtitan::RibbonGroup* pRibbon
 }
 
 void RobloxRibbonMainWindow::addButtonToButtonGroup(QButtonGroup* pButtonGroup, QAbstractButton* pButton)
-{	
+{
 	// add button the ribbon group
-	pButtonGroup->addButton(pButton);		
+	pButtonGroup->addButton(pButton);
 }
 
 void RobloxRibbonMainWindow::addActionToParent(QAction* pAction, QObject* pParent, const QDomElement& domElement)
 {
-	if ( Qtitan::RibbonGallery* pRibbonGallery = qobject_cast<Qtitan::RibbonGallery*>(pParent) )
+	if (Qtitan::RibbonGallery* pRibbonGallery = qobject_cast<Qtitan::RibbonGallery*>(pParent))
 	{
-        RibbonGalleryGroup* pRibbonGalleryGroup = pRibbonGallery->galleryGroup();
-		if ( !pRibbonGalleryGroup )
+		RibbonGalleryGroup* pRibbonGalleryGroup = pRibbonGallery->galleryGroup();
+		if (!pRibbonGalleryGroup)
 			throw RBX::runtime_error("Failed to create action: %s. RibbonGallery must have RibbonGalleryGroup!", qPrintable(pAction->objectName()));
 
 		RibbonGalleryItem* pGalleryItem = pRibbonGalleryGroup->addItem(pAction->text(), pAction->icon().pixmap(getSize(domElement)));
-		pGalleryItem->setData(0,pAction->data());
+		pGalleryItem->setData(0, pAction->data());
 		pGalleryItem->setToolTip(pAction->text());
-        pGalleryItem->setStatusTip(pAction->text());
+		pGalleryItem->setStatusTip(pAction->text());
 	}
 	else if (Qtitan::RibbonGroup* ribbonGroup = qobject_cast<Qtitan::RibbonGroup*>(pParent))
 	{
@@ -1477,7 +1490,7 @@ void RobloxRibbonMainWindow::addActionToParent(QAction* pAction, QObject* pParen
 }
 
 ///// Slots /////
-void RobloxRibbonMainWindow::handleActionGroupSelected(QAction *pAction)
+void RobloxRibbonMainWindow::handleActionGroupSelected(QAction* pAction)
 {
 	const QActionGroup* pActionGroup = qobject_cast<const QActionGroup*>(sender());
 	if (!pActionGroup)
@@ -1516,7 +1529,7 @@ void RobloxRibbonMainWindow::handleButtonGroupSelected(QAbstractButton* pButton)
 
 	//now execute the button
 	if (RobloxDocManager::Instance().getCurrentDoc())
-	{		
+	{
 		populateNameValueStore(pButtonGroup->objectName(), pButton);
 		RobloxDocManager::Instance().getCurrentDoc()->handleAction(pButtonGroup->objectName(), pButton->isChecked());
 	}
@@ -1525,38 +1538,38 @@ void RobloxRibbonMainWindow::handleButtonGroupSelected(QAbstractButton* pButton)
 void RobloxRibbonMainWindow::handleActionSelected(QAction* pAction)
 {
 	ToolButtonProxyMenu* pMenu = qobject_cast<ToolButtonProxyMenu*>(sender());
-    
+
 	if (!pMenu)
 		return;
-    
-    QToolButton* toolButton = pMenu->toolButton;
-    
-    if (pMenu->boundAction)
-    {       
-        toolButton->disconnect(toolButton, SIGNAL(clicked()), pMenu->boundAction, SLOT(trigger()));
-        pMenu->disconnect(pMenu->boundAction, SIGNAL(changed()), pMenu, SLOT(onChanged()));
-    }
-    
-    pMenu->toolButton->connect(pMenu->toolButton, SIGNAL(clicked()), pAction, SLOT(trigger()));
-    pMenu->connect(pAction, SIGNAL(changed()), pMenu, SLOT(onChanged()));
-    
-    pMenu->boundAction = pAction;
-    
-    if (!pMenu->settingName.isEmpty())
-    {
-        RobloxSettings().setValue(pMenu->settingName, pAction->objectName());
-    }
 
-    QString iconPath = pAction->property("iconPath").toString();
+	QToolButton* toolButton = pMenu->toolButton;
 
-    if (!pMenu->toolButton->icon().isNull())
-    {
-        QSize iconSize = pMenu->toolButton->icon().availableSizes().first();
-        pMenu->toolButton->defaultAction()->setIcon(QIcon(QPixmap(iconPath).scaled(iconSize)));
-    }
+	if (pMenu->boundAction)
+	{
+		toolButton->disconnect(toolButton, SIGNAL(clicked()), pMenu->boundAction, SLOT(trigger()));
+		pMenu->disconnect(pMenu->boundAction, SIGNAL(changed()), pMenu, SLOT(onChanged()));
+	}
 
-    if (pMenu->selectChangesText)
-        pMenu->toolButton->setText(pAction->text());
+	pMenu->toolButton->connect(pMenu->toolButton, SIGNAL(clicked()), pAction, SLOT(trigger()));
+	pMenu->connect(pAction, SIGNAL(changed()), pMenu, SLOT(onChanged()));
+
+	pMenu->boundAction = pAction;
+
+	if (!pMenu->settingName.isEmpty())
+	{
+		RobloxSettings().setValue(pMenu->settingName, pAction->objectName());
+	}
+
+	QString iconPath = pAction->property("iconPath").toString();
+
+	if (!pMenu->toolButton->icon().isNull())
+	{
+		QSize iconSize = pMenu->toolButton->icon().availableSizes().first();
+		pMenu->toolButton->defaultAction()->setIcon(QIcon(QPixmap(iconPath).scaled(iconSize)));
+	}
+
+	if (pMenu->selectChangesText)
+		pMenu->toolButton->setText(pAction->text());
 
 	//now execute the button
 	if (RobloxDocManager::Instance().getCurrentDoc())
@@ -1575,7 +1588,7 @@ void RobloxRibbonMainWindow::handleMenuActionTrigger(QAction* pAction)
 
 	//now execute the button
 	if (RobloxDocManager::Instance().getCurrentDoc())
-	{		
+	{
 		if (pMenu->property("useActionName").toBool())
 		{
 			RobloxDocManager::Instance().getCurrentDoc()->handleAction(pAction->objectName(), pAction->isChecked());
@@ -1599,7 +1612,7 @@ void RobloxRibbonMainWindow::handleBasicObjectsGalleryItemClicked(RibbonGalleryI
 
 	//now execute the action
 	if (RobloxDocManager::Instance().getCurrentDoc())
-	{		
+	{
 		NameValueStoreManager::singleton().setValue(pGallery->objectName(), "user_value", item->data(100));
 		RobloxDocManager::Instance().getCurrentDoc()->handleAction(pGallery->objectName(), false);
 	}
@@ -1644,13 +1657,13 @@ void RobloxRibbonMainWindow::handleItemSelected(const QString& selectedItem)
 	QToolButton* item = qobject_cast<QToolButton*>(sender());
 
 	if (!item || !item->defaultAction())
-        return;
+		return;
 
 	// Now execute the action.
 	if (RobloxDocManager::Instance().getCurrentDoc())
 	{
-        NameValueStoreManager::singleton().setValue(item->objectName(), "user_value", selectedItem);
-        item->defaultAction()->setProperty("selectedItem", selectedItem);
+		NameValueStoreManager::singleton().setValue(item->objectName(), "user_value", selectedItem);
+		item->defaultAction()->setProperty("selectedItem", selectedItem);
 		RobloxDocManager::Instance().getCurrentDoc()->handleAction(item->objectName(), false);
 		UpdateUIManager::Instance().updateToolBars();
 	}
@@ -1661,9 +1674,9 @@ void RobloxRibbonMainWindow::handleToolButtonClicked()
 	QToolButton* item = qobject_cast<QToolButton*>(sender());
 
 	if (!item || !item->defaultAction())
-        return;
+		return;
 
-    handleItemSelected(item->defaultAction()->property("selectedItem").toString());
+	handleItemSelected(item->defaultAction()->property("selectedItem").toString());
 }
 
 void RobloxRibbonMainWindow::handleColorPickMenu()
@@ -1674,7 +1687,7 @@ void RobloxRibbonMainWindow::handleColorPickMenu()
 		return;
 
 	// create colorpicker frame and it show at appropriate location
-	ColorPickerFrame *pPickerFrame = new ColorPickerFrame(this);
+	ColorPickerFrame* pPickerFrame = new ColorPickerFrame(this);
 	QVariant var = pButton->defaultAction()->property("selectedIndex");
 	if (!var.isNull() && var.isValid())
 		pPickerFrame->setSelectedIndex(var.toInt());
@@ -1683,7 +1696,7 @@ void RobloxRibbonMainWindow::handleColorPickMenu()
 
 	// create an event loop
 	QEventLoop* eventLoop = new QEventLoop(pPickerFrame);
-	pPickerFrame->setEventLoop(eventLoop);		
+	pPickerFrame->setEventLoop(eventLoop);
 	eventLoop->exec();
 
 	// get selected color
@@ -1698,7 +1711,7 @@ void RobloxRibbonMainWindow::handleColorPickMenu()
 		RobloxDocManager::Instance().getCurrentDoc()->handleAction(pButton->objectName(), false);
 		UpdateUIManager::Instance().updateToolBars();
 	}
-	
+
 	// cleanup
 	delete eventLoop;
 	delete pPickerFrame;
@@ -1708,22 +1721,22 @@ void RobloxRibbonMainWindow::handleColorPickMenu()
 
 void RobloxRibbonMainWindow::handleRibbonMinimizationChanged(bool minimized)
 {
-    m_pRibbonMinimizeAction->setChecked(minimized);
+	m_pRibbonMinimizeAction->setChecked(minimized);
 
-    m_pRibbonMinimizeAction->setIcon(minimized ? QIcon(":/RibbonBar/images/Studio Ribbon Icons/ribbonMaximize.png") 
-											   : QIcon(":/RibbonBar/images/Studio Ribbon Icons/ribbonMinimize.png"));	
+	m_pRibbonMinimizeAction->setIcon(minimized ? QIcon(":/RibbonBar/images/Studio Ribbon Icons/ribbonMaximize.png")
+		: QIcon(":/RibbonBar/images/Studio Ribbon Icons/ribbonMinimize.png"));
 
-	RobloxSettings().setValue(settingRibbonMinimized, minimized);	
+	RobloxSettings().setValue(settingRibbonMinimized, minimized);
 }
 
 void RobloxRibbonMainWindow::toggleRibbonMinimize()
-{	
-	ribbonBar()->setMinimized(!ribbonBar()->isMinimized()); 
+{
+	ribbonBar()->setMinimized(!ribbonBar()->isMinimized());
 }
 
 void RobloxRibbonMainWindow::handleStyleChange(QAction* pAction)
 {
-    if (!m_pRibbonStyle)
+	if (!m_pRibbonStyle)
 		return;
 
 	Qtitan::RibbonStyle::Theme themeId = Qtitan::RibbonStyle::Office2010Black;
@@ -1747,8 +1760,10 @@ void RobloxRibbonMainWindow::handleStyleChange(QAction* pAction)
 		themeId = Qtitan::OfficeStyle::Office2013White;
 	else if (pAction->objectName() == "Office2013Gray")
 		themeId = Qtitan::OfficeStyle::Office2013Gray;
+	//	else if (pAction->objectName() == "Office2013Black")
+	//		themeId = Qtitan::OfficeStyle::Office2013Black;
 
-	setTheme(themeId);	
+	setTheme(themeId);
 }
 
 void RobloxRibbonMainWindow::initialize()
@@ -1761,7 +1776,7 @@ void RobloxRibbonMainWindow::initialize()
 		this->addAction(childActions.at(i));
 
 	// we do no want mainwindow to steal focus
-    setFocusPolicy(Qt::NoFocus);
+	setFocusPolicy(Qt::NoFocus);
 
 	QByteArray fontData = QtUtilities::getResourceFileBytes(":/fonts/SourceSansPro/TTF/SourceSansPro-Regular.ttf");
 	int fontIndex = QFontDatabase::addApplicationFontFromData(fontData);
@@ -1771,7 +1786,7 @@ void RobloxRibbonMainWindow::initialize()
 
 	m_ribbonFont = QFont(loadedFontFamilies.at(0), 9);
 
-#ifdef Q_WS_MAC
+#ifdef Q_OS_MAC
 	// On Mac we need to have bigger fonts
 	m_ribbonFont.setPointSize(m_ribbonFont.pointSize() + 4);
 
@@ -1780,11 +1795,11 @@ void RobloxRibbonMainWindow::initialize()
 #else
 	QApplication::setFont(m_ribbonFont);
 #endif
-	
+
 	// create default style
 	m_pRibbonStyle = new Qtitan::RibbonStyle();
 	m_pRibbonStyle->setTheme(Qtitan::OfficeStyle::Office2013White);
-	m_pRibbonStyle->setAnimationEnabled(false);
+	m_pRibbonStyle->setAnimationEnabled(true);
 	qApp->setStyle(m_pRibbonStyle);
 
 	//  ribbon bar object (MUST)
@@ -1801,7 +1816,7 @@ void RobloxRibbonMainWindow::cleanupToolBars()
 		if (toolbars.at(ii) != commandToolBar)
 		{
 			removeToolBar(toolbars.at(ii));
-			delete toolbars.at(ii);			
+			delete toolbars.at(ii);
 		}
 	}
 }
@@ -1818,12 +1833,12 @@ void RobloxRibbonMainWindow::updateFonts(const QFont& font)
 		{
 			if (ribbonWidgets[ii] && ribbonWidgets[ii]->metaObject())
 			{
-#ifdef Q_WS_MAC
-                // Mac requires setting of fonts to both i.e. Tab as well as other children
-                ribbonWidgets[ii]->setFont(ribbonWidgets[ii]->metaObject()->className() == QString("Qtitan::RibbonTab") ? smallerFont : font);
+#ifdef Q_OS_MAC
+				// Mac requires setting of fonts to both i.e. Tab as well as other children
+				ribbonWidgets[ii]->setFont(ribbonWidgets[ii]->metaObject()->className() == QString("Qtitan::RibbonTab") ? smallerFont : font);
 #else
-                if (ribbonWidgets[ii]->metaObject()->className() == QString("Qtitan::RibbonTab"))
-                    ribbonWidgets[ii]->setFont(smallerFont);
+				if (ribbonWidgets[ii]->metaObject()->className() == QString("Qtitan::RibbonTab"))
+					ribbonWidgets[ii]->setFont(smallerFont);
 #endif
 			}
 		}
@@ -1844,7 +1859,7 @@ void RobloxRibbonMainWindow::updateFonts(const QFont& font)
 	{
 		QApplication::setFont(font);
 		// on mac we need explicit font update
-#ifdef Q_WS_MAC
+#ifdef Q_OS_MAC
 		QApplication::setFont(font, "QListWidget");
 #endif
 
@@ -1900,12 +1915,12 @@ void RobloxRibbonMainWindow::createThemeOptions()
 	QAction* actionStyle = menu->addAction(tr(attribStyle));
 
 	QMenu* menuStyle = new QMenu(ribbonBar());
-	QActionGroup* styleActions = new QActionGroup(this);	
+	QActionGroup* styleActions = new QActionGroup(this);
 
 	QAction* actionBlue = menuStyle->addAction(tr("Office 2007 Blue"));
-    actionBlue->setObjectName("Office2007Blue");
+	actionBlue->setObjectName("Office2007Blue");
 	actionBlue->setChecked(themeId == Qtitan::RibbonStyle::Office2007Blue);
-	
+
 	QAction* actionBlack = menuStyle->addAction(tr("Office 2007 Black"));
 	actionBlack->setObjectName("Office2007Black");
 	actionBlack->setChecked(themeId == Qtitan::RibbonStyle::Office2007Black);
@@ -1942,6 +1957,10 @@ void RobloxRibbonMainWindow::createThemeOptions()
 	action2013Gray->setObjectName("Office2013Gray");
 	action2013Gray->setChecked(themeId == Qtitan::RibbonStyle::Office2013Gray);
 
+	//	QAction* action2013Black = menuStyle->addAction(tr("Office 2013 Black"));
+	//	action2013Black->setObjectName("Office2013Black");
+	//	action2013Black->setChecked(themeId == Qtitan::RibbonStyle::Office2013Black);
+
 	styleActions->addAction(actionBlue);
 	styleActions->addAction(actionBlack);
 	styleActions->addAction(actionSilver);
@@ -1952,16 +1971,51 @@ void RobloxRibbonMainWindow::createThemeOptions()
 	styleActions->addAction(action2010Black);
 	styleActions->addAction(action2013White);
 	styleActions->addAction(action2013Gray);
+	//	styleActions->addAction(action2013Black);
 	styleActions->setEnabled(true);
 
-	QList<QAction*> styleActionsList= styleActions->actions();
-	for(int i = 0 ; i < styleActionsList.size(); i++)
+	QList<QAction*> styleActionsList = styleActions->actions();
+	for (int i = 0; i < styleActionsList.size(); i++)
 	{
 		styleActionsList.at(i)->setCheckable(true);
 	}
-	
+
 	actionStyle->setMenu(menuStyle);
 	connect(styleActions, SIGNAL(triggered(QAction*)), this, SLOT(handleStyleChange(QAction*)));
+}
+
+void RobloxRibbonMainWindow::createAuthenticatedMenu()
+{
+	if (m_authenticatedMenu)
+		return;
+
+	m_authenticatedMenu = ribbonBar()->addMenu(tr("Logged out"));
+	m_actionLogOut = m_authenticatedMenu->addAction(tr("Log out"));
+
+	connect(m_actionLogOut, SIGNAL(triggered()), this, SLOT(handleLogOut()));
+}
+
+
+void RobloxRibbonMainWindow::onAuthenticationChanged(bool authenticated) {
+	m_bAuthenticated = authenticated;
+	std::string username = "";
+
+	if (authenticated) {
+		username = RobloxUser::singleton().getUserName();
+	}
+
+	updateUser(username);
+}
+
+void RobloxRibbonMainWindow::updateUser(std::string name) {
+	std::string username = name;
+	if (username == "")
+		username = "LOGGED OUT";
+	m_authenticatedMenu->setTitle(QString(username.c_str()));
+}
+
+void RobloxRibbonMainWindow::handleLogOut() {
+	AuthenticationHelper::Instance().logOut();
 }
 
 void RobloxRibbonMainWindow::setTheme(Qtitan::RibbonStyle::Theme themeId)
@@ -1971,12 +2025,13 @@ void RobloxRibbonMainWindow::setTheme(Qtitan::RibbonStyle::Theme themeId)
 
 	if (QToolButton* pButton = ribbonBar()->getSystemButton())
 	{
-		if (themeId == Qtitan::OfficeStyle::Windows7Scenic || 
+		if (themeId == Qtitan::OfficeStyle::Windows7Scenic ||
 			themeId == Qtitan::OfficeStyle::Office2010Blue ||
 			themeId == Qtitan::OfficeStyle::Office2010Silver ||
 			themeId == Qtitan::OfficeStyle::Office2010Black ||
 			themeId == Qtitan::OfficeStyle::Office2013White ||
-			themeId == Qtitan::OfficeStyle::Office2013Gray)
+			themeId == Qtitan::OfficeStyle::Office2013Gray) //||
+//			themeId == Qtitan::OfficeStyle::Office2013Black)
 		{
 			pButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
 		}
@@ -1986,13 +2041,15 @@ void RobloxRibbonMainWindow::setTheme(Qtitan::RibbonStyle::Theme themeId)
 		}
 	}
 
-	m_pRibbonStyle->setTheme(themeId);	
+	m_pRibbonStyle->setTheme(themeId);
 }
 
 QAction* RobloxRibbonMainWindow::findChildAction(const QString& actionName) const
-{	return findChild<QAction*>(actionName); }
+{
+	return findChild<QAction*>(actionName);
+}
 
-void RobloxRibbonMainWindow::populateNameValueStore(const QString& storeID, const QObject *pObject)
+void RobloxRibbonMainWindow::populateNameValueStore(const QString& storeID, const QObject* pObject)
 {
 	//first clear the store
 	NameValueStoreManager::singleton().clear(storeID);
@@ -2003,23 +2060,23 @@ void RobloxRibbonMainWindow::populateNameValueStore(const QString& storeID, cons
 	//now we are ready to populate
 	NameValueStoreManager::singleton().setValue(storeID, "objectName", pObject->objectName());
 	//set the dynamic properties for later use
-	for (int ii = 0; ii < pObject->dynamicPropertyNames().count(); ++ii) 
+	for (int ii = 0; ii < pObject->dynamicPropertyNames().count(); ++ii)
 	{
 		QString propName = pObject->dynamicPropertyNames().at(ii);
 		if (!propName.isEmpty())
 			NameValueStoreManager::singleton().setValue(storeID, propName, pObject->property(qPrintable(propName)));
-	}	
+	}
 }
 
 QString RobloxRibbonMainWindow::getFullName(QObject* pObject)
 {
 	QString fullName;
-	while (pObject && (pObject != this)) 
+	while (pObject && (pObject != this))
 	{
 		if (!fullName.isEmpty())
 			fullName.append('.');
 		fullName.append(pObject->objectName());
-		pObject = pObject->parent();	
+		pObject = pObject->parent();
 	}
 	return fullName;
 }

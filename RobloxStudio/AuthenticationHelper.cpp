@@ -6,7 +6,7 @@
 #include "stdafx.h"
 #include "AuthenticationHelper.h"
 
-// Qt Headers
+ // Qt Headers
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QNetworkInterface>
@@ -16,7 +16,7 @@
 #include <QtConcurrentRun>
 
 // Roblox Headers
-#include "util/standardout.h"
+#include "util/StandardOut.h"
 #include "util/Http.h"
 #include "util/Statistics.h"
 #include "RobloxServicesTools.h"
@@ -30,15 +30,13 @@
 #include "RobloxMainWindow.h"
 #include "RobloxCookieJar.h"
 
-#include "Util/RobloxGoogleAnalytics.h"
-#include "Util/MachineIdUploader.h"
-#include "V8DataModel/ContentProvider.h"
+#include "util/MachineIdUploader.h"
+#include "v8datamodel/ContentProvider.h"
 #include "RobloxWebDoc.h"
 #include "RobloxDocManager.h"
+#include "v8xml/WebParser.h"
 
-#include "RobloxServicesTools.h"
 
-FASTFLAG(GoogleAnalyticsTrackingEnabled)
 FASTFLAGVARIABLE(StudioInSyncWebKitAuthentication, false)
 FASTFLAGVARIABLE(UseAssetGameSubdomainForGetCurrentUser, false)
 FASTFLAG(UseBuildGenericGameUrl)
@@ -53,16 +51,16 @@ bool AuthenticationHelper::previouslyAuthenticated = false;
 
 QString AuthenticationHelper::getLoggedInUserUrl()
 {
-    QString result;
-    if (FFlag::UseBuildGenericGameUrl) {
-        result = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "game/GetCurrentUser.ashx"));
-    }
-    else
-    {
-        result = RobloxSettings::getBaseURL() + "/game/GetCurrentUser.ashx";
-    }
-    
-    if (FFlag::UseAssetGameSubdomainForGetCurrentUser)
+	QString result;
+	if (FFlag::UseBuildGenericGameUrl) {
+		result = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "game/GetCurrentUser.ashx"));
+	}
+	else
+	{
+		result = RobloxSettings::getBaseURL() + "/game/GetCurrentUser.ashx";
+	}
+
+	if (FFlag::UseAssetGameSubdomainForGetCurrentUser)
 	{
 		return QString::fromStdString(
 			ReplaceTopSubdomain(result.toStdString(), "assetgame"));
@@ -76,81 +74,85 @@ bool AuthenticationHelper::verifyUserAndAuthenticate(int timeOutTime)
 		return false;
 
 	verifyUserAuthenticationPending = true;
-	bool result = true;	
+	bool result = true;
 	try
 	{
 		QString	requestUserUrl = getLoggedInUserUrl();
 		QUrl url(requestUserUrl);
 
 		QNetworkRequest networkRequest(url);
-		networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii()); 
+		networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
 		RobloxNetworkReply* networkReply = RobloxNetworkAccessManager::Instance().get(networkRequest);
-		
+
 		if (!networkReply->waitForFinished(timeOutTime, 100))
 		{
-				verifyUserAuthenticationPending = false;
+			verifyUserAuthenticationPending = false;
 			networkReply->deleteLater();
-				RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "Unable to get current user. Request timed out.");
-				networkReply->deleteLater();
-				RobloxMainWindow::sendCounterEvent("StudioAuthenticationFailure", false);
-                if (FFlag::GoogleAnalyticsTrackingEnabled)
-					RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ERROR, "StudioAuthenticationFailure");
-				return false;
-			}
+			RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "Unable to get current user. Request timed out.");
+			networkReply->deleteLater();
+			RobloxMainWindow::sendCounterEvent("StudioAuthenticationFailure", false);
+			return false;
+		}
 
 		// Get the logged in user Webkit
 		QString userIdWebkit(networkReply->readAll());
 		int statusCode = networkReply->error();
 		networkReply->deleteLater();
 
-        switch (statusCode)
-        {
-            case QNetworkReply::NoError:
-            {
-                if(userIdWebkit.toInt() > 0)
-                {
-                    // Get the logged in user HTTP
-					QString currentUser = getLoggedInUserUrl();
-                    QString userIdHttp = doHttpGetRequest(currentUser);
+		switch (statusCode)
+		{
+		case QNetworkReply::NoError:
+		{
+			int result = 0;
+			try
+			{
+				shared_ptr<const RBX::Reflection::ValueTable> v(new RBX::Reflection::ValueTable);
+				RBX::WebParser::parseJSONTable(userIdWebkit.toStdString(), v);
+				result = v->at("UserId").cast<int>();
+			}
+			catch (...)
+			{
+				result = 0;
+			}
+			if (result > 0)
+			{
+				// Get the logged in user HTTP
+				QString currentUser = getLoggedInUserUrl();
+				QString userIdHttp = doHttpGetRequest(currentUser);
 
-                    // If different authenticate the HTTP layer with the webkit user
-                    if(userIdHttp != userIdWebkit)
-                        result = authenticateHttpLayer();
-                }
-                else
-                {
-                    // Sync with HTTP layer: Curl will be using the saved cookie file if any, to login!
-					result = authenticateWebKitFromHttp();
-					if (!result)
-					{
-						// Error (probably user not authenticated) time to logout the user from Http
-						deAuthenticateHttpLayer();
-						result = false;
-					}
-                }
+				// If different authenticate the HTTP layer with the webkit user
+				if (userIdHttp != userIdWebkit)
+					result = authenticateHttpLayer();
+			}
+			else
+			{
+				// Sync with HTTP layer: Curl will be using the saved cookie file if any, to login!
+				result = authenticateWebKitFromHttp();
+				if (!result)
+				{
+					// Error (probably user not authenticated) time to logout the user from Http
+					deAuthenticateHttpLayer();
+					result = false;
+				}
+			}
 
-                break;
-            }
-            default:
-            {
-                // Error (probably user not authenticated) time to logout the user from Http
-                deAuthenticateHttpLayer();
-                result = false;
-                break;
-            }
-        }
+			break;
+		}
+		default:
+		{
+			// Error (probably user not authenticated) time to logout the user from Http
+			deAuthenticateHttpLayer();
+			result = false;
+			break;
+		}
+		}
 	}
-	catch (std::exception const& e) 
+	catch (std::exception const& e)
 	{
 		result = false;
 		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, e.what());
 
 		RobloxMainWindow::sendCounterEvent("StudioAuthenticationFailure", false);
-
-        if (FFlag::GoogleAnalyticsTrackingEnabled)
-		{
-			RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ERROR, "StudioAuthenticationFailure");
-		}
 	}
 
 	verifyUserAuthenticationPending = false;
@@ -162,13 +164,19 @@ int AuthenticationHelper::getHttpUserId()
 {
 	QString currentUser = getLoggedInUserUrl();
 	QString userIdHttp = doHttpGetRequest(currentUser);
-	
-	bool ok;
-	int result = userIdHttp.toInt(&ok, 10);
-	if (!ok)
+
+	int result = 0;
+	try
 	{
-		return 0;
+		shared_ptr<const RBX::Reflection::ValueTable> v(new RBX::Reflection::ValueTable);
+		RBX::WebParser::parseJSONTable(userIdHttp.toStdString(), v);
+		result = v->at("UserId").cast<int>();
 	}
+	catch (...)
+	{
+		result = 0;
+	}
+
 	return result;
 }
 
@@ -184,36 +192,45 @@ int AuthenticationHelper::getWebKitUserId()
 	int userId = 0;
 
 	QNetworkRequest networkRequest(url);
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii()); 
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
 	RobloxNetworkReply* networkReply = RobloxNetworkAccessManager::Instance().get(networkRequest);
 	if (networkReply && networkReply->waitForFinished(5000, 100) && (networkReply->error() == QNetworkReply::NoError))
 	{
 		QString userIdWebkit(networkReply->readAll());
-		userId = userIdWebkit.toInt();
+		try
+		{
+			shared_ptr<const RBX::Reflection::ValueTable> v(new RBX::Reflection::ValueTable);
+			RBX::WebParser::parseJSONTable(userIdWebkit.toStdString(), v);
+			userId = v->at("UserId").cast<int>();
+		}
+		catch (...)
+		{
+			userId = 0;
+		}
 		networkReply->deleteLater();
 	}
 	return userId;
 }
 
 bool AuthenticationHelper::authenticateHttpLayer()
-{	
+{
 	Q_EMIT authenticationChanged(true);
 	Q_EMIT authenticationDone(true);
 	return true;
 }
 
 void AuthenticationHelper::deAuthenticateHttpLayer()
-{	
-    QString logoutUrl;
-    if (FFlag::UseBuildGenericGameUrl)
-    {
-        logoutUrl = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(),"game/logout.aspx"));
-    }
-    else
-    {
-        logoutUrl = RobloxSettings::getBaseURL() + "/game/logout.aspx";
-    }
-    //
+{
+	QString logoutUrl;
+	if (FFlag::UseBuildGenericGameUrl)
+	{
+		logoutUrl = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "game/logout.aspx"));
+	}
+	else
+	{
+		logoutUrl = RobloxSettings::getBaseURL() + "/game/logout.aspx";
+	}
+	//
 	doHttpGetRequest(logoutUrl);
 
 	Q_EMIT authenticationChanged(false);
@@ -221,9 +238,9 @@ void AuthenticationHelper::deAuthenticateHttpLayer()
 
 
 QString AuthenticationHelper::generateAuthenticationUrl(const QString& authUrl, const QString& ticket)
-{	
+{
 	QString compoundStr(authUrl);
-	if (!ticket.isEmpty()) 
+	if (!ticket.isEmpty())
 	{
 		compoundStr.append("?suggest=");
 		compoundStr.append(ticket);
@@ -233,7 +250,7 @@ QString AuthenticationHelper::generateAuthenticationUrl(const QString& authUrl, 
 
 int AuthenticationHelper::authenticateWebKitFromUrlWithTicket(const QString& url, const QString& ticket)
 {
-	if(!url.isEmpty() && !ticket.isEmpty())
+	if (!url.isEmpty() && !ticket.isEmpty())
 	{
 		return doWebKitAuthentication(generateAuthenticationUrl(url, ticket));
 	}
@@ -248,15 +265,15 @@ int AuthenticationHelper::authenticateWebKitFromUrlWithTicket(const QString& url
 int AuthenticationHelper::doWebKitAuthentication(const QString& url)
 {
 	QNetworkRequest networkRequest(url);
-	networkRequest.setRawHeader("RBXAuthenticationNegotiation:", QByteArray(GetBaseURL().c_str(), GetBaseURL().length()));
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii()); 
-	RobloxNetworkReply *networkReply = RobloxNetworkAccessManager::Instance().get(networkRequest);
+	networkRequest.setRawHeader("ARLAuthenticationNegotiation:", QByteArray(GetBaseURL().c_str(), GetBaseURL().length()));
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
+	RobloxNetworkReply* networkReply = RobloxNetworkAccessManager::Instance().get(networkRequest);
 
-	if (!networkReply->waitForFinished(5000, 100)) 
+	if (!networkReply->waitForFinished(5000, 100))
 		return 0; // timed out
-    
-    networkReply->deleteLater();
-			
+
+	networkReply->deleteLater();
+
 	return networkReply->statusCode();
 }
 
@@ -264,18 +281,18 @@ int AuthenticationHelper::doWebKitAuthentication(const QString& url)
 * De-authenticate the webkit layer.
 */
 void AuthenticationHelper::deAuthenticateWebKitLayer()
-{	
-    QString logoutUrl;
-    if (FFlag::UseBuildGenericGameUrl)
-    {
-        logoutUrl = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "game/logout.aspx"));
-    }
-    else
-    {
-        logoutUrl = RobloxSettings::getBaseURL() + "/game/logout.aspx";
-    }
+{
+	QString logoutUrl;
+	if (FFlag::UseBuildGenericGameUrl)
+	{
+		logoutUrl = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "game/logout.aspx"));
+	}
+	else
+	{
+		logoutUrl = RobloxSettings::getBaseURL() + "/game/logout.aspx";
+	}
 	QNetworkRequest networkRequest(logoutUrl);
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii()); 
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
 	RobloxNetworkReply* networkReply = RobloxNetworkAccessManager::Instance().get(networkRequest);
 	if (networkReply)
 	{
@@ -284,38 +301,25 @@ void AuthenticationHelper::deAuthenticateWebKitLayer()
 	}
 }
 
-/*
-* Authenticate the WinINet layer by making a request to this url.
-* @Returns: userId of authenticated user, empty if failed
-*/
-QString AuthenticationHelper::authenticateWinINetFromUrlWithTicket(const QString& url, const QString& ticket)
-{
-	if(!url.isEmpty() && !ticket.isEmpty())
-	{
-		QString compoundStr = generateAuthenticationUrl(url, ticket);
-		return doHttpGetRequest(compoundStr);
-	}
 
-	return "";
-}
 QString AuthenticationHelper::doHttpGetRequest(const QString& str, const RBX::HttpAux::AdditionalHeaders& externalHeaders)
 {
 	std::string result = "";
-	try 
+	try
 	{
-		QByteArray ba = str.toAscii();
-		const char *c_str = ba.data();
+		QByteArray ba = str.toLatin1();
+		const char* c_str = ba.data();
 
 		RBX::Http http(c_str);
-#ifdef Q_WS_MAC
-			http.setAuthDomain(::GetBaseURL());
+#ifdef Q_OS_MAC
+		http.setAuthDomain(::GetBaseURL());
 #else
-			http.additionalHeaders["RBXAuthenticationNegotiation:"] = ::GetBaseURL();
+		http.additionalHeaders["ARLAuthenticationNegotiation:"] = ::GetBaseURL();
 #endif
 		http.additionalHeaders.insert(externalHeaders.begin(), externalHeaders.end());
 		http.get(result);
 	}
-	catch (std::exception& e) 
+	catch (std::exception& e)
 	{
 		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, e.what());
 		return "";
@@ -325,16 +329,16 @@ QString AuthenticationHelper::doHttpGetRequest(const QString& str, const RBX::Ht
 }
 
 AuthenticationHelper::AuthenticationHelper()
-: m_CurrentHttpRequestState(-1)
-, m_bHttpSessionAuthenticationState(false)
-, m_bIgnoreFinishedSignal(false)
+	: m_CurrentHttpRequestState(-1)
+	, m_bHttpSessionAuthenticationState(false)
+	, m_bIgnoreFinishedSignal(false)
 {
 	userAgentStr = RobloxNetworkAccessManager::Instance().getUserAgent();
 	if (FFlag::StudioInSyncWebKitAuthentication)
 		qApp->installEventFilter(this);
-    
-	connect(&RobloxNetworkAccessManager::Instance(), SIGNAL(sslErrors(QNetworkReply*, const QList<QSslError> & )),
-			this, SLOT(onSSLErrors(QNetworkReply*, const QList<QSslError> & )));
+
+	connect(&RobloxNetworkAccessManager::Instance(), SIGNAL(sslErrors(QNetworkReply*, const QList<QSslError> &)),
+		this, SLOT(onSSLErrors(QNetworkReply*, const QList<QSslError> &)));
 
 	connect(&m_HttpAuthenticationFutureWatcher, SIGNAL(finished()), this, SLOT(httpSessionAuthenticationDone()));
 }
@@ -345,19 +349,19 @@ bool AuthenticationHelper::validateMachine()
 		!= RBX::MachineIdUploader::RESULT_MachineBanned;
 }
 
-bool AuthenticationHelper::eventFilter(QObject * watched, QEvent * evt)
+bool AuthenticationHelper::eventFilter(QObject* watched, QEvent* evt)
 {
 	QEvent::Type eventType = evt->type();
 
 	if (eventType == QEvent::ApplicationDeactivate)
 	{
-        // save webkit cookies
+		// save webkit cookies
 		savedCookieKey = RobloxNetworkAccessManager::Instance().cookieJar()->getCookieValue(RobloxSettings::getBaseURL(), "ANORRLSECURITY");
 	}
 	else if (eventType == QEvent::ApplicationActivate)
 	{
 		QString currentCookieKey = RobloxNetworkAccessManager::Instance().cookieJar()->getCookieValue(RobloxSettings::getBaseURL(), "ANORRLSECURITY");
-		if (QString::compare(savedCookieKey, currentCookieKey, Qt::CaseSensitive) != 0)	
+		if (QString::compare(savedCookieKey, currentCookieKey, Qt::CaseSensitive) != 0)
 		{
 			// if we've some cookies saved, then authenticate studio with the saved cookies
 			if (!currentCookieKey.isEmpty())
@@ -379,43 +383,43 @@ bool AuthenticationHelper::eventFilter(QObject * watched, QEvent * evt)
 			RBXASSERT(getHttpUserId() == getWebKitUserId());
 		}
 	}
-	
+
 	return QObject::eventFilter(watched, evt);
 }
 
 int AuthenticationHelper::authenticateWebKitFromHttp()
 {
 	// first verify is we've an user id for http, if not then just return
-	if (getHttpUserId() <=0 )
+	if (getHttpUserId() <= 0)
 		return 0;
 
 	QString requestURL = RobloxSettings::getBaseURL() + "/login/RequestAuth.ashx";
-	requestURL.replace("http", "https");
+	requestURL.replace("http:", "https:");
 	// need to add user agent, to make sure we get authorization URL
 	RBX::HttpAux::AdditionalHeaders externalHeaders;
-	externalHeaders["User-Agent"] =  userAgentStr.toStdString();
+	externalHeaders["User-Agent"] = userAgentStr.toStdString();
 	// got the URL, now we can authorize webkit
-    QString returnURL = doHttpGetRequest(requestURL, externalHeaders);
+	QString returnURL = doHttpGetRequest(requestURL, externalHeaders);
 	if (!returnURL.isEmpty())
 		return doWebKitAuthentication(returnURL);
 
 	return 0;
 }
 
-void AuthenticationHelper::onSSLErrors(QNetworkReply* networkReply, const QList<QSslError> & errlist)
+void AuthenticationHelper::onSSLErrors(QNetworkReply* networkReply, const QList<QSslError>& errlist)
 {
-    QString urlString = networkReply->url().toString();
-    if (urlString.contains(".robloxlabs.com"))
-        networkReply->ignoreSslErrors();
+	QString urlString = networkReply->url().toString();
+	if (urlString.contains(".robloxlabs.com"))
+		networkReply->ignoreSslErrors();
 }
 
 void AuthenticationHelper::authenticateUserAsync(const QString& url, const QString& ticket)
 {
 	if (!url.isEmpty() && !ticket.isEmpty())
 	{
-        // make sure network manager instance get's created in Main thread
-        RobloxNetworkAccessManager::Instance();
-        
+		// make sure network manager instance get's created in Main thread
+		RobloxNetworkAccessManager::Instance();
+
 		QString authenticationUrl = generateAuthenticationUrl(url, ticket);
 
 		m_CurrentHttpRequestState = true;
@@ -482,10 +486,10 @@ bool AuthenticationHelper::authenticateHttpSession()
 	QString baseURL = RobloxSettings::getBaseURL();
 
 	QString authRequest = baseURL + "/login/RequestAuth.ashx";
-	authRequest.replace("http", "https");
+	authRequest.replace("http:", "https:");
 
 	QNetworkRequest networkRequest(authRequest);
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii()); 
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
 
 	// we need to create new AccessManager as we are in a different thread, also set cookies loaded from disk to new cookiejar
 	QNetworkCookieJar* cookieJar = new QNetworkCookieJar;
@@ -501,7 +505,8 @@ bool AuthenticationHelper::authenticateHttpSession()
 	RobloxNetworkReply* rbxNetworkReply = new RobloxNetworkReply(networkReply, true);
 	if (rbxNetworkReply->waitForFinished(10000, 100))
 	{
-		if (rbxNetworkReply->error() == QNetworkReply::NoError)
+		QNetworkReply::NetworkError replyError = rbxNetworkReply->error();
+		if (replyError == QNetworkReply::NoError)
 		{
 			result = getHttpRequest(rbxNetworkReply->readAll()).isEmpty();
 		}
@@ -524,16 +529,16 @@ bool AuthenticationHelper::authenticateHttpSession()
 
 bool AuthenticationHelper::deAuthenticateHttpSession()
 {
-    QString logoutUrl;
-    if (FFlag::UseBuildGenericGameUrl)
-    {
-        logoutUrl = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "game/logout.aspx"));
-    }
-    else
-    {
-        logoutUrl = RobloxSettings::getBaseURL() + "/game/logout.aspx";
-    }
-    getHttpRequest(logoutUrl);
+	QString logoutUrl;
+	if (FFlag::UseBuildGenericGameUrl)
+	{
+		logoutUrl = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "game/logout.aspx"));
+	}
+	else
+	{
+		logoutUrl = RobloxSettings::getBaseURL() + "/game/logout.aspx";
+	}
+	getHttpRequest(logoutUrl);
 	return true;
 }
 
@@ -543,15 +548,15 @@ bool AuthenticationHelper::authenticateQtWebkitSession(const QString& authentica
 	QString baseURL = RobloxSettings::getBaseURL();
 
 	QNetworkRequest networkRequest(authenticationUrl);
-	networkRequest.setRawHeader("RBXAuthenticationNegotiation:", baseURL.toAscii());
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii());
+	networkRequest.setRawHeader("ARLAuthenticationNegotiation:", baseURL.toLatin1());
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
 
 	// we need to create new AccessManager as we are in a different thread
 	QNetworkAccessManager* accessManager = new QNetworkAccessManager;
 	QNetworkReply* networkReply = accessManager->get(networkRequest);
 	if (baseURL.contains(".robloxlabs.com"))
 		networkReply->ignoreSslErrors();
-	RobloxNetworkReply*  rbxNetworkReply = new RobloxNetworkReply(networkReply, true);
+	RobloxNetworkReply* rbxNetworkReply = new RobloxNetworkReply(networkReply, true);
 
 	if (rbxNetworkReply->waitForFinished(10000, 100))
 	{
@@ -577,16 +582,28 @@ bool AuthenticationHelper::authenticateQtWebkitSession()
 {
 	// check if already authenticated
 	QString result = getHttpRequest(getLoggedInUserUrl());
-    int httpUserId = result.toInt();
-    // if authenticated then authenticate webkit session too
+	int httpUserId = 0;
+
+	try
+	{
+		shared_ptr<const RBX::Reflection::ValueTable> v(new RBX::Reflection::ValueTable);
+		RBX::WebParser::parseJSONTable(result.toStdString(), v);
+		httpUserId = v->at("UserId").cast<int>();
+	}
+	catch (...)
+	{
+		httpUserId = 0;
+	}
+
+	// if authenticated then authenticate webkit session too
 	if (httpUserId > 0)
 	{
 		QString requestURL = RobloxSettings::getBaseURL() + "/login/RequestAuth.ashx";
-		requestURL.replace("http", "https");
+		requestURL.replace("http:", "https:");
 
 		// need to add user agent, to make sure we get authorization URL
 		RBX::HttpAux::AdditionalHeaders externalHeaders;
-		externalHeaders["User-Agent"] =  userAgentStr.toStdString();
+		externalHeaders["User-Agent"] = userAgentStr.toStdString();
 
 		// get negotiate URL and authenticate QtWebkit using this
 		QString negotiateURL = getHttpRequest(requestURL, externalHeaders);
@@ -603,11 +620,11 @@ QString AuthenticationHelper::getHttpRequest(const QString& urlString, const RBX
 	QMutexLocker lock(&httpRequestMutex);
 
 	RBX::HttpOptions options;
-	options.addHeader("RBXAuthenticationNegotiation:", ::GetBaseURL());
+	options.addHeader("ARLAuthenticationNegotiation:", ::GetBaseURL());
 
 	for (RBX::HttpAux::AdditionalHeaders::const_iterator iter = externalHeaders.begin(); iter != externalHeaders.end(); ++iter)
 		options.addHeader(iter->first, iter->second);
-	
+
 	RBX::HttpFuture request = RBX::HttpAsync::get(urlString.toStdString(), options);
 	std::string result;
 
@@ -647,7 +664,7 @@ void AuthenticationHelper::httpSessionAuthenticationDone()
 	}
 }
 
-void AuthenticationHelper::waitForHttpAuthentication() 
+void AuthenticationHelper::waitForHttpAuthentication()
 {
 	if (m_HttpAuthenticationFutureWatcher.isRunning())
 	{
@@ -659,8 +676,13 @@ void AuthenticationHelper::waitForHttpAuthentication()
 	}
 }
 
-void AuthenticationHelper::waitForQtWebkitAuthentication() 
+void AuthenticationHelper::waitForQtWebkitAuthentication()
 {
 	if (m_QtWebkitAuthenticationFutureWatcher.isRunning())
 		m_QtWebkitAuthenticationFutureWatcher.waitForFinished();
+}
+
+void AuthenticationHelper::logOut() {
+	deAuthenticateHttpLayer();
+	deAuthenticateWebKitLayer();
 }

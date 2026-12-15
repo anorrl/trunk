@@ -218,7 +218,7 @@ int main(int argc, char *argv[])
 #endif
         
     RobloxApplication app(argc,argv);
-    Q_INIT_RESOURCE(RobloxStudio);
+    Q_INIT_RESOURCE(ANORRLStudio);
 	
 	// Platform independent settings
 	QApplication::setOrganizationName("ANORRL");

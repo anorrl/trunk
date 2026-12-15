@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE( UrlReconstruction)
 	TestProvider::testContentIdAssetUrlReconstruction("http://www.gametest1.robloxlabs.com/thumbs/avatar.ashx?id=123", host + "/thumbs/avatar.ashx?id=123", true);
     
     // Non-http ids
-    TestProvider::testContentIdAssetUrlReconstruction("rbxasset://fonts/character3.rbxm", "rbxasset://fonts/character3.rbxm", true);
+    TestProvider::testContentIdAssetUrlReconstruction("arlasset://fonts/character3.rbxm", "arlasset://fonts/character3.rbxm", true);
     TestProvider::testContentIdAssetUrlReconstruction("rbxgameasset://fonts/character3.rbxm", "rbxgameasset://fonts/character3.rbxm", true);
     //TestProvider::testContentIdAssetUrlReconstruction("/asset/?id=11911558", "", false);
     //TestProvider::testContentIdAssetUrlReconstruction("/Asset/?id=180435571&serverplaceid=0&clientinsert=1", "", false);

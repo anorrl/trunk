@@ -27,7 +27,7 @@ template<>
 int Bridge<EventInstance>::on_index(const EventInstance& object, const char* name, lua_State *L)
 {
 	// The pre-defined "connect()" method
-	if (strcmp(name, "connect")==0)
+	if (strcmp(name, "connect")==0 || strcmp(name, "Connect") == 0)
 	{
 		lua_pushcfunction(L, EventBridge::connect);
 		return 1;
@@ -52,13 +52,13 @@ int Bridge<EventInstance>::on_index(const EventInstance& object, const char* nam
 	}
 
 	// The pre-defined "wait()" method
-	if (strcmp(name, "wait")==0)
+	if (strcmp(name, "wait")==0 || strcmp(name, "Wait") == 0)
 	{
 		lua_pushcfunction(L, EventBridge::wait);
 		return 1;
 	}
 
-	if (strcmp(name, "disconnect")==0)
+	if (strcmp(name, "disconnect")==0 || strcmp(name, "Disconnect") == 0)
 		throw RBX::runtime_error("Event:disconnect() has been deprecated. Use connection object returned by connect()");
 
 	// Failure

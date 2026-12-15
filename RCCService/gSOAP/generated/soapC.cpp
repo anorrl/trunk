@@ -7,7 +7,7 @@
 
 #include "soapH.h"
 
-SOAP_SOURCE_STAMP("@(#) soapC.cpp ver 2.7.10 2010-02-18 00:17:51 GMT")
+SOAP_SOURCE_STAMP("@(#) soapC.cpp ver 2.7.10 2026-12-14 16:38:09 GMT")
 
 
 #ifndef WITH_NOGLOBAL

@@ -2389,7 +2389,7 @@ int ScriptContext::requireModuleScriptFromAssetId(lua_State* L, int assetId)
 		}
 		else
 		{
-			contentId = ContentId(RBX::format("rbxassetid://%d", assetId));
+			contentId = ContentId(RBX::format("arlassetid://%d", assetId));
 		}
 
 		contentProvider->loadContent(

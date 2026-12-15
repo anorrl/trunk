@@ -849,7 +849,7 @@ void RobloxTeamCreateWidget::onTurnOnButtonClicked()
 	m_pMainStackedWidgetAnimator->setCurrentIndex(OPTIONS_PAGE);
 
 	// publish place
-	UpdateUIManager::Instance().getMainWindow().publishToRobloxAction->trigger();
+	UpdateUIManager::Instance().getMainWindow().publishToANORRLAction->trigger();
 
 	// turn on cloud edit
 	QString postUrl = QString("%1/universes/%2/enablecloudedit").arg(RobloxSettings::getApiBaseURL()).arg(m_pDataModel->getUniverseId());

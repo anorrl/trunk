@@ -1,23 +1,23 @@
 #include "stdafx.h"
 
-#include "Util/Utilities.h"
+#include "util/Utilities.h"
 #include "rbx/Debug.h"
-#include "RbxAssert.h"
-#include "G3D/g3dmath.h"
-#include "G3D/Random.h"
+#include "RBXAssert.h"
+#include "g3d/g3dmath.h"
+#include "g3d/Random.h"
 #include <limits>
 #include "boost/lexical_cast.hpp"
 #include <boost/algorithm/string/case_conv.hpp>
-#include "Util/Http.h"
+#include "util/Http.h"
 
 DYNAMIC_FASTINTVARIABLE(ExternalHttpResponseTimeoutMillis, 30000)
 DYNAMIC_FASTINTVARIABLE(ExternalHttpRequestSizeLimitKB, 1024)
 DYNAMIC_FASTINTVARIABLE(ExternalHttpResponseSizeLimitKB, 4096)
 
 
-const std::string RBX::Http::kGameSessionHeaderKey = "Roblox-Session-Id";
-const std::string RBX::Http::kGameIdHeaderKey = "Roblox-Game-Id";
-const std::string RBX::Http::kPlaceIdHeaderKey = "Roblox-Place-Id";
+const std::string RBX::Http::kGameSessionHeaderKey = "ANORRL-Session-Id";
+const std::string RBX::Http::kGameIdHeaderKey = "ANORRL-Game-Id";
+const std::string RBX::Http::kPlaceIdHeaderKey = "ANORRL-Place-Id";
 const std::string RBX::Http::kRequesterHeaderKey = "Requester";
 const std::string RBX::Http::kPlayerCountHeaderKey = "PlayerCount";
 const std::string RBX::Http::kAccessHeaderKey = "accesskey";
@@ -161,6 +161,14 @@ namespace RBX {
 	}
 
 	template<>
+	std::string StringConverter<long long>::convertToString(const long long& value)
+	{
+		char szText[16];
+		_snprintf(szText, 16, "%lld", value);
+		return szText;
+	}
+
+	template<>
 	bool StringConverter<int>::convertToValue(const std::string& text, int& value)
 	{
 		if (text.size()==0) {
@@ -245,6 +253,22 @@ namespace RBX {
 			value = boost::lexical_cast<long>(text);
 		}
 		catch(boost::bad_lexical_cast &)
+		{
+			return false;
+		}
+		return true;
+	}
+
+	template<>
+	bool StringConverter<long long>::convertToValue(const std::string& text, long long& value)
+	{
+		if (text.size()==0)
+			return false;
+		try
+		{
+			value = boost::lexical_cast<long long>(text);
+		}
+		catch (boost::bad_lexical_cast &)
 		{
 			return false;
 		}

@@ -49,7 +49,7 @@ void RobloxBrowser::dropEvent(QDropEvent *evt)
 			QString fileName = urlList.at(i).toLocalFile();
 			if (!fileName.isEmpty())
 			{
-				if (fileName.endsWith(".rbxl", Qt::CaseInsensitive) || fileName.endsWith(".rbxlx", Qt::CaseInsensitive))
+				if (fileName.endsWith(".arl", Qt::CaseInsensitive) || fileName.endsWith(".arlx", Qt::CaseInsensitive))
 				{
 					UpdateUIManager::Instance().getMainWindow().handleFileOpen(fileName, IRobloxDoc::IDE);
 				}

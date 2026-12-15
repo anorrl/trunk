@@ -161,7 +161,7 @@ namespace RBX {
 					break;
 			}
 		}
-		RBX::GameBasicSettings::singleton().recordSettingsInGA(touchEnabled);
+//		RBX::GameBasicSettings::singleton().recordSettingsInGA(touchEnabled);
     }
 
 	Game::Game(Verb* lockVerb, const char* baseUrl, bool shouldShowLoadingScreen) :

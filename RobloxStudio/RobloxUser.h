@@ -1,9 +1,9 @@
 /**
- * RobloxUser.h
+ * ANORRLUser.h
  * Copyright (c) 2013 ROBLOX Corp. All Rights Reserved.
  */
 
-// Qt headers
+ // Qt headers
 #include <QObject>
 #include "util/HttpAsync.h"
 
@@ -15,9 +15,10 @@ Q_SIGNALS:
 	void userLoaded();
 
 public:
-	static RobloxUser& singleton();	
+	static RobloxUser& singleton();
 	void init();
 	int getUserId();
+	std::string getUserName();
 
 public Q_SLOTS:
 	void onAuthenticationChanged(bool);
@@ -25,8 +26,9 @@ public Q_SLOTS:
 private:
 	RobloxUser();
 	~RobloxUser();
-	void getWebkitUserId();
+	void getWebkitUserInfo();
 	void currentUserReplied(RBX::HttpFuture future);
-	int m_webKitUserId; // -1 means not initialized, 0 means not authenticated, > 0 means logged in as that userid
-    boost::shared_future<void> m_webKitUserIDQuery;
+	int         m_webKitUserId;   // -1 means not initialized, 0 means not authenticated, > 0 means logged in as that userid
+	std::string m_webKitUserName; // "" not initialized or unauthed, any other means its logged in
+	boost::shared_future<void> m_webKitUserInfoQuery;
 };

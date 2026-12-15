@@ -94,7 +94,6 @@ FASTFLAGVARIABLE(RenderThumbModelReflectionsFix,false);
 
 FASTINTVARIABLE(RenderShadowIntensity, 75)
 
-FASTFLAG(UseDynamicTypesetterUTF8)
 FASTFLAG(FramerateVisualizerShow)
 FASTFLAG(TaskSchedulerCyclicExecutive)
 
@@ -419,7 +418,7 @@ void RenderView::sendFeatureLevelStats()
 
 void RenderView::onResize(int cx, int cy)
 {
-	// typesetter reset
+	visualEngine->resetTypesetter();
 }
 
 FrameRateManager* RenderView::getFrameRateManager()
@@ -1415,8 +1414,7 @@ void RenderView::renderPerformImpl(double timeJobStart, Framebuffer* mainFramebu
     Adorn* adorn = visualEngine->getAdorn();
 
     // update glyph atlas
-    if (FFlag::UseDynamicTypesetterUTF8)
-        visualEngine->getGlyphAtlas()->upload();
+    visualEngine->getGlyphAtlas()->upload();
 
     adorn->prepareRenderPass();
 

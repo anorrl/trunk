@@ -77,7 +77,7 @@ int ObjectBridge::newInstance(lua_State *thread)
 		if (parent)
 		{
 			// only allow parenting to roblox locked objects if we are in the right permission level 
-			if (parent->getRobloxLocked())
+			if (parent->getANORRLLocked())
 				RBX::Security::Context::current().requirePermission(RBX::Security::Plugin, "Parent in Instance.new()");
 
 			instance->setParent(parent.get());
@@ -425,7 +425,7 @@ namespace RBX { namespace Lua {
 		if (EventDescriptor* signal = object->findSignalDescriptor(name))
 		{
 			object->securityCheck(securityContext);
-			if (object->getRobloxLocked())
+			if (object->getANORRLLocked())
 				securityContext.requirePermission(RBX::Security::Plugin, name);
 
 			EventInstance evt = { signal, object };
@@ -439,7 +439,7 @@ namespace RBX { namespace Lua {
 			if (child!=NULL)
 			{
 				object->securityCheck(securityContext);
-				if (object->getRobloxLocked())
+				if (object->getANORRLLocked())
 					securityContext.requirePermission(RBX::Security::Plugin, name);
 				ObjectBridge::push(L, shared_from(child));
 				return 1;
@@ -968,7 +968,7 @@ void Bridge< shared_ptr<Instance>, false >::on_newindex(shared_ptr<Instance>& ob
 		const PropertyDescriptor& desc = *prop;
 		if (desc==Instance::propParent)
 		{
-			if(instance->getRobloxLocked())
+			if(instance->getANORRLLocked())
 				securityContext.requirePermission(RBX::Security::Plugin, desc.name.c_str());
 
 			if(!object->getDescriptor().isScriptCreatable())
@@ -977,7 +977,7 @@ void Bridge< shared_ptr<Instance>, false >::on_newindex(shared_ptr<Instance>& ob
 			shared_ptr<Instance> parent = ObjectBridge::getInstance(L, 3);
 			if (instance->getParent() != parent.get())
 			{
-				if((parent && parent->getRobloxLocked()) || (instance->getParent() && instance->getParent()->getRobloxLocked())){
+				if((parent && parent->getANORRLLocked()) || (instance->getParent() && instance->getParent()->getANORRLLocked())){
 					//To add or remove a node from a locked parent, it requires permission
 					securityContext.requirePermission(RBX::Security::Plugin, desc.name.c_str());
 				}
@@ -990,7 +990,7 @@ void Bridge< shared_ptr<Instance>, false >::on_newindex(shared_ptr<Instance>& ob
 		}
 		else
 		{
-			if(instance->getRobloxLocked())
+			if(instance->getANORRLLocked())
 				securityContext.requirePermission(RBX::Security::Plugin, desc.name.c_str());
 
 			assignLuaValue(Property(*prop, instance), L, 3, securityContext);
@@ -1000,7 +1000,7 @@ void Bridge< shared_ptr<Instance>, false >::on_newindex(shared_ptr<Instance>& ob
 
 	if (CallbackDescriptor* callback = object->findCallbackDescriptor(name))
 	{
-		if(instance->getRobloxLocked())
+		if(instance->getANORRLLocked())
 			securityContext.requirePermission(RBX::Security::Plugin, callback->name.c_str());
 
 		assignLuaCallback(Callback(*callback, object.get()), L, 3);
@@ -1033,7 +1033,7 @@ int ObjectBridge::callMemberFunction(lua_State *L)
 	instance->securityCheck(securityContext);
 
 	// only don't call roblox locked objects if they are under core gui (this is a service we control, and roblox locked was designed for this class)
-	if ( instance->getRobloxLocked() && instance->isDescendantOf(ServiceProvider::find<CoreGuiService>(instance.get())) )
+	if ( instance->getANORRLLocked() && instance->isDescendantOf(ServiceProvider::find<CoreGuiService>(instance.get())) )
 		securityContext.requirePermission(RBX::Security::Plugin, desc->name.c_str());
 
 	// Make sure the function is truly a member of the object
@@ -1194,7 +1194,7 @@ int ObjectBridge::callMemberYieldFunction(lua_State *L) {
 
 	instance->securityCheck(securityContext);
 
-	if (instance->getRobloxLocked())
+	if (instance->getANORRLLocked())
 		securityContext.requirePermission(RBX::Security::Plugin, desc->name.c_str());
 
 	// Make sure the function is truly a member of the object

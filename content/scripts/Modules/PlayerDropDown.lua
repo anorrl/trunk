@@ -18,12 +18,12 @@ local LocalPlayer = PlayersService.LocalPlayer
 local POPUP_ENTRY_SIZE_Y = 24
 local ENTRY_PAD = 2
 local BG_TRANSPARENCY = 0.5
-local BG_COLOR = Color3.new(31/255, 31/255, 31/255)
+local BG_COLOR = Color3.new(61/255,31/255,70/255)
 local TEXT_STROKE_TRANSPARENCY = 0.75
 local TEXT_COLOR = Color3.new(1, 1, 243/255)
 local TEXT_STROKE_COLOR = Color3.new(34/255, 34/255, 34/255)
 local MAX_FRIEND_COUNT = 200
-local FRIEND_IMAGE = 'http://www.roblox.com/thumbs/avatar.ashx?userId='
+local FRIEND_IMAGE = 'http://www.anorrl.com/thumbs/avatar.ashx?headshot&userId='
 
 --[[ Fast Flags ]]--
 local followerSuccess, isFollowersEnabled = pcall(function() return settings():GetFFlag("EnableLuaFollowers") end)
@@ -33,25 +33,25 @@ local serverFollowersSuccess, serverFollowersEnabled = pcall(function() return s
 local IsServerFollowers = serverFollowersSuccess and serverFollowersEnabled
 
 --[[ Modules ]]--
-local RobloxGui = CoreGui:WaitForChild('RobloxGui')
+local ANORRLGui = CoreGui:WaitForChild('ANORRLGui')
 local settingsHub = nil
 
 spawn(function()
-	settingsHub = require(RobloxGui:WaitForChild("Modules"):WaitForChild("Settings"):WaitForChild("SettingsHub"))
+	settingsHub = require(ANORRLGui:WaitForChild("Modules"):WaitForChild("Settings"):WaitForChild("SettingsHub"))
 end)
 
 --[[ Bindables ]]--
 local BinbableFunction_SendNotification = nil
 spawn(function()
-	BinbableFunction_SendNotification = RobloxGui:WaitForChild("SendNotification")
+	BinbableFunction_SendNotification = ANORRLGui:WaitForChild("SendNotification")
 end)
 
 --[[ Remotes ]]--
 local RemoteEvent_NewFollower = nil
 
 spawn(function()
-	local RobloxReplicatedStorage = game:GetService('RobloxReplicatedStorage')
-	RemoteEvent_NewFollower = RobloxReplicatedStorage:WaitForChild('NewFollower')
+	local ANORRLReplicatedStorage = game:GetService('RobloxReplicatedStorage')
+	RemoteEvent_NewFollower = ANORRLReplicatedStorage:WaitForChild('NewFollower')
 end)
 
 --[[ Utility Functions ]]--
@@ -526,7 +526,7 @@ function createPlayerDropDown()
 		end
 
 		local blocked = isBlocked(playerDropDown.Player.userId)
-
+		
 		if not blocked then
 			table.insert(buttons, {
 				Name = "FriendButton",
@@ -552,7 +552,7 @@ function createPlayerDropDown()
 					Name = "FollowerButton",
 					Text = followerText,
 					OnPress = following and onUnfollowButtonPressed or onFollowButtonPressed,
-					})
+				})
 			end
 		end
 

@@ -149,7 +149,7 @@ namespace StudioUtilities
 
 	bool containsEditScript(const QString& url)
 	{
-		return url.contains("edit.ashx", Qt::CaseInsensitive);
+		return url.contains("edit.slua", Qt::CaseInsensitive);
 	}
 
 	bool containsJoinScript(const QString& url)
@@ -159,7 +159,7 @@ namespace StudioUtilities
 
 	bool containsVisitScript(const QString& url)
 	{
-		return url.contains("visit.ashx", Qt::CaseInsensitive);
+		return url.contains("visit.slua", Qt::CaseInsensitive);
 	}
     
     bool containsGameServerScript(const QString& url)

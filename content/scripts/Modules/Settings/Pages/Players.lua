@@ -6,7 +6,7 @@
 --]]
 -------------- SERVICES --------------
 local CoreGui = game:GetService("CoreGui")
-local RobloxGui = CoreGui:WaitForChild("RobloxGui")
+local ANORRLGui = CoreGui:WaitForChild("ANORRLGui")
 local GuiService = game:GetService("GuiService")
 local PlayersService = game:GetService('Players')
 local HttpService = game:GetService('HttpService')
@@ -16,9 +16,9 @@ local Settings = UserSettings()
 local GameSettings = Settings.GameSettings
 
 ----------- UTILITIES --------------
-RobloxGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
-local utility = require(RobloxGui.Modules.Settings.Utility)
-local isTenFootInterface = require(RobloxGui.Modules.TenFootInterface):IsEnabled()
+ANORRLGui:WaitForChild("Modules"):WaitForChild("TenFootInterface")
+local utility = require(ANORRLGui.Modules.Settings.Utility)
+local isTenFootInterface = require(ANORRLGui.Modules.TenFootInterface):IsEnabled()
 
 ------------ Constants -------------------
 local frameDefaultTransparency = .85
@@ -30,12 +30,12 @@ local localPlayer = PlayersService.LocalPlayer
 
 ----------- CLASS DECLARATION --------------
 local function Initialize()
-	local settingsPageFactory = require(RobloxGui.Modules.Settings.SettingsPageFactory)
+	local settingsPageFactory = require(ANORRLGui.Modules.Settings.SettingsPageFactory)
 	local this = settingsPageFactory:CreateNewPage()
 
 	local playerLabelFakeSelection = Instance.new('ImageLabel')
 	playerLabelFakeSelection.BackgroundTransparency = 1
-	--[[playerLabelFakeSelection.Image = 'rbxasset://textures/ui/SelectionBox.png'
+	--[[playerLabelFakeSelection.Image = 'arlasset://textures/ui/SelectionBox.png'
 	playerLabelFakeSelection.ScaleType = 'Slice'
 	playerLabelFakeSelection.SliceCenter = Rect.new(31,31,31,31)]]
 	playerLabelFakeSelection.Image = ''
@@ -44,13 +44,13 @@ local function Initialize()
 	------ TAB CUSTOMIZATION -------
 	this.TabHeader.Name = "PlayersTab"
 
-	this.TabHeader.Icon.Image = "rbxasset://textures/ui/Settings/MenuBarIcons/PlayersTabIcon.png"
+	this.TabHeader.Icon.Image = "arlasset://textures/ui/Settings/MenuBarIcons/PlayersTabIcon.png"
 	if utility:IsSmallTouchScreen() then
 		this.TabHeader.Icon.Size = UDim2.new(0,34,0,28)
 		this.TabHeader.Icon.Position = UDim2.new(this.TabHeader.Icon.Position.X.Scale,this.TabHeader.Icon.Position.X.Offset,0.5,-14)
 		this.TabHeader.Size = UDim2.new(0,115,1,0)
 	elseif isTenFootInterface then
-		this.TabHeader.Icon.Image = "rbxasset://textures/ui/Settings/MenuBarIcons/PlayersTabIcon@2x.png"
+		this.TabHeader.Icon.Image = "arlasset://textures/ui/Settings/MenuBarIcons/PlayersTabIcon@2x.png"
 		this.TabHeader.Icon.Size = UDim2.new(0,88,0,74)
 		this.TabHeader.Icon.Position = UDim2.new(0,0,0.5,-43)
 		this.TabHeader.Size = UDim2.new(0,280,1,0)
@@ -98,8 +98,9 @@ local function Initialize()
 
 			-- create new friend status label
 			local status = nil
-			if player and player ~= localPlayer and player.userId > 1 and localPlayer.userId > 1 then
+			if player and player ~= localPlayer and player.userId >= 1 and localPlayer.userId >= 1 then
 				status = getFriendStatus(player)
+				print(status)
 			end
 
 			local friendLabel = nil
@@ -180,7 +181,7 @@ local function Initialize()
 	end)
 
 	if utility:IsSmallTouchScreen() then
-		local spaceFor3Buttons = RobloxGui.AbsoluteSize.x >= 720	-- else there is only space for 2
+		local spaceFor3Buttons = ANORRLGui.AbsoluteSize.x >= 720	-- else there is only space for 2
 
 		local resetFunc = function()
 			this.HubRef:SwitchToPage(this.HubRef.ResetCharacterPage, false, 1)
@@ -235,7 +236,7 @@ local function Initialize()
 				-- create label (frame) for this player index if one does not exist
 				if not frame or not frame.Parent then
 					frame = Instance.new('ImageLabel')
-					frame.Image = "rbxasset://textures/ui/dialog_white.png"
+					frame.Image = "arlasset://textures/ui/dialog_white.png"
 					frame.ScaleType = 'Slice'
 					frame.SliceCenter = Rect.new(10,10,10,10)
 					frame.Size = UDim2.new(1,0,0,60)
@@ -269,12 +270,12 @@ local function Initialize()
 					frame.MouseLeave:connect(function()
 						frame.ImageTransparency = frameDefaultTransparency
 					end)
-
+					
 					frame.Parent = this.Page
 					table.insert(existingPlayerLabels, index, frame)
 				end
 				frame.Name = 'PlayerLabel'..player.Name
-				frame.Icon.Image = 'http://www.roblox.com/Thumbs/Avatar.ashx?x=100&y=100&userId='..math.max(1, player.userId)
+				frame.Icon.Image = 'http://www.anorrl.com/Thumbs/Avatar.ashx?x=100&y=100&userId='..math.max(1, player.userId)..'&t='..tostring(math.random())
 				frame.NameLabel.Text = player.Name
 				frame.ImageTransparency = frameDefaultTransparency
 

@@ -308,7 +308,7 @@ local function createChatOutput()
 	local function createBillboardInstance(adornee)
 		local billboardGui = Instance.new("BillboardGui")
 		billboardGui.Adornee = adornee	
-		billboardGui.RobloxLocked = true
+		billboardGui.ANORRLLocked = true
 		billboardGui.Size = UDim2.new(0,BILLBOARD_MAX_WIDTH,0,BILLBOARD_MAX_HEIGHT)
 		billboardGui.StudsOffset = Vector3.new(0, 1.5, 2)
 		billboardGui.Parent = CoreGuiService

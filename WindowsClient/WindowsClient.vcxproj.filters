@@ -10,11 +10,21 @@
     <PublishDLLDependency Include="..\Rendering\ShaderCompiler\d3dcompiler_47.dll">
       <Filter>Libraries</Filter>
     </PublishDLLDependency>
-    <PublishDLLDependency Include="..\Rendering\OpenVR\bin\win32\openvr_api.dll" />
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win32\fmod.dll" />
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.dll" />
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.pdb" />
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\VMProtectSDK32.dll" />
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\VMProtectSDK32.dll">
+      <Filter>Libraries</Filter>
+    </PublishDLLDependency>
+    <PublishDLLDependency Include="..\Rendering\OpenVR\bin\win32\openvr_api.dll">
+      <Filter>Libraries</Filter>
+    </PublishDLLDependency>
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win32\fmod.dll">
+      <Filter>Libraries</Filter>
+    </PublishDLLDependency>
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.dll">
+      <Filter>Libraries\SDL2.0.4</Filter>
+    </PublishDLLDependency>
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.pdb">
+      <Filter>Libraries\SDL2.0.4</Filter>
+    </PublishDLLDependency>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Application.cpp">
@@ -107,7 +117,6 @@
     <ClCompile Include="RandomPadding.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ReleasePatcher.cpp" />
     <ClCompile Include="$(CONTRIB_PATH)\boost_1_56_0\libs\program_options\src\cmdline.cpp">
       <Filter>Source Files\boost\program_options</Filter>
     </ClCompile>
@@ -140,6 +149,9 @@
     </ClCompile>
     <ClCompile Include="$(CONTRIB_PATH)\boost_1_56_0\libs\program_options\src\value_semantic.cpp">
       <Filter>Source Files\boost\program_options</Filter>
+    </ClCompile>
+    <ClCompile Include="ReleasePatcher.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -215,7 +227,9 @@
     <ClInclude Include="..\ClientShared\SDLGameController.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ReleasePatcher.h" />
+    <ClInclude Include="ReleasePatcher.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="AppSettings.xml">
@@ -270,7 +284,9 @@
     <None Include="InvisibleCursor.cur">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="html_con.htm" />
+    <None Include="html_con.htm">
+      <Filter>Resource Files</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Roblox.ico">
@@ -283,9 +299,13 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="ReadMe.txt" />
+    <Text Include="ReadMe.txt">
+      <Filter>Libraries</Filter>
+    </Text>
   </ItemGroup>
   <ItemGroup>
-    <Library Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.lib" />
+    <Library Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.lib">
+      <Filter>Libraries\SDL2.0.4</Filter>
+    </Library>
   </ItemGroup>
 </Project>

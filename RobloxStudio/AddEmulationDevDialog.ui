@@ -23,8 +23,8 @@
    <string>Dialog</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="RobloxStudio.qrc">
-    <normaloff>:/images/RobloxStudio.png</normaloff>:/images/RobloxStudio.png</iconset>
+   <iconset resource="ANORRLStudio.qrc">
+    <normaloff>:/images/ANORRLStudio.png</normaloff>:/images/ANORRLStudio.png</iconset>
   </property>
   <property name="sizeGripEnabled">
    <bool>true</bool>
@@ -247,7 +247,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="RobloxStudio.qrc"/>
+  <include location="ANORRLStudio.qrc"/>
  </resources>
  <connections/>
 </ui>

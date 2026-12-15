@@ -9,13 +9,13 @@
 #include "util/LegacyContentTable.h"
 #include "util/URL.h"
 
-DYNAMIC_FASTFLAGVARIABLE(UrlReconstructToAssetGame, false);
-DYNAMIC_FASTFLAGVARIABLE(UrlReconstructToAssetGameSecure, false);
+DYNAMIC_FASTFLAGVARIABLE(UrlReconstructToAssetGame, true);
+DYNAMIC_FASTFLAGVARIABLE(UrlReconstructToAssetGameSecure, true);
 DYNAMIC_FASTFLAGVARIABLE(UrlReconstructRejectInvalidSchemes, false);
 
 namespace
 {			
-	const char* kNamedUniverseAssetBase = "rbxgameasset://";
+	const char* kNamedUniverseAssetBase = "arlgameasset://";
 	const char* kNamedUniverseAssetAssetNameParam = "assetName=";
 
 	const char* kValidAssetPaths[] =
@@ -31,10 +31,10 @@ namespace
 		"thumbs/staticimage",
 		"game/tools/thumbnailasset.ashx",
 		// scripts
-		"game/edit.ashx",
-		"game/gameserver.ashx",
+		"game/edit.slua",
+		"game/gameserver.slua",
 		"game/join.ashx",
-		"game/visit.ashx"
+		"game/visit.slua"
 	};
 
 	void createIdUrl(std::string& result, const std::string& baseUrl, const std::string& id)
@@ -165,7 +165,7 @@ namespace RBX
 
         // As of 2016-02-09 ContentId::id strings may have following forms:
         // - http://host/path?query -- a valid HTTP URL
-        // - rbxasset://something/file
+        // - arlasset://something/file
         // - /asset/?query -- these should not be valid
             
         // Only HTTP URLs are subject for reconstruction
@@ -294,7 +294,7 @@ namespace RBX
 	}
 
 	ContentId ContentId::fromAssets(const char* filePath) {
-		std::string header("rbxasset://");
+		std::string header("arlasset://");
 		return ContentId(header + filePath);
 	}
 
