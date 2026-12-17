@@ -164,7 +164,6 @@ LOGVARIABLE(CyclicExecutiveTiming, 0)
 
 LOGVARIABLE(CyclicExecutiveThrottling, 0)
 
-DYNAMIC_FASTFLAG(UseR15Character)
 DYNAMIC_LOGVARIABLE(R15Character, 0)
 
 namespace RBX {
@@ -1493,7 +1492,7 @@ void DataModel::loadContent(ContentId contentId)
 	std::auto_ptr<std::istream> stream(ServiceProvider::create<ContentProvider>(this)->getContent(contentId, "Place"));
 	G3D::RealTime t2 = G3D::System::time();
 
-    // post-load check on RCC.  An exploit that can overwrite pointers on RCC could jump to the
+    // post-load check on ACC.  An exploit that can overwrite pointers on ACC could jump to the
     // middle of this function.
 	if (isContentLoaded)
 	{
@@ -3695,16 +3694,7 @@ void DataModel::setUniverseId(int uId)
 	FASTLOG1(DFLog::R15Character, "DataModel::setUniverseId %d", uId);
 	if (uId != universeId)
 	{
-		universeId = uId; 
-
-		if (DFFlag::UseR15Character && Network::Players::backendProcessing(this))
-		{
-			FASTLOG(DFLog::R15Character, "DataModel::setUniverseId universeDataRequested");
-			universeDataLoaded = boost::promise<void>();
-			universeDataRequested = true;
-			if (canRequestUniverseInfo)
-				requestGameStartInfo();
-		}
+		universeId = uId; 		
 	}
 }
 

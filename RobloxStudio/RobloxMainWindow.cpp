@@ -882,7 +882,7 @@ void RobloxMainWindow::handleCommandLineOptions()
 
 		RobloxIDEDoc* pIDEDoc = RobloxDocManager::Instance().getPlayDoc();
 
-		int numPlayers = RobloxSettings().value("rbxRibbonNumPlayer").toInt();
+		int numPlayers = RobloxSettings().value("arlRibbonNumPlayer").toInt();
 		if (numPlayers > 0)
 		{
 			if (pIDEDoc && pIDEDoc->getDataModel())
@@ -1126,11 +1126,11 @@ bool RobloxMainWindow::requestDocClose(IRobloxDoc& doc, bool closeIfLastDoc)
         return true;
     }
 
-	if ( StudioUtilities::isVideoUploading() || StudioUtilities::isScreenShotUploading())
+	if (StudioUtilities::isScreenShotUploading())
 	{
 		QtUtilities::RBXMessageBox msgBox;
 		msgBox.setIcon(QMessageBox::Question);
-		msgBox.setText(QString("ANORRL is uploading %1. Quit anyway?").arg(StudioUtilities::isVideoUploading() ? "a video" : "an image"));
+		msgBox.setText(QString("ANORRL is uploading %1. Quit anyway?").arg("an image"));
 		msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
 		msgBox.setDefaultButton(QMessageBox::No);
 
@@ -1140,7 +1140,6 @@ bool RobloxMainWindow::requestDocClose(IRobloxDoc& doc, bool closeIfLastDoc)
 
 		// user has pressed YES, modifying the uploading status to make sure 
 		//  we don't show the message multiple times
-		StudioUtilities::setVideoUploading(false);
 		StudioUtilities::setScreenShotUploading(false);
 	}
 
@@ -1954,9 +1953,6 @@ void RobloxMainWindow::initializeUI()
 
 		//TODO: Move all these customizations to .ui file
 		menuTools->insertAction(openPluginsFolderAction, screenShotAction);
-#ifdef _WIN32
-//		menuTools->insertAction(openPluginsFolderAction, toggleVideoRecordAction);
-#endif
 
 		menuTools->insertSeparator(openPluginsFolderAction);
 
@@ -2150,7 +2146,7 @@ void RobloxMainWindow::setupSlots()
 		startPlayerAction, pairRbxDeviceAction, insertModelAction, insertIntoFileAction, 
 		selectionSaveToFileAction, publishToANORRLAction, publishToANORRLAsAction, publishGameAction, publishSelectionToANORRLAction, 
 		saveToANORRLAction, publishAsPluginAction, createNewLinkedSourceAction, advArrowToolAction, toggleAxisWidgetAction, toggle3DGridAction,
-		/*toggleVideoRecordAction, */ viewDiagnosticsAction, viewTaskSchedulerAction, viewToolboxAction,
+		viewDiagnosticsAction, viewTaskSchedulerAction, viewToolboxAction,
 		viewBasicObjectsAction, viewScriptPerformanceAction, viewObjectExplorerAction,
 		viewPropertiesAction, viewOutputWindowAction, viewContextualHelpAction, viewFindResultsWindowAction, viewScriptAnalysisAction,
         gameExplorerAction, toggleCollisionCheckAction,

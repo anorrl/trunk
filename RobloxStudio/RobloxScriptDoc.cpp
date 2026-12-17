@@ -499,7 +499,7 @@ bool RobloxScriptDoc::doHandleAction(const QString& actionID, bool isChecked)
 
 			QClipboard* pClipboard = QApplication::clipboard();
 			const QMimeData* pMimeData = pClipboard->mimeData();
-			if ( pMimeData && pMimeData->hasFormat("application/x-roblox-studio") )
+			if ( pMimeData && pMimeData->hasFormat("application/x-anorrl-studio") )
 				m_pMainWindow->pasteIntoAction->setEnabled(true);
 		}
 
@@ -581,8 +581,8 @@ bool RobloxScriptDoc::actionState(const QString &actionID, bool &enableState, bo
 
 	/// Anything that needs to be handled by RobloxIDEDoc goes in here, the enabled/checked state is all delegated to parent.
 	static QString delegateToParentActions(
-        "saveToRobloxAction insertIntoFileAction selectionSaveToFileAction playSoloAction "
-        "startServerAction startPlayerAction publishToRobloxAction publishToRobloxAsAction "
+        "saveToANORRLAction insertIntoFileAction selectionSaveToFileAction playSoloAction "
+        "startServerAction startPlayerAction publishToANORRLAction publishToANORRLAsAction "
 		"publishAsPluginAction createNewLinkedSourceAction startServerAndPlayersAction startServerCB playersMode findInScriptsAction explorerFilterAction");
 
 	static QString explorerActionsEnabledInScriptView("copyAction cutAction pasteAction undoAction redoAction "

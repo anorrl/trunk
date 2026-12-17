@@ -1,11 +1,11 @@
 #pragma once
 #include <string>
-#include "Util/BrickColor.h"
-#include "Util/TextureId.h"
-#include "Gui/ProfanityFilter.h"
-#include "Gui/GuiDraw.h"
-#include "Util/ContentFilter.h"
-#include "V8DataModel/GuiObject.h"
+#include "util/BrickColor.h"
+#include "util/TextureId.h"
+#include "gui/ProfanityFilter.h"
+#include "gui/GuiDraw.h"
+#include "util/ContentFilter.h"
+#include "v8datamodel/GuiObject.h"
 
 namespace RBX
 {
@@ -20,10 +20,10 @@ namespace RBX
 		{
 		}
 
-		TextureId getImage() const { return image;} 
-		
+		TextureId getImage() const { return image; }
+
 		Vector2 getImageRectOffset() const { return imageRectOffset; }
-		
+
 		Vector2 getImageRectSize() const { return imageRectSize; }
 
 		float getImageTransparency() const { return imageTransparency; }
@@ -36,7 +36,7 @@ namespace RBX
 
 	protected:
 		TextureId image;
-        float imageTransparency;
+		float imageTransparency;
 		Color3 imageColor;
 		Vector2 imageRectOffset;
 		Vector2 imageRectSize;
@@ -45,7 +45,7 @@ namespace RBX
 		GuiObject::ImageScale imageScale;
 	};
 
-	#define DECLARE_GUI_IMAGE_MIXIN(Class)		    \
+#define DECLARE_GUI_IMAGE_MIXIN(Class)		    \
 		void setImage(TextureId value);		        \
 		void setImageRectOffset(Vector2 value);		\
 		void setImageRectSize(Vector2 value);       \
@@ -57,8 +57,8 @@ namespace RBX
 		void renderSliced(Adorn* adorn);			\
 		void renderImage(Adorn* adorn);
 
-	
-	#define IMPLEMENT_GUI_IMAGE_MIXIN(Class) \
+
+#define IMPLEMENT_GUI_IMAGE_MIXIN(Class) \
 		static const Reflection::PropDescriptor<Class, TextureId> prop_Image("Image", category_Image, &Class::getImage, &Class::setImage); \
 		static const Reflection::PropDescriptor<Class, Vector2> prop_ImageRectOffset("ImageRectOffset", category_Image, &Class::getImageRectOffset, &Class::setImageRectOffset); \
 		static const Reflection::PropDescriptor<Class, Vector2> prop_ImageRectSize("ImageRectSize", category_Image, &Class::getImageRectSize, &Class::setImageRectSize); \
@@ -198,4 +198,4 @@ namespace RBX
 
 
 }	// namespace RBX												
-	
+

@@ -16,7 +16,7 @@
 // Design notes from 4 December 2015:
 // This is the Networked Program Memory Checker.
 // In the first implementation, there was no easy way to distribute information to the
-// RCC server.  However, the post-build release patcher did work.
+// ACC server.  However, the post-build release patcher did work.
 //
 // The flow works like this:
 // (build)

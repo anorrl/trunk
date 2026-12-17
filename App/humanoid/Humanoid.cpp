@@ -57,8 +57,6 @@ DYNAMIC_FASTINTVARIABLE(HumanoidFloorTeleportWeightValue, 50);
 DYNAMIC_FASTINTVARIABLE(HumanoidFloorManualFrictionVelocityMultValue, 100);
 FASTFLAGVARIABLE(PhysicsSkipNonRealTimeHumanoidForceCalc, false)
 
-DYNAMIC_FASTFLAG(UseR15Character)
-
 DYNAMIC_FASTFLAGVARIABLE(HumanoidCookieRecursive, false)
 DYNAMIC_FASTFLAGVARIABLE(ReplicateLuaMoveDirection, false)
 DYNAMIC_FASTFLAGVARIABLE(NamesOccludedAsDefault, false)
@@ -498,16 +496,13 @@ void Humanoid::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* 
 	{
 		humanoidEquipConnection	= serverEquipToolSignal.connect(boost::bind(&Humanoid::equipToolInstance,this,_1));
 
-		if (DFFlag::UseR15Character && RBX::Network::Players::backendProcessing(this))
+		if (RBX::Network::Players::backendProcessing(this))
 		{
 			DataModel* dataModel = Instance::fastDynamicCast<DataModel>(newProvider);
 			if (dataModel)
 			{
 				RBX::Security::Impersonator impersonate(RBX::Security::Replicator_);
-				if (dataModel->getForceR15())
-					setRigType(Humanoid::HUMANOID_RIG_TYPE_R15);
-				else 
-					setRigType(Humanoid::HUMANOID_RIG_TYPE_R6);
+				setRigType(Humanoid::HUMANOID_RIG_TYPE_R6);
 			}
 		}
 	}

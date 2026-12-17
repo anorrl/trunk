@@ -1079,12 +1079,6 @@
     <ClCompile Include="util\WinHeap.cpp">
       <Filter>Source Files\Util Source</Filter>
     </ClCompile>
-    <ClCompile Include="util\WinHttp.cpp">
-      <Filter>Source Files\Util Source</Filter>
-    </ClCompile>
-    <ClCompile Include="util\WinInet.cpp">
-      <Filter>Source Files\Util Source</Filter>
-    </ClCompile>
     <ClCompile Include="script\CoreScript.cpp">
       <Filter>Source Files\Script Source</Filter>
     </ClCompile>

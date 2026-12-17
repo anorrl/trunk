@@ -45,7 +45,6 @@ class QStringList;
 class QOgreWidget;
 class RobloxMainWindow;
 class RobloxDiagnosticsView;
-class RecordToggleVerb;
 class ScreenshotVerb;
 class RobloxChatWidget;
 class PlayersDataManager;
@@ -109,9 +108,6 @@ struct GameState
 	shared_ptr<PlayersDataManager>  m_PlayerDataManager;
 	RBX::BaldPtr<RBX::Verb>         m_UndoVerb;
 	RBX::BaldPtr<RBX::Verb>         m_RedoVerb;
-#ifdef _WIN32
-	RBX::BaldPtr<RecordToggleVerb>  m_RecordToggleVerb;
-#endif	
     rbx::signals::scoped_connection m_ChangeHistoryConnection;
 	SelectionHighlightAdornable     m_SelectionHighlightAdornable;
 };
@@ -344,9 +340,6 @@ private:
     
 	Q_INVOKABLE void placeNameLoaded(QString json);
 
-	void initializeVideoRecording(GameState& gameState);
-	void cleanupVideoRecording(GameState& gameState);
-
 	void resetMouseCommand(const char* mouseCommandToReset);
 	shared_ptr<EntityProperties> cloudEditDetectionAndPlaceLaunch();
 
@@ -401,10 +394,6 @@ private:
 	GameState                         m_EditGame;
     GameState                         m_PlayGame;
     GameState*                        m_CurrentGame;
-
-#ifdef _WIN32
-	RecordToggleVerb                 *m_pRecordToggle;
-#endif	
 
 	rbx::signals::scoped_connection   m_ChangeHistoryConnection;
 	rbx::signals::scoped_connection	  m_openUrlConnection;

@@ -77,7 +77,7 @@ FASTFLAG(PlaceLauncherUsePOST)
 namespace RBX {
 
 Application::Application()
-	: logManager("Roblox", ".Client.dmp", ".Client.crashevent")
+	: logManager("ANORRL", ".Client.dmp", ".Client.crashevent")
 	, crashReportEnabled(true)
 	, hideChat(false)
 	, mapFileForWnd(NULL)
@@ -301,7 +301,7 @@ void Application::InferredCrashReportingThreadImpl()
 		RBX::Analytics::InfluxDb::Points points;
 		points.addPoint("Session" , crash ? "Crash" : "Success" );
 		points.report("Windows-RobloxPlayer-SessionReport-Inferred", FInt::InferredCrashReportingHundredthsPercentage);
-		RBX::Analytics::EphemeralCounter::reportCounter(crash ? "Windows-ROBLOXPlayer-Session-Inferred-Crash" : "Windows-ROBLOXPlayer-Session-Inferred-Success", 1, true);
+		RBX::Analytics::EphemeralCounter::reportCounter(crash ? "Windows-ANORRLPlayer-Session-Inferred-Crash" : "Windows-ROBLOXPlayer-Session-Inferred-Success", 1, true);
 	}
 	
 	RBX::RegistryUtil::write32bitNumber("HKEY_CURRENT_USER\\Software\\ROBLOX Corporation\\Roblox\\InferredCrash", 1);
@@ -428,8 +428,8 @@ void Application::UploadSessionLogs()
 			"Warning", MB_OK | MB_ICONWARNING);
 	} else {
 		MessageBoxA(mainWindow, 
-			"Logfiles will be uploaded next time you start Roblox. Please restart roblox now.", 
-			"ROBLOX", MB_OK);
+			"Logfiles will be uploaded next time you start ANORRL. Please restart ANORRL now.", 
+			"ANORRL", MB_OK);
 	}
 }
 
@@ -497,7 +497,7 @@ static void doMachineIdCheck(Application* app, FunctionMarshaller* marshaller, H
 		marshaller->Execute(boost::bind(&Application::AboutToShutdown, app));
 		marshaller->Execute(boost::bind(&Application::Shutdown, app));
 		
-		MessageBoxA(hWnd, MachineIdUploader::kBannedMachineMessage, "ROBLOX", MB_OK);
+		MessageBoxA(hWnd, MachineIdUploader::kBannedMachineMessage, "ANORRL", MB_OK);
 		PostMessage(hWnd, WM_CLOSE, 0, 0);
 	}
 }
@@ -971,8 +971,8 @@ bool Application::ParseArguments(const char* argv)
 			("fast", "uses fast startup path")
 
 			#if defined(LOVE_ALL_ACCESS) || defined(_DEBUG) || defined(_NOOPT)
-			("userName", po::value<std::string>(), "Your Roblox UserName")
-			("passWord", po::value<std::string>(), "Your Roblox Password")
+			("userName", po::value<std::string>(), "Your ANORRL UserName")
+			("passWord", po::value<std::string>(), "Your ANORRL Password")
 			("md5", po::value<std::string>(), 
 			"md5 hash to spoof (debug build only)")
 			#endif // defined(LOVE_ALL_ACCESS) || defined(_DEBUG) || defined(_NOOPT)
@@ -985,7 +985,7 @@ bool Application::ParseArguments(const char* argv)
 		{
 			std::basic_stringstream<char> options;
 			desc.print(options);
-			MessageBoxA(NULL, options.str().c_str(), "Roblox", MB_OK);
+			MessageBoxA(NULL, options.str().c_str(), "ANORRL", MB_OK);
 			return false;
 		}
 
@@ -1141,7 +1141,7 @@ void Application::uploadCrashData(bool userRequested)
 		// Only produce a popup if the user explicitly requested this behavior
 		if (userRequested) {
 			MessageBoxA(mainWindow, 
-				"Feature not available in offline mode.\nPlease check internet connection and restart Roblox.",
+				"Feature not available in offline mode.\nPlease check internet connection and restart ANORRL.",
 				"Error", MB_ICONSTOP | MB_OK);
 		}
 		return;
@@ -1158,7 +1158,7 @@ void Application::uploadCrashData(bool userRequested)
 				const int MAX_LOADSTRING = 400;
 				TCHAR message[MAX_LOADSTRING];
 				LoadString(GetModuleHandle(NULL), IDS_ERROR_REPORT_PROMPT, message, MAX_LOADSTRING);
-				if (MessageBoxA(mainWindow, message, "ROBLOX", MB_YESNO)==IDYES)
+				if (MessageBoxA(mainWindow, message, "ANORRL", MB_YESNO)==IDYES)
 					dumpErrorUploader->Upload(dmpHandlerUrl);
 				else
 					logManager.gatherCrashLogs();
@@ -1177,14 +1177,14 @@ void Application::handleError(const std::exception& e)
 	OutputDebugString(message.c_str());
 	LogManager::ReportException(e);
 	if (!RobloxCrashReporter::silent) {
-		MessageBoxA(NULL, e.what(), "Roblox", MB_OK | MB_ICONSTOP);
+		MessageBoxA(NULL, e.what(), "ANORRL", MB_OK | MB_ICONSTOP);
 	}
 }
 
 void Application::waitForNewPlayerProcess(HWND hWnd)
 {
-	static const char kPreventMultipleRobloxPlayersEventName[] = "ROBLOX_singletonEvent";
-	static const char kPreventMultipleRobloxPlayersMutexName[] = "ROBLOX_singletonMutex";
+	static const char kPreventMultipleRobloxPlayersEventName[] = "ANORRL_singletonEvent";
+	static const char kPreventMultipleRobloxPlayersMutexName[] = "ANORRL_singletonMutex";
 
 	// Create (or open if already created) named event
 	HANDLE event = CreateEventA(NULL, FALSE, FALSE, kPreventMultipleRobloxPlayersEventName);
@@ -1309,7 +1309,7 @@ void Application::waitForShowWindow(int delay)
 void Application::validateBootstrapperVersion()
 {
 	boost::filesystem::path dir = RBX::FileSystem::getUserDirectory(false, RBX::DirExe);
-	boost::filesystem::path launcherName = "RobloxPlayerLauncher.exe";
+	boost::filesystem::path launcherName = "ANORRLPlayerLauncher.exe";
 	boost::filesystem::path launcherPath = dir / launcherName;
 
 	CVersionInfo vi;
@@ -1339,7 +1339,7 @@ void Application::validateBootstrapperVersion()
 				return;
 
 			// from www.anorrl.com or www.gametest1.robloxlabs.com to setup.anorrl.com or setup.gametest1.robloxlabs.com, etc...
-			installHost = "http://setup" + baseUrl.substr(pos+3);
+			installHost = "https://setup" + baseUrl.substr(pos+3);
 
 			{
 				Http http(installHost + "version");
@@ -1552,7 +1552,7 @@ void Application::doOpenUrl(const std::string url)
 	if (HWND dialog = webView->Create( mainWindow, SW_SHOWNORMAL))
 		::ShowWindowAsync(dialog, SW_SHOWNORMAL);
 	else
-		MessageBox( mainWindow, "There was a problem opening the in-game browser.", "Roblox", MB_OK | MB_ICONSTOP);
+		MessageBox( mainWindow, "There was a problem opening the in-game browser.", "ANORRL", MB_OK | MB_ICONSTOP);
 }
 
 void Application::openUrlInBrowserApp(const std::string url)

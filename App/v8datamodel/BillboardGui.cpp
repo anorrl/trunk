@@ -22,7 +22,6 @@ namespace RBX {
 	Reflection::PropDescriptor<BillboardGui, Vector3> prop_extentsOffset("ExtentsOffset", category_Data, &BillboardGui::getExtentsOffset, &BillboardGui::setExtentsOffset);
 	Reflection::PropDescriptor<BillboardGui, Vector2> prop_sizeOffset("SizeOffset", category_Data, &BillboardGui::getSizeOffset, &BillboardGui::setSizeOffset);
 	Reflection::PropDescriptor<BillboardGui, UDim2>	  prop_Size("Size", category_Data, &BillboardGui::getSize, &BillboardGui::setSize);
-	Reflection::PropDescriptor<BillboardGui, bool>	  prop_Enabled("Enabled", category_Data, &BillboardGui::getEnabled, &BillboardGui::setEnabled);
 	Reflection::PropDescriptor<BillboardGui, bool>	  prop_Active("Active", category_Data, &BillboardGui::getActive, &BillboardGui::setActive);
 	Reflection::PropDescriptor<BillboardGui, bool>	  prop_AlwaysOnTop("AlwaysOnTop", category_Data, &BillboardGui::getAlwaysOnTop, &BillboardGui::setAlwaysOnTop);
 	const Reflection::RefPropDescriptor<BillboardGui, Instance>	  prop_LocalPlayerVisible("PlayerToHideFrom", category_Data, &BillboardGui::getPlayerToHideFrom, &BillboardGui::setPlayerToHideFrom);
@@ -129,7 +128,6 @@ namespace RBX {
 		:DescribedCreatable<BillboardGui, GuiLayerCollector, sAdornmentGui>("BillboardGui")
         ,IStepped(StepType_Render)
         ,alwaysOnTop(false)
-		,enabled(true)
 		,active(false)
         ,visibleAndValid(false)
 	{
@@ -369,16 +367,6 @@ namespace RBX {
 		{
 			playerToHideFrom = shared_from(value);
 			raisePropertyChanged(prop_LocalPlayerVisible);
-			shouldRenderSetDirty();
-		}
-	}
-
-	void BillboardGui::setEnabled(bool value)
-	{
-		if (enabled != value)
-		{
-			enabled = value;
-			raisePropertyChanged(prop_Enabled);
 			shouldRenderSetDirty();
 		}
 	}

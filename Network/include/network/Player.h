@@ -3,22 +3,23 @@
 #pragma once
 
 #include "rbx/rbxTime.h"
-#include "v8tree/instance.h"
-#include "v8datamodel/team.h"
-#include "V8Datamodel/FriendService.h"
-#include "V8DataModel/Camera.h"
-#include "V8DataModel/StarterPlayerService.h"
-#include "Util/BrickColor.h"
-#include "Util/G3DCore.h"
-#include "Util/HeapValue.h"
-#include "Util/Rect.h"
+#include "v8tree/Instance.h"
+#include "v8datamodel/Team.h"
+#include "v8datamodel/FriendService.h"
+#include "v8datamodel/Camera.h"
+#include "v8datamodel/StarterPlayerService.h"
+#include "util/BrickColor.h"
+#include "util/G3DCore.h"
+#include "util/HeapValue.h"
+#include "util/Rect.h"
 #include "util/RunningAverage.h"
 
 // for player mouse
-#include "V8Datamodel/Mouse.h"
+#include "v8datamodel/Mouse.h"
 
 #include <boost/scoped_ptr.hpp>
 #include "v8datamodel/TeleportService.h"
+#include "v8datamodel/TextService.h"
 
 LOGGROUP(Network)
 LOGGROUP(Player)
@@ -65,7 +66,7 @@ namespace Network {
 
         // User Profile data
         bool superSafeChat;
-        bool under13;
+		bool under13;
         int userId;
 
         // For Group Building
@@ -139,6 +140,9 @@ namespace Network {
 		void loadDataResult(shared_ptr<const Reflection::ValueMap> result);
 
 		bool autoJumpEnabled;
+
+		TextService::Font chatFont;
+		Color3 chatColor;
 
 	public:
 		enum MembershipType
@@ -307,7 +311,7 @@ namespace Network {
 		ChatMode getChatMode() const;
 
 		void setUnder13(bool value);
-		bool getUnder13() {return under13;};
+		bool getUnder13() { return under13; };
 
 		void setUserId(int value);
 		int getUserID() const {return userId;}
@@ -446,6 +450,13 @@ namespace Network {
 
 		int getFollowUserId() const { return followUserId; }
 		void setFollowUserId(int followUserId) { this->followUserId = followUserId; }
+
+		void setChatFont(TextService::Font font);
+		TextService::Font getChatFont() const { return chatFont; }
+
+		void setChatColor(Color3 chatColor);
+		void setChatColorInt(unsigned int chatColor);
+		Color3 getChatColor() const { return chatColor;  }
 
 		void loadStarterGear();
 		void onCharacterDied();

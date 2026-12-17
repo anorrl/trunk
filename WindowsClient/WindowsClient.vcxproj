@@ -67,7 +67,7 @@
     <OutDir>$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
-    <TargetName>RobloxPlayerBetaRaw</TargetName>
+    <TargetName>ANORRLPlayerBetaRaw</TargetName>
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NoOpt|Win32'">
@@ -95,7 +95,7 @@
     </ClCompile>
     <Link>
       <AdditionalDependencies>SDL2.lib;sensapi.lib;wmvcore.lib;DxErr.lib;Urlmon.lib;libcurl_a.lib;fmod_vc.lib;Secur32.lib;Wldap32.lib;wininet.lib;Normaliz.lib;Crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>$(OutDir)RobloxPlayerBetaRaw.exe</OutputFile>
+      <OutputFile>$(OutDir)ANORRLPlayerBetaRaw.exe</OutputFile>
       <AdditionalLibraryDirectories>$(CONTRIB_PATH)\fmod\win32\lib;..\TBB_4_1\lib;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release;$(DXSDK_DIR)\Lib\x86;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\builds\libcurl-vc11-x86-release-static-sspi-schannel\lib;$(CONTRIB_PATH)\boost_1_56_0\stage\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
@@ -128,7 +128,7 @@
     </ClCompile>
     <Link>
       <AdditionalDependencies>$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.lib;sensapi.lib;wmvcore.lib;DxErr.lib;Urlmon.lib;libcurl_a.lib;fmod_vc.lib;Secur32.lib;Wldap32.lib;wininet.lib;Normaliz.lib;Crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <OutputFile>$(OutDir)RobloxPlayerBetaRaw.exe</OutputFile>
+      <OutputFile>$(OutDir)ANORRLPlayerBetaRaw.exe</OutputFile>
       <AdditionalLibraryDirectories>$(CONTRIB_PATH)\fmod\win32\lib;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\builds\libcurl-vc11-x86-release-static-sspi-schannel\lib;$(CONTRIB_PATH)\SDL2\VisualC\Win32\Release;$(CONTRIB_PATH)\SDL\SDL2-2.0.3\lib\x86;$(DXSDK_DIR)\Lib\x86;$(CONTRIB_PATH)\boost_1_56_0\stage\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
@@ -145,13 +145,13 @@
     </Link>
     <PostBuildEvent>
       <Command>
-copy /Y ..\WindowsClient\$(Platform)\$(Configuration)\RobloxPlayerBetaRaw.pdb ..\WindowsClient\$(Platform)\$(Configuration)\RobloxPlayerBeta.pdb
+copy /Y ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBetaRaw.pdb ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBeta.pdb
 copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\VMProtect_Con.exe ..\WindowsClient\$(Platform)\$(Configuration)\VMProtect_Con.exe
-copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\RobloxPlayer.exe.vmp ..\WindowsClient\$(Platform)\$(Configuration)\RobloxPlayer.exe.vmp
+copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\ANORRLPlayer.exe.vmp ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayer.exe.vmp
 copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\VMProtect.key ..\WindowsClient\$(Platform)\$(Configuration)\VMProtect.key
-..\WindowsClient\$(Platform)\$(Configuration)\VMProtect_Con.exe  ..\WindowsClient\$(Platform)\$(Configuration)\RobloxPlayerBetaRaw.exe -pf ..\WindowsClient\$(Platform)\$(Configuration)\RobloxPlayer.exe.vmp
-..\WindowsClient\$(Platform)\$(Configuration)\RobloxPlayerBeta.exe -w 195936478
-copy /Y  ..\WindowsClient\$(Platform)\$(Configuration)\RobloxPlayerBeta.tmp  ..\WindowsClient\$(Platform)\$(Configuration)\RobloxPlayerBeta.exe
+..\WindowsClient\$(Platform)\$(Configuration)\VMProtect_Con.exe  ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBetaRaw.exe -pf ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayer.exe.vmp
+copy /Y  ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBeta.tmp  ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBeta.exe
+..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBeta.exe -w 195936478
 
 if not exist ..\WindowsClient\$(Platform)\$(Configuration)\Log.dll (
 echo placeholder &gt; ..\WindowsClient\$(Platform)\$(Configuration)\Log.dll

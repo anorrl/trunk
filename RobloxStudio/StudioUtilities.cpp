@@ -60,9 +60,7 @@ static const char* kCloudEditScriptUrlPrefix = "CloudEditPlace:";
 
 namespace StudioUtilities
 {
-	static bool sIsVideoUploading = false;
-	static std::string sVideoFileName("");
-    static bool IsAvatarMode = false;
+	static bool IsAvatarMode = false;
     static bool IsTestMode = false;
     static rbx::atomic<int> sNumScreenShotUploads;
     static bool IsFirstTimeOpeningStudio = false;
@@ -134,18 +132,6 @@ namespace StudioUtilities
 
 	bool isScreenShotUploading()
 	{ return sNumScreenShotUploads > 0; }
-	
-	void setVideoUploading(bool state)
-	{	sIsVideoUploading = state; }
-
-	bool isVideoUploading()
-	{	return sIsVideoUploading; }
-
-	void setVideoFileName(const std::string &fileName)
-	{	sVideoFileName = fileName; }
-
-	std::string getVideoFileName()
-	{	return sVideoFileName; }
 
 	bool containsEditScript(const QString& url)
 	{
@@ -164,7 +150,7 @@ namespace StudioUtilities
     
     bool containsGameServerScript(const QString& url)
     {
-        return url.contains("gameserver.ashx", Qt::CaseInsensitive);
+        return url.contains("gameserver.slua", Qt::CaseInsensitive);
     }
 
 	std::string authenticate(std::string &domain, std::string &url, std::string &ticket)
@@ -648,7 +634,7 @@ namespace StudioUtilities
 		if (!StudioUtilities::isConnectedToNetwork())
 		{
 			// we don't have network connect
-			UpdateUIManager::Instance().showErrorMessage(QObject::tr("Publish to Roblox"), QObject::tr("Feature not available in offline mode.\nPlease check internet connection and restart Roblox."));
+			UpdateUIManager::Instance().showErrorMessage(QObject::tr("Publish to ANORRL"), QObject::tr("Feature not available in offline mode.\nPlease check internet connection and restart Roblox."));
 			return false;
 		}
 

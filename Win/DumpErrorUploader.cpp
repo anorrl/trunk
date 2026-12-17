@@ -23,7 +23,7 @@ std::istringstream DumpErrorUploader::crashEventData("Crash happened!");
 std::string DumpErrorUploader::crashEventResponse;
 std::string DumpErrorUploader::crashCounterNamePrefix;
 
-DYNAMIC_FASTINTVARIABLE(RCCInfluxHundredthsPercentage, 1000)
+DYNAMIC_FASTINTVARIABLE(ACCInfluxHundredthsPercentage, 1000)
 DYNAMIC_FASTFLAGVARIABLE(ExtendedCrashInfluxReporting, false)
 
 DumpErrorUploader::DumpErrorUploader(bool backgroundUpload, const std::string& crashCounterNamePrefix)
@@ -54,7 +54,7 @@ void DumpErrorUploader::Upload(const std::string& url)
     hMutex = CreateMutex( 
         NULL,                        // default security descriptor
         TRUE,                       // own the mutex
-        TEXT("RobloxCrashDumpUploaderMutex"));  // object name
+        TEXT("ANORRLCrashDumpUploaderMutex"));  // object name
 
     if (hMutex == NULL) 
 	{
@@ -64,7 +64,7 @@ void DumpErrorUploader::Upload(const std::string& url)
 	{
         if ( GetLastError() == ERROR_ALREADY_EXISTS ) 
 		{
-			RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "RobloxCrashDumpUploaderMutex already exists. Not uploading logs.");
+			RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "ANORRLCrashDumpUploaderMutex already exists. Not uploading logs.");
 			return;
 		}
 	}
@@ -137,7 +137,7 @@ void DumpErrorUploader::UploadCrashEventFile(struct _EXCEPTION_POINTERS *excInfo
 				}
 			}
 			points.addPoint("SessionID", MainLogManager::getMainLogManager()->getSessionId().c_str());
-			points.report(crashCounterNamePrefix+"CrashEvent", DFInt::RCCInfluxHundredthsPercentage);
+			points.report(crashCounterNamePrefix+"CrashEvent", DFInt::ACCInfluxHundredthsPercentage);
 		}
 	}
     catch (const std::exception& e)

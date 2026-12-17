@@ -472,9 +472,9 @@ static const bool jobsAsArray = true;
 			// copy base url, to allow modification
 			std::string baseUrl = baseUrlInput;
 
-			RBXASSERT(baseUrl.substr(0, 7) == "http://");
+			RBXASSERT(baseUrl.substr(0, 8) == "https://");
 			if (baseUrl.find("www.anorrl.com") != std::string::npos)
-				baseUrl = "http://logging.service.anorrl.com/";
+				baseUrl = "https://logging.service.anorrl.com/";
 			else
 				baseUrl.insert(7, "logging.service.");	// Inserted after http://
 			return baseUrl + "Gatherer/LogEntry?Shard=" + shard;

@@ -36,7 +36,7 @@ HWND WINAPI findWindowHook(LPCTSTR className, LPCSTR windowName)
     if (windowName // user passed a windowName
         && ((returnAddress - moduleStart) > moduleSize) // but not us
         && ((argDiff+kHalf) < kFull) // Argument is +-8MB from call location, probably .rdata.
-        && (_strnicmp(windowName, "ROBLOX", 6) == 0)) // with roblox as argument
+        && (_strnicmp(windowName, "ANORRL", 6) == 0)) // with ANORRL as argument
     {
         RBX::hotpatchUnhook(resumeFindWindow);
         RBX::Tokens::simpleToken |= HATE_DLL_INJECTION;

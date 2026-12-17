@@ -421,7 +421,7 @@ void CrashReporter::LaunchUploadProcess()
 	// start new process to upload dmp
 	char filename[ MAX_PATH ];
 	DWORD size = GetModuleFileNameA( NULL, filename, MAX_PATH );
-	if (size && !strstr(filename, "RCCService"))
+	if (size && !strstr(filename, "ACCService"))
 	{
 		FASTLOG(FLog::Crash, "Launching process to upload dmp.");
 		STARTUPINFO si = {0};

@@ -69,8 +69,8 @@ LOGGROUP(GoldenHashes)
 LOGGROUP(Network)
 LOGGROUP(US14116)
 
-FASTFLAG(DebugLocalRccServerConnection)
-DYNAMIC_FASTFLAG(RCCSupportCloudEdit)
+FASTFLAG(DebugLocalACCServerConnection)
+DYNAMIC_FASTFLAG(ACCSupportCloudEdit)
 
 DYNAMIC_LOGGROUP(WebChatFiltering)
 
@@ -87,6 +87,8 @@ DYNAMIC_FASTFLAGVARIABLE(LoadGuisWithoutChar, false)
 
 DYNAMIC_FASTFLAGVARIABLE(FilterInvalidWhisper, true)
 DYNAMIC_FASTFLAGVARIABLE(CloudEditSupportPlayersKickAndShutdown, true)
+DYNAMIC_FASTFLAGVARIABLE(EnableSysStatsKicking, false)
+
 
 REFLECTION_BEGIN();
 static Reflection::PropDescriptor<Players, int> propPlayerCount("NumPlayers", category_Data, &Players::getNumPlayers, NULL, Reflection::PropertyDescriptor::UI);
@@ -1978,12 +1980,12 @@ void Players::disconnectPlayerLocal(int userId, int reason)
 
 bool Players::hashMatches(const std::string& hash)
 {
-    if (FFlag::DebugLocalRccServerConnection)
+    if (FFlag::DebugLocalACCServerConnection)
     {
         return true;
     }
 
-	if (DFFlag::RCCSupportCloudEdit && isCloudEdit(this))
+	if (DFFlag::ACCSupportCloudEdit && isCloudEdit(this))
 	{
 		return true;
 	}
@@ -2060,7 +2062,7 @@ void Players::onRemoteSysStats(int userId, const std::string& stat, const std::s
 	bool willKick = desireKick && canKickBecauseRunningInRealGameServer;
 	// make call to handler
 	if(cheatingPlayers[userId].find(stat+message) != cheatingPlayers[userId].end()) {
-		if (FFlag::DebugLocalRccServerConnection)
+		if (FFlag::DebugLocalACCServerConnection || !DFFlag::EnableSysStatsKicking)
 		{
 			// skip the security check
 		}

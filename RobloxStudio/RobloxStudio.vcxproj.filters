@@ -1130,10 +1130,7 @@
     <CustomBuild Include="..\ClientBase\ReflectionMetadata.xml">
       <Filter>Content Files</Filter>
     </CustomBuild>
-    <CustomBuild Include="RobloxStudioRibbon.xml">
-      <Filter>Content Files</Filter>
-    </CustomBuild>
-    <CustomBuild Include="RobloxStudioRibbonRelease.xml">
+    <CustomBuild Include="ANORRLStudioRibbon.xml">
       <Filter>Content Files</Filter>
     </CustomBuild>
   </ItemGroup>

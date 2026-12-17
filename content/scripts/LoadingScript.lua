@@ -8,7 +8,7 @@ local PLACEID = Game.PlaceId
 local MPS = Game:GetService 'MarketplaceService'
 local CP = Game:GetService 'ContentProvider'
 
-local discord = game:GetService("DiscordRPCService")
+--local discord = game:GetService("DiscordRPCService")
 
 local isDarkModeEnabled = UserSettings().GameSettings.LoadingScriptDarkMode
 
@@ -174,13 +174,13 @@ function InfoProvider:LoadAssets()
 			GameAssetInfo = nil
 			print("LoadingScript->InfoProvider:LoadAssets:", result)
 		else
-			if not GameAssetInfo["Name"] then
+			--[[if not GameAssetInfo["Name"] then
 				discord:SetDetails("Playing: unknown")
 				discord:SetState("By: unknown")
 			else
 				discord:SetDetails("Playing: " .. GameAssetInfo.Name)
 				discord:SetState("By: " .. GameAssetInfo.Creator.Name)
-			end
+			end]]
 		end
 
 		while not currScreenGui do

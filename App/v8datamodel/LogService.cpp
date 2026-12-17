@@ -184,7 +184,7 @@ namespace RBX {
             return changeMask;
 
         offsetSaved = offset;
-        offset = lower.find("roblox", offset);
+        offset = lower.find("anorrl", offset);
         if (offset == std::string::npos)
         {
             offset = lower.find("rbxcdn", offsetSaved);

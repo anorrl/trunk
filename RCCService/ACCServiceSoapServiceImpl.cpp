@@ -274,7 +274,7 @@ protected:
 		{
 			// version = data + salt
 			std::string value = it->get<std::string>();
-			std::string version = RBX::sha1(value + "alrrololrl");
+			std::string version = RBX::sha1(value + "askljfLUZF");
 			versions.push_back(version);
 		}
 
@@ -1430,7 +1430,7 @@ std::vector<std::string> CWebService::fetchAllowedSecurityVersions()
 		BOOST_FOREACH(const boost::property_tree::ptree::value_type & child, pt.get_child("data"))
 		{
 			// version = data + salt
-			std::string version = RBX::sha1(child.second.data() + "alrrololrl");
+			std::string version = RBX::sha1(child.second.data() + "askljfLUZF");
 			versions.push_back(version);
 		}
 

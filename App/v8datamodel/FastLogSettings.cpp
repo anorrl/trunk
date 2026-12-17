@@ -21,7 +21,7 @@ LOGVARIABLE(DragProfile, 0)
 LOGVARIABLE(GuiTargetLifetime, 0)
 LOGVARIABLE(MouseCommandLifetime, 0)
 
-// RCCService
+// ACCService
 LOGVARIABLE(GoldenHashes, 1)
 
 // Rendering
@@ -81,7 +81,7 @@ LOGVARIABLE(DisableInvalidateOnUnbind, 0)
 FASTFLAGVARIABLE(DebugHumanoidRendering, false);
 DYNAMIC_FASTFLAGVARIABLE(DebugDisableTimeoutDisconnect, false);
 
-FASTFLAGVARIABLE(DebugLocalRccServerConnection, false);
+FASTFLAGVARIABLE(DebugLocalACCServerConnection, false);
 
 // Base
 class BaseLogInitter

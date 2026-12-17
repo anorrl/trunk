@@ -19,28 +19,27 @@
 #include "v8datamodel/Value.h"
 #include "v8datamodel/PlayerGui.h"
 #include "v8datamodel/HttpService.h"
-#include "V8DataModel/Folder.h"
-#include "V8DataModel/ScreenGui.h"
-#include "V8Datamodel/ContentProvider.h"
+#include "v8datamodel/Folder.h"
+#include "v8datamodel/ScreenGui.h"
+#include "v8datamodel/ContentProvider.h"
 #include "v8datamodel/MegaCluster.h"
 #include "v8datamodel/TeleportService.h"
 #include "v8datamodel/HttpRbxApiService.h"
 #include "util/Statistics.h"
 #include "RobloxServicesTools.h"
-#include "script/Script.h"
+#include "script/script.h"
 #include "script/ScriptContext.h"
 #include "script/ModuleScript.h"
 #include "script/CoreScript.h"
 #include "v8xml/WebParser.h"
 #include "util/ScriptInformationProvider.h"
-#include "util/RobloxGoogleAnalytics.h"
 #include "Client.h"
 #include "ClientReplicator.h"
 #include "Marker.h"
 #include "GamePerfMonitor.h"
-#include "Network/Players.h"
+#include "network/Players.h"
 #include "util/rbxrandom.h"
-#include "../win/sharedlauncher.h"
+#include "../Win/SharedLauncher.h"
 #include <vector>
 
 #include "StringConv.h"
@@ -62,9 +61,8 @@ FASTFLAG(UseBuildGenericGameUrl)
 
 DYNAMIC_FASTINTVARIABLE(JoinInfluxHundredthsPercentage, 0)
 
-FASTFLAGVARIABLE(ClientABTestingEnabled, true)
-
-DYNAMIC_FASTFLAG(UseR15Character)
+FASTFLAGVARIABLE(ClientABTestingEnabled, false)
+FASTFLAGVARIABLE(EnableModuleScriptLoadingOnACC, false)
 
 using namespace RBX;
 
@@ -168,17 +166,6 @@ PlayerConfigurer::~PlayerConfigurer()
         c.disconnect();
 }
 
-void PlayerConfigurer::ifSeleniumThenSetCookie(const std::string& key, const std::string& value)
-{
-	if (getParamBool("SeleniumTestMode"))
-	{
-		if (CookiesService* cs = dataModel->create<CookiesService>())
-		{
-			cs->SetValue(key, value);
-		}
-	}
-}
-
 void PlayerConfigurer::showErrorWindow(const std::string& message, const std::string& errorType, const std::string& errorCategory)
 {
 	if (!loadResolved || !joinResolved)
@@ -196,13 +183,6 @@ void PlayerConfigurer::showErrorWindow(const std::string& message, const std::st
 			joinResolved = true;
 			reportDuration("GameJoin", errorCategory, duration, false);
 		}
-
-		// log error to GA
-		RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "JoinFailurePlace", RBX::format("%s_%d", errorType.c_str(), getParamInt("PlaceId")).c_str());
-		RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "JoinFailureIP", RBX::format("%s_%s", errorType.c_str(), getParamString("MachineAddress").c_str()).c_str());
-		RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "JoinFailureVendor", RBX::format("%s_%d", errorType.c_str(), getParamInt("VendorId")).c_str());
-		RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "JoinFailureDataCenter", RBX::format("%s_%d", errorType.c_str(), getParamInt("DataCenterId")).c_str());
-		RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "GameJoin", "Failure");
 
 		try
 		{
@@ -294,12 +274,12 @@ void PlayerConfigurer::reportDuration(const std::string& category, const std::st
 	{
         // need to keep this until JoinRate.ashx no longer needs to track iOS join success
         // web uses this data for mobile sort to remove games from the sort that don't work on the specific device
-#if defined(RBX_PLATFORM_IOS) || defined(__ANDROID__)
+#if defined(ARL_PLATFORM_IOS) || defined(__ANDROID__)
         
         std::string url;
         if (FFlag::UseBuildGenericGameUrl)
         {
-            url = RBX::format(BuildGenericGameUrl(getParamString("BaseUrl"),FString::MobileJoinRateFormatUrl).c_str(),
+            url = ARL::format(BuildGenericGameUrl(getParamString("BaseUrl"),FString::MobileJoinRateFormatUrl).c_str(),
                 getParamInt("VendorId"),
                 getParamInt("UserId"),
                 getParamInt("PlaceId"),
@@ -311,7 +291,7 @@ void PlayerConfigurer::reportDuration(const std::string& category, const std::st
         }
         else
         {
-            url = RBX::format("%sGame/JoinRate.ashx?st=%d&i=%d&p=%d&c=%s&r=%s&d=%d&b=%d&platform=%s",
+            url = ARL::format("%sGame/JoinRate.ashx?st=%d&i=%d&p=%d&c=%s&r=%s&d=%d&b=%d&platform=%s",
                 getParamString("BaseUrl").c_str(),
                 getParamInt("VendorId"),
                 getParamInt("UserId"),
@@ -403,8 +383,7 @@ void PlayerConfigurer::onGameClose()
 	if (!connectResolved)	
     {
 		reportDuration("GameConnect", "Failure", duration, true);
-		RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "GameJoin", "Failure");
-    }
+	}
 	else if (!loadResolved || !joinResolved)
 	{
 		if (!loadResolved)
@@ -419,7 +398,6 @@ void PlayerConfigurer::onGameClose()
 			reportDuration("GameJoin", "Cancel", duration, true);
 		}
 
-		RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "GameJoin", "Cancel");
 	}
 	else if (!playResolved)
 	{
@@ -466,12 +444,10 @@ void PlayerConfigurer::onDisconnection(const std::string& peer, bool lostConnect
 
 	try 
 	{
-		std::string url = RBX::format("%s&disconnect=true", getParamString("PingUrl").c_str());
-#if defined(RBX_PLATFORM_DURANGO)
-        HttpAsync::get(url);
-#else
-		dataModel->httpGet(url, true);
-#endif
+		// only fucking do this when the pingUrl has actually been set MORON
+		std::string pingUrl = getParamString("PingUrl");
+		if(!pingUrl.empty() && pingUrl.rfind("http", 0) == 0)
+			HttpAsync::get(RBX::format("%s&disconnect=true", pingUrl.c_str()));
 	}
 	catch (RBX::base_exception&)
 	{
@@ -591,14 +567,6 @@ void PlayerConfigurer::configure(RBX::Security::Identities identity, DataModel* 
 
     std::string baseUrl = RBX::ContentProvider::getUnsecureApiBaseUrl(GetBaseURL());
 
-    // begin fetching now
-    RBX::HttpFuture abTest1, abTest2;
-    if (FFlag::ClientABTestingEnabled)
-    {
-        abTest1 = FetchABTestDataAsync(baseUrl + "users/get-experiment-enrollments");
-        abTest2 = FetchABTestDataAsync(baseUrl + "users/get-studio-experiment-enrollments");
-    }
-
 	RBX::Security::Impersonator impersonate(identity);
 
 	parseArgs(args);
@@ -608,16 +576,12 @@ void PlayerConfigurer::configure(RBX::Security::Identities identity, DataModel* 
 	TeleportService::SetBrowserTrackerId(getParamString("BrowserTrackerId"));
 
 	reportCounter("GameJoinStart,GameJoinStart"+DebugSettings::singleton().osPlatform(), false);
-	RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "GameJoin", "Start");
 	Stats::reportGameStatus("JoiningGame");
 
 	testing = (getParamString("ClientTicket").length() == 0);
 	logAnalytics = (rand() % 100 == 1);
 
-	if (DFFlag::UseR15Character)
-		dataModel->create<Network::Client>();
-
-	dataModel->setPlaceID(getParamInt("PlaceId"), getParamBool("IsRobloxPlace"));
+	dataModel->setPlaceID(getParamInt("PlaceId"), getParamBool("IsANORRLPlace"));
 	int universeId = getParamInt("UniverseId");
 	dataModel->setUniverseId(universeId);
 	dataModel->create<HttpService>();
@@ -641,11 +605,7 @@ void PlayerConfigurer::configure(RBX::Security::Identities identity, DataModel* 
 	Reflection::EnumDesc<Network::Players::ChatOption>::singleton().convertToValue(getParamString("ChatStyle").c_str(), chatOption);
 	players->setChatOption(chatOption);
 
-	if (!DFFlag::UseR15Character)
-		dataModel->create<Network::Client>();
 	dataModel->create<Visit>();
-
-	ifSeleniumThenSetCookie("SeleniumTest1", "Started join script");
 
 	try
 	{
@@ -658,8 +618,6 @@ void PlayerConfigurer::configure(RBX::Security::Identities identity, DataModel* 
 		connections.push_back(client->connectionFailedSignal.connect(boost::bind(&PlayerConfigurer::onConnectionFailed, this, _1, _2, _3)));
 
 		client->setTicket(getParamString("ClientTicket"));
-
-		ifSeleniumThenSetCookie("SeleniumTest2", "Successfully connected to server");
 
 		client->setGameSessionID(getParamString("SessionId"));
 
@@ -678,7 +636,6 @@ void PlayerConfigurer::configure(RBX::Security::Identities identity, DataModel* 
 		}
 
 		player->setSuperSafeChat(getParamBool("SuperSafeChat"));
-		player->setUnder13(getParamBool("IsUnknownOrUnder13"));
 		Network::Player::MembershipType membershipType;
 		Reflection::EnumDesc<Network::Player::MembershipType>::singleton().convertToValue(getParamString("MembershipType").c_str(), membershipType);
 		player->setMembershipType(membershipType);
@@ -694,7 +651,13 @@ void PlayerConfigurer::configure(RBX::Security::Identities identity, DataModel* 
 		{
 			// don't care, happens when called from studio cmd bar
 		}
-		
+
+		TextService::Font chatFont;
+		Reflection::EnumDesc<TextService::Font>::singleton().convertToValue(getParamString("ChatFont").c_str(), chatFont);
+		player->setChatFont(chatFont);
+
+		player->setChatColorInt(getParamInt("ChatColor"));
+
 		player->setCharacterAppearance(getParamString("CharacterAppearance"));
 		player->setFollowUserId(getParamInt("FollowUserId"));
 		
@@ -709,8 +672,6 @@ void PlayerConfigurer::configure(RBX::Security::Identities identity, DataModel* 
 		reportError(e.what(), "CreatePlayer");
 	}
 
-	ifSeleniumThenSetCookie("SeleniumTest3", "Successfully created player");
-
 	if (!testing)
 	{
 		gamePerfMonitor.reset(new GamePerfMonitor(getParamString("BaseUrl"), getParamString("GameId"), getParamInt("PlaceId"), getParamInt("UserId")));
@@ -719,28 +680,6 @@ void PlayerConfigurer::configure(RBX::Security::Identities identity, DataModel* 
 
 	
 	dataModel->setScreenshotSEOInfo(getParamString("ScreenShotInfo"));
-	dataModel->setVideoSEOInfo(getParamString("VideoInfo"));
-
-	ifSeleniumThenSetCookie("SeleniumTest4", "Finished join");
-
-    if (FFlag::ClientABTestingEnabled)
-    {
-        try 
-        {
-            LoadABTestFromString(abTest1.get());
-        } 
-        catch(const std::exception& e1)
-        {
-            try 
-            {
-                LoadABTestFromString(abTest2.get());
-            } 
-            catch(const std::exception& e2)
-            {
-                FASTLOG2(FLog::Error, "Failed to load AB test data from both URLS: [%s] [%s]", e1.what(), e2.what());
-            }
-        }
-    }
 }
 
 void PlayerConfigurer::onPlayerChanged(const Reflection::PropertyDescriptor* propertyDescriptor)
@@ -788,7 +727,6 @@ void PlayerConfigurer::onPlayerChanged(const Reflection::PropertyDescriptor* pro
 
 			// send to influxdb
 			analyticsPoints.report("ClientJoin", DFInt::JoinInfluxHundredthsPercentage);
-
 			playStartTime = G3D::System::time();
 			playResolved = false;
 		}
@@ -869,8 +807,8 @@ void StudioConfigurer::loadCoreModules()
 		return;
 	}
 
-	shared_ptr<RBX::ScreenGui> robloxScreenGui = coreGuiService->getRobloxScreenGui();
-	if (!robloxScreenGui)
+	shared_ptr<RBX::ScreenGui> anorrlScreenGui = coreGuiService->getRobloxScreenGui();
+	if (!anorrlScreenGui)
 	{
 		return;
 	}
@@ -878,7 +816,7 @@ void StudioConfigurer::loadCoreModules()
 	shared_ptr<RBX::Folder> moduleScriptFolder = RBX::Creatable<Instance>::create<RBX::Folder>();
 	moduleScriptFolder->setName("Modules");
 	moduleScriptFolder->setANORRLLocked(true);
-	moduleScriptFolder->setParent(RBX::Instance::fastDynamicCast<RBX::Instance>(robloxScreenGui.get()));
+	moduleScriptFolder->setParent(RBX::Instance::fastDynamicCast<RBX::Instance>(anorrlScreenGui.get()));
 	
 	boost::unordered_map<std::string, ProtectedString> coreModules;
 
@@ -978,28 +916,8 @@ void StudioConfigurer::configure(RBX::Security::Identities identity, DataModel* 
 	if (Network::Players::isCloudEdit(dataModel))
 		return;
 
-	if (Network::Players::frontendProcessing(dataModel))
+	if (Network::Players::frontendProcessing(dataModel) || (FFlag::EnableModuleScriptLoadingOnACC && Network::Players::backendProcessing(dataModel)))
 		loadCoreModules();
-
-#if defined(RBX_PLATFORM_DURANGO)
-	if (ScriptContext* scriptContext = dataModel->create<ScriptContext>())
-	{
-        if(starterScript.empty()) 
-            starterScript = "StarterScript";
-        scriptContext->addCoreScriptLocal(starterScript, shared_ptr<Instance>());
-        return;
-	}
-#endif
-
-#if defined(RBX_STUDIO_BUILD) && ENABLE_XBOX_STUDIO_BUILD
-    if (ScriptContext* scriptContext = dataModel->create<ScriptContext>())
-    {
-        starterScript = "XStarterScript";
-        scriptContext->addCoreScriptLocal(starterScript, shared_ptr<Instance>());
-        return;
-    }
-#endif
-
 
 	// this will be called in case of old play solo
 	if (ScriptContext* scriptContext = dataModel->create<ScriptContext>())

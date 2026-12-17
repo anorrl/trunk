@@ -421,7 +421,7 @@ void WebBrowserAxDialog::DoUploadVideo(std::string token, std::string title, std
 
 void WebBrowserAxDialog::UploadVideo(std::string  token, SHORT doPost, SHORT postSetting, std::string  title)
 {
-	RBX::GameBasicSettings::singleton().setUploadVideoSetting((RBX::GameSettings::UploadSetting)postSetting);
+	//RBX::GameBasicSettings::singleton().setUploadVideoSetting((RBX::GameSettings::UploadSetting)postSetting);
 
 	if (doPost == 1) {
 		int placeId = dataModel->getPlaceID();

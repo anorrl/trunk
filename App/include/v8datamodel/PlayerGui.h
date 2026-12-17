@@ -2,14 +2,14 @@
 
 #pragma once
 
-#include "V8Tree/Instance.h"
+#include "v8tree/Instance.h"
 #include "GfxBase/IAdornable.h"
 
-#include "V8DataModel/InputObject.h"
-#include "V8DataModel/UserInputService.h"
+#include "v8datamodel/InputObject.h"
+#include "v8datamodel/UserInputService.h"
 #include "v8datamodel/GuiService.h"
-#include "Script/IScriptFilter.h"
-#include "Gui/GuiEvent.h"
+#include "script/IScriptFilter.h"
+#include "gui/GuiEvent.h"
 
 namespace RBX {
     
@@ -116,6 +116,7 @@ namespace RBX {
         
         void setTopbarTransparency(float transparency);
         float getTopbarTransparency(void);
+		void handleCharacterReset(Instance* starterGui);
         
 		/*override*/ void setSelectionImageObject(GuiObject* value);
 	protected:
@@ -144,7 +145,7 @@ namespace RBX {
 			COREGUI_HEALTHGUI		= 1,
 			COREGUI_BACKPACKGUI		= 2,
 			COREGUI_CHATGUI			= 3,
-			COREGUI_EMOTES          = 4,
+			COREGUI_EMOTES			= 4,
 			COREGUI_ALL				= 5 // this should ALWAYS be at the end! (make sure this is highest number)
 		};
 
@@ -164,9 +165,6 @@ namespace RBX {
 		StarterGuiService();
 		bool getShowGui() const { return showGui; }
 		void setShowGui(bool value);
-
-		bool getResetPlayerGui() const { return resetPlayerGui;}
-		void setResetPlayerGui(bool value);
 
 		void setCoreGuiEnabled(CoreGuiType type, bool enabled);
 		bool getCoreGuiEnabled(CoreGuiType type);
@@ -190,7 +188,6 @@ namespace RBX {
 		
 	protected:
 		bool showGui;
-		bool resetPlayerGui; 
 	};
 
 	//////////////////////////////////////////////////////////////////////////////
@@ -219,7 +216,7 @@ namespace RBX {
 		
 		void setGuiVisibility(bool visible);
 
-		// used to add/remove standard lua gui elements in (for ROBLOX in-game gui) -bt
+		// used to add/remove standard lua gui elements in (for ANORRL in-game gui) -bt
 		void addChild(Instance* instance);
 		void removeChild(Instance* instance);
 		void removeChild(const std::string &Name);

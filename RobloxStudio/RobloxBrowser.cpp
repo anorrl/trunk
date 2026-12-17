@@ -16,6 +16,7 @@
 // Roblox Studio Headers
 #include "RobloxMainWindow.h"
 #include "UpdateUIManager.h"
+#include "AuthenticationHelper.h"
 
 LOGVARIABLE(BrowserActivity, 0)
 FASTFLAGVARIABLE(WebkitLocalStorageEnabled, false)
@@ -27,9 +28,11 @@ RobloxBrowser::RobloxBrowser(QWidget* parent)
     , m_pPopupDlg(NULL)
     , m_loadingTimer(NULL)
     , m_refreshIncr(0.0f)
+    , neverReloadOnAuth(false)
 {
     connect(this, SIGNAL(loadStarted()), this, SLOT(loadStarted()));
     connect(this, SIGNAL(loadFinished(bool)), this, SLOT(loadFinished(bool)));
+    connect(&AuthenticationHelper::Instance(), SIGNAL(authenticationChanged(bool)), this, SLOT(onAuthenticationChanged(bool)));
     setAcceptDrops(true);
 }
 
@@ -180,4 +183,10 @@ void RobloxBrowser::paintEvent(QPaintEvent* event)
 {
     QWebView::paintEvent(event);
     drawLoadingWatermark();
+}
+
+void RobloxBrowser::onAuthenticationChanged(bool)
+{
+    if (!neverReloadOnAuth)
+        reload();
 }

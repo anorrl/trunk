@@ -66,7 +66,7 @@
 DYNAMIC_LOGGROUP(NetworkJoin)
 
 LOGGROUP(JoinSendExtraItemCount)
-FASTFLAG(DebugLocalRccServerConnection)
+FASTFLAG(DebugLocalACCServerConnection)
 FASTFLAG(RemoveUnusedPhysicsSenders)
 LOGGROUP(US14116)
 DYNAMIC_FASTFLAGVARIABLE(UseProtocolCompatibilityCheck, false)
@@ -78,7 +78,7 @@ DYNAMIC_FASTFLAGVARIABLE(LogAllPlayerPropChanges, false)
 DYNAMIC_FASTFLAGVARIABLE(TeamCreateAcceptTerrainReplicatedUpdatesWhenFilteringEnabled, true)
 
 DYNAMIC_FASTFLAG(LoadGuisWithoutChar)
-DYNAMIC_FASTFLAG(RCCSupportCloudEdit)
+DYNAMIC_FASTFLAG(ACCSupportCloudEdit)
 
 DYNAMIC_FASTINT(JoinInfluxHundredthsPercentage)
 
@@ -321,7 +321,7 @@ bool ServerReplicator::isProtocolCompatible() const
 }
 
 ServerReplicator::ServerReplicator(RakNet::SystemAddress systemAddress, Server* server, NetworkSettings* networkSettings)
-: Super(systemAddress, server->rakPeer, networkSettings, /*ClusterDebounce*/DFFlag::RCCSupportCloudEdit && server->isCloudEdit())
+: Super(systemAddress, server->rakPeer, networkSettings, /*ClusterDebounce*/DFFlag::ACCSupportCloudEdit && server->isCloudEdit())
 	, server(server)
 	, waitingForMarker(true)
 	, topReplicationContainersSent(false)
@@ -957,7 +957,7 @@ void ServerReplicator::installRemotePlayerSafe(weak_ptr<ServerReplicator> weakTh
     }
     catch (RBX::base_exception& e)
     {
-        // catch the exception.  Something has gone wrong in this process.  This shouldn't crash RCC.
+        // catch the exception.  Something has gone wrong in this process.  This shouldn't crash ACC.
         (void)(e);
         strongThis->remotePlayer = RBX::Creatable<RBX::Instance>::create<RBX::Network::Player>();
         strongThis->requestDisconnect(DisconnectReason_SendPacketError);
@@ -1148,7 +1148,7 @@ void CheatHandlingServerReplicator::installRemotePlayer(const std::string& prefe
 		shouldSetParent = false;
 	}
 
-	if (FFlag::DebugLocalRccServerConnection)
+	if (FFlag::DebugLocalACCServerConnection)
 	{
 		// skip the security check
 	}

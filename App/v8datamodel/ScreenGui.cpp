@@ -1,9 +1,9 @@
 #include "stdafx.h"
 
-#include "V8DataModel/GuiObject.h"
-#include "V8DataModel/ScreenGui.h"
-#include "V8DataModel/PlayerGui.h"
-#include "V8DataModel/GuiService.h"
+#include "v8datamodel/GuiObject.h"
+#include "v8datamodel/ScreenGui.h"
+#include "v8datamodel/PlayerGui.h"
+#include "v8datamodel/GuiService.h"
 #include "GfxBase/Adorn.h"
 #include "FastLog.h"
 
@@ -13,11 +13,14 @@ namespace RBX {
     REFLECTION_BEGIN();
 	static const Reflection::PropDescriptor<ScreenGui, Vector2int16> prop_ReplicateAbsoluteSize("ReplicatingAbsoluteSize", category_Data, &ScreenGui::getAbsoluteSize, &ScreenGui::setReplicatingAbsoluteSize,  Reflection::PropertyDescriptor::REPLICATE_ONLY);
 	static const Reflection::PropDescriptor<ScreenGui, Vector2int16> prop_ReplicateAbsolutePosition("ReplicatingAbsolutePosition", category_Data, &ScreenGui::getAbsolutePosition, &ScreenGui::setReplicatingAbsolutePosition, Reflection::PropertyDescriptor::REPLICATE_ONLY);
-    REFLECTION_END();
+	static const Reflection::PropDescriptor<ScreenGui, bool> prop_ignoreGuiInset("IgnoreGuiInset", category_Data, &ScreenGui::getIgnoreGuiInsetConst, &ScreenGui::setIgnoreGuiInset, Reflection::PropertyDescriptor::STANDARD, Security::None);
+	static const Reflection::PropDescriptor<ScreenGui, int> prop_displayOrder("DisplayOrder", category_Data, &ScreenGui::getDisplayOrder, &ScreenGui::setDisplayOrder, Reflection::PropertyDescriptor::STANDARD, Security::None);
+	REFLECTION_END();
 
 	ScreenGui::ScreenGui()
 		:DescribedCreatable<ScreenGui, GuiLayerCollector, sScreenGui>(sScreenGui)
 		,renderable(false)
+		,ignoreGuiInset(false)
 		,bufferedViewport(Rect2D::xywh(0.0f, 0.0f, 800.0f, 600.0f))
 	{
 	}
@@ -25,6 +28,7 @@ namespace RBX {
 	ScreenGui::ScreenGui(const char* name)
 		:DescribedCreatable<ScreenGui, GuiLayerCollector, sScreenGui>(name)
 		,renderable(false)
+		,ignoreGuiInset(false)
 	{
 	}
     
@@ -133,7 +137,7 @@ namespace RBX {
 
 	void ScreenGui::render2dContext(Adorn* adorn, const Instance* context)
 	{
-        setBufferedViewport(adorn->getUserGuiRect());
+        setBufferedViewport(adorn->getUserGuiRect(!ignoreGuiInset));
 
 		Super::render2dContext(adorn, context);
 	}
@@ -146,13 +150,23 @@ namespace RBX {
             handleResize(bufferedViewport, false);
 		}
     }
+
+	void ScreenGui::setIgnoreGuiInset(bool value) {
+		if (value != ignoreGuiInset)
+		{
+			ignoreGuiInset = value;
+			ignoreGuiInsetChangedSignal(value);
+		}
+	}
     
     Vector2 ScreenGui::getAbsolutePosition() const
     {
         if (GuiService* guiService = RBX::ServiceProvider::find<GuiService>(this))
         {
-            Vector4 guiInset = guiService->getGlobalGuiInset();
-            return Vector2(absolutePosition.x - guiInset.x, absolutePosition.y - guiInset.y);
+			if (!getIgnoreGuiInsetConst()) {
+				Vector4 guiInset = guiService->getGlobalGuiInset();
+				return Vector2(absolutePosition.x - guiInset.x, absolutePosition.y - guiInset.y);
+			}
         }
         return absolutePosition;
     }
@@ -230,6 +244,14 @@ namespace RBX {
 				return true;
 		}
 		return false;
+	}
+
+	void ScreenGui::setDisplayOrder(int value) {
+		if (value != displayOrder)
+		{
+			displayOrder = value;
+			raisePropertyChanged(prop_displayOrder);
+		}
 	}
 
 	const char* const  sGuiMain = "GuiMain";

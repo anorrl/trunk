@@ -56,6 +56,16 @@ namespace RBX {
         
         void setBufferedViewport(Rect2D newViewport);
 
+		rbx::signal<void(bool)> ignoreGuiInsetChangedSignal;
+
+		bool ignoreGuiInset;
+		bool getIgnoreGuiInsetConst() const { return ignoreGuiInset; }
+		bool getIgnoreGuiInset() { return ignoreGuiInset; }
+		void setIgnoreGuiInset(bool value);
+
+		int getDisplayOrder() const { return displayOrder; }
+		void setDisplayOrder(int value);
+
 	protected:
 		ScreenGui(const char* name);
 

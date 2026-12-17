@@ -26,34 +26,35 @@
 #include <QDialog>
 
 // 3rd Party Headers
-#include "G3D/System.h"
+#include "g3d/System.h"
 #include <boost/unordered_map.hpp>
 
 // Roblox Headers
-#include "V8Datamodel/Animation.h"
-#include "V8DataModel/BasicPartInstance.h"
-#include "V8Datamodel/ChangeHistory.h"
-#include "V8Datamodel/ContentProvider.h"
-#include "V8DataModel/CSGDictionaryService.h"
-#include "V8Datamodel/DataModel.h"
-#include "V8Datamodel/Decal.h"
-#include "V8Datamodel/GameBasicSettings.h"
-#include "V8Datamodel/KeyframeSequence.h"
-#include "V8Datamodel/KeyframeSequenceProvider.h"
-#include "V8DataModel/NonReplicatedCSGDictionaryService.h"
-#include "V8DataModel/PartOperation.h"
-#include "V8DataModel/PartOperationAsset.h"
-#include "V8Datamodel/PhysicsSettings.h"
-#include "V8Datamodel/PlayerGui.h"
-#include "V8Datamodel/SpecialMesh.h"
-#include "V8Datamodel/Tool.h"
-#include "V8Datamodel/Visit.h"
-#include "v8DataModel/Workspace.h"
+#include "v8datamodel/Animation.h"
+#include "v8datamodel/BasicPartInstance.h"
+#include "v8datamodel/ChangeHistory.h"
+#include "v8datamodel/ContentProvider.h"
+#include "v8datamodel/CSGDictionaryService.h"
+#include "v8datamodel/DataModel.h"
+#include "v8datamodel/Decal.h"
+#include "v8datamodel/GameBasicSettings.h"
+#include "v8datamodel/KeyframeSequence.h"
+#include "v8datamodel/KeyframeSequenceProvider.h"
+#include "v8datamodel/NonReplicatedCSGDictionaryService.h"
+#include "v8datamodel/PartOperation.h"
+#include "v8datamodel/PartOperationAsset.h"
+#include "v8datamodel/PhysicsSettings.h"
+#include "v8datamodel/PlayerGui.h"
+#include "v8datamodel/SpecialMesh.h"
+#include "v8datamodel/Tool.h"
+#include "v8datamodel/Visit.h"
+#include "v8datamodel/Workspace.h"
+#include "v8datamodel/Folder.h"
 #include "v8datamodel/ToolsPart.h"
-#include "V8Tree/Instance.h"
-#include "V8Xml/SerializerBinary.h"
-#include "V8Xml/WebParser.h"
-#include "V8Xml/XmlSerializer.h"
+#include "v8tree/Instance.h"
+#include "v8xml/SerializerBinary.h"
+#include "v8xml/WebParser.h"
+#include "v8xml/XmlSerializer.h"
 #include "network/api.h"
 #include "network/Players.h"
 #include "tool/AdvMoveTool.h"
@@ -64,11 +65,11 @@
 #include "script/script.h"
 #include "rbx/Log.h"
 #include "tool/ToolsArrow.h"
-#include "Util/RobloxGoogleAnalytics.h"
 #include "GeometryGenerator.h"
 #include "../CSG/CSGKernel.h"
 #include "RobloxServicesTools.h"
 #include "tool/MoveResizeJoinTool.h"
+#include "v8datamodel/Accoutrement.h"
 
 // Roblox Studio Headers
 #include "StudioUtilities.h"
@@ -97,16 +98,10 @@
 
 #include "v8xml/SerializerBinary.h"
 
-//Video record related includes
-#ifdef _WIN32
-    //#include "VideoControl.h"
-    //#include "DSVideoCaptureEngine.h"
-#endif
 #include "ManageEmulationDeviceDialog.h"
 
 FASTFLAG(PrefetchResourcesEnabled)
 FASTFLAG(LuaDebugger)
-FASTFLAG(GoogleAnalyticsTrackingEnabled)
 
 FASTFLAG(StudioCSGAssets)
 FASTFLAG(StudioNewWiki)
@@ -114,6 +109,7 @@ FASTFLAG(GameExplorerUseV2AliasEndpoint)
 FASTFLAG(StudioEnableGameAnimationsTab)
 FASTFLAG(PhysicsAnalyzerEnabled)
 
+FASTFLAG(StudioCSGAssetsUploadOnPublish)
 FASTFLAG(UseBuildGenericGameUrl)
 
 DYNAMIC_FASTFLAG(DraggerUsesNewPartOnDuplicate)
@@ -130,11 +126,11 @@ DYNAMIC_FASTFLAG(UseRemoveTypeIDTricks)
 static const char* sCollisionToggleModeSetting = "CollisionToggleMode";
 static const char* sLocalTranslationModeSetting = "LocalTranslationMode";
 static const char* sLocalRotationModeSetting = "LocalRotationMode";
-static const char* sRibbonJointCreationMode = "rbxRibbonJointCreationMode";
-static const char* sRibbonStartServerSetting = "rbxRibbonStartServer";
-static const char* sRibbonNumPlayerSetting = "rbxRibbonNumPlayer";
+static const char* sRibbonJointCreationMode = "arlRibbonJointCreationMode";
+static const char* sRibbonStartServerSetting = "arlRibbonStartServer";
+static const char* sRibbonNumPlayerSetting = "arlRibbonNumPlayer";
 
-static const char* sRobloxMimeType = "application/x-roblox-studio";
+static const char* sRobloxMimeType = "application/x-anorrl-studio";
 
 bool StudioMaterialVerb::sMaterialActionActAsTool = false;
 bool StudioColorVerb::sColorActionActAsTool = false;
@@ -173,6 +169,41 @@ void GroupSelectionVerb::doIt(IDataState* dataState)
 
 	dataState->setDirty(true);
 }
+
+/*GroupFolderSelectionVerb::GroupFolderSelectionVerb(DataModel* dataModel) :
+	EditSelectionVerb("GroupFolder", dataModel)
+{
+	;
+}
+
+bool GroupFolderSelectionVerb::isEnabled() const
+{
+	if (!Super::isEnabled())
+		return false;
+	else {
+		Selection* sel = ServiceProvider::find< Selection >(dataModel);
+		return sel && sel->size() > 0;
+	}
+}
+
+void GroupFolderSelectionVerb::doIt(IDataState* dataState)
+{
+	FASTLOG(FLog::Verbs, "Gui:GroupFolderSelection");
+
+	Selection* sel = ServiceProvider::create< Selection >(dataModel);
+
+	RBX::Folder* folderInstance = workspace->groupFolder(sel->begin(), sel->end()).get();
+
+	sel->setSelection(folderInstance);
+
+	// TODO: Undo/Redo...
+	{
+		DataModel::LegacyLock lock(dataModel, DataModelJob::Write);
+		ChangeHistoryService::requestWaypoint(getName().c_str(), workspace.get());
+	}
+
+	dataState->setDirty(true);
+}*/
 
 ///////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////
@@ -761,7 +792,7 @@ void InsertModelVerb::insertModel()
 	if (fileName.isEmpty())
 		return;
 
-	if (fileName.endsWith(".arlmx", Qt::CaseInsensitive) || fileName.endsWith(".arlmx", Qt::CaseInsensitive))
+	if (fileName.endsWith(".arlm", Qt::CaseInsensitive) || fileName.endsWith(".arlmx", Qt::CaseInsensitive))
 	    StudioUtilities::insertModel(RBX::shared_from(m_pDataModel), fileName, m_bInsertInto);
 	else
 		StudioUtilities::insertScript(RBX::shared_from(m_pDataModel), fileName);
@@ -787,8 +818,8 @@ void SelectionSaveToFileVerb::saveToFile()
 	if ( rbxmLastDir.isEmpty() )
         rbxmLastDir = RobloxMainWindow::getDefaultSavePath();
 
-    QString fileExtnModels("ANORRL XML Model Files (*.arlmx);;ANORRL Model Files (*.arlm)");
-    QString fileExtnScripts("ANORRL Lua Scripts (*.lua)");
+	QString fileExtnModels("ANORRL XML Model Files (*.arlmx);;ANORRL Model Files (*.arlm)");
+	QString fileExtnScripts("ANORRL Lua Scripts (*.lua)");
 
 	QString fileExtn = fileExtnModels;
 
@@ -835,7 +866,7 @@ void SelectionSaveToFileVerb::saveToFile()
 
 	if (fileName.endsWith(".arlm", Qt::CaseInsensitive) || fileName.endsWith(".arlmx", Qt::CaseInsensitive))
 	{
-	    QByteArray ba = fileName.toAscii();
+	    QByteArray ba = fileName.toLatin1();
 	    const char *c_str = ba.constData();
 
 	    // Stream the XML data
@@ -945,7 +976,7 @@ void PublishToRobloxAsVerb::initDialog()
 	mutex.lock();
 	try
 	{
-		QString initialUrl = QString("%1/IDE/publishas").arg(RobloxSettings::getBaseURL());
+		QString initialUrl = QString("%1/ide/publishas").arg(RobloxSettings::getBaseURL());
 
 		if (!m_dlg)
         {
@@ -978,8 +1009,7 @@ void PublishToRobloxAsVerb::doIt(RBX::IDataState*)
 		initDialog();
 	else
 	{
-		// "http://www.anorrl.com/IDE/Upload.aspx"
-		QString initialUrl = QString("%1/IDE/Upload.aspx").arg(RobloxSettings::getBaseURL());
+		QString initialUrl = QString("%1/ide/publishas").arg(RobloxSettings::getBaseURL());
 
 		if (!m_dlg)
         {
@@ -1011,7 +1041,7 @@ static void AnimationResponse(std::string* response, std::exception*, shared_ptr
 		istream >> newAssetId;
 
 		QString baseUrl = RobloxSettings::getBaseURL();
-		animation->setAssetId(RBX::format("%s/Asset?ID=%d", qPrintable(baseUrl), newAssetId));
+		animation->setAssetId(RBX::format("%s/asset/?id=%d", qPrintable(baseUrl), newAssetId));
 	}
 }
 
@@ -1145,13 +1175,20 @@ void PublishSelectionToRobloxVerb::doIt(RBX::IDataState*)
 		}
 	}
 
-	// "http://www.anorrl.com/UI/Save.aspx"
+	bool isAccessory = false;
+	sel = RBX::ServiceProvider::find<RBX::Selection>(m_pDataModel);
+	if (sel && sel->size() == 1)
+		if (dynamic_cast<RBX::Accoutrement*>(sel->front().get()))
+			isAccessory = true;
+
 	QString initialUrl;
 	if(isScript)
-		initialUrl = QString("%1/UI/Save.aspx?type=Lua").arg(RobloxSettings::getBaseURL());
+		initialUrl = QString("%1/develop/create/lua").arg(RobloxSettings::getBaseURL());
+	else if (isAccessory)
+		initialUrl = QString("%1/develop/create/hat").arg(RobloxSettings::getBaseURL());
 	else if (isAnimation)
 	{
-		initialUrl = QString("%1/studio/animations/publish").arg(RobloxSettings::getBaseURL());
+		initialUrl = QString("%1/develop/create/anim").arg(RobloxSettings::getBaseURL());
 		if (FFlag::StudioEnableGameAnimationsTab)
 		{
 			RobloxGameExplorer& gameExplorer = UpdateUIManager::Instance().getViewWidget<RobloxGameExplorer>(eDW_GAME_EXPLORER);
@@ -1160,7 +1197,7 @@ void PublishSelectionToRobloxVerb::doIt(RBX::IDataState*)
 		}
 	}
 	else
-		initialUrl = QString("%1/UI/Save.aspx?type=Model").arg(RobloxSettings::getBaseURL());
+		initialUrl = QString("%1/develop/create/model").arg(RobloxSettings::getBaseURL());
 
 	if (!m_dlg)
     {
@@ -1478,7 +1515,7 @@ CreatePluginVerb::CreatePluginVerb( RBX::VerbContainer* pVerbContainer )
 
 void CreatePluginVerb::doIt( RBX::IDataState* dataState )
 {
-	QDesktopServices::openUrl(QUrl("http://wiki.anorrl.com/index.php/How_To_Make_Plugins"));
+	QDesktopServices::openUrl(QUrl("https://wiki.roblox.com/index.php/How_To_Make_Plugins"));
 }
 
 PlaySoloVerb::PlaySoloVerb(RBX::VerbContainer* pVerbContainer)
@@ -1506,7 +1543,7 @@ void PlaySoloVerb::doIt(RBX::IDataState*)
         return;
     }
 
-	// loadfile('http://www.anorrl.com/game/visit.slua')()
+	// loadfile('https://www.roblox.com/game/visit.slua')()
 	QString script;
 	script = QString("loadfile(\"%1/game/visit.slua?IsPlaySolo=1&placeId=%2&universeId=%3\")()\n")
 		.arg(RobloxSettings::getBaseURL())
@@ -1630,6 +1667,7 @@ void StartServerVerb::doIt(RBX::IDataState*)
 	// loadfile('http://www.anorrl.com/game/gameserver.slua')(<placeid>, 53640)
 	std::string scriptUrl = FFlag::UseBuildGenericGameUrl ? BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "") : RobloxSettings::getBaseURL().toStdString();
 
+
 	QString script;
 	script = QString(
 		"loadfile(\"%1/game/gameserver.slua\")(%2, 53640, nil, nil, \"%4\", %3)\n")
@@ -1651,11 +1689,10 @@ StartPlayerVerb::StartPlayerVerb(RBX::VerbContainer* pVerbContainer)
 
 void StartPlayerVerb::doIt(RBX::IDataState*)
 {
-    // loadfile('http://www.anorrl.com//game/join.ashx?UserID=0&serverPort=53640')()
+    // loadfile('https://www.roblox.com/game/join.ashx?UserID=0&serverPort=53640')()
 	QString script;
-	std::string scriptUrl = FFlag::UseBuildGenericGameUrl ? BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "") : RobloxSettings::getBaseURL().toStdString();
 	script = QString("loadfile(\"%1/game/join.ashx?UserID=0&serverPort=53640&universeId=%2\")()\n")
-		.arg(::trim_trailing_slashes(scriptUrl).c_str())
+		.arg(RobloxSettings::getBaseURL())
 		.arg(m_pDataModel->getUniverseId());
 	
 	if (RobloxIDEDoc::getIsCloudEditSession() || (!RBX::Network::Players::clientIsPresent(m_pDataModel) && !RBX::Network::Players::findConstLocalPlayer(m_pDataModel)))
@@ -1960,15 +1997,6 @@ void ScreenshotVerb::showPostImageWebDialog()
     if (!m_spDataModel)
         return;
 
-	QString url = QString("%1/UploadMedia/PostImage.aspx?from=client&rand=%2&seostr=%3&filename=%4").arg(RobloxSettings::getBaseURL())
-																									.arg(rand())
-																									.arg(getSEOStr())
-																									.arg(m_fileToUpload);
-
-	WebDialog *pWebDialog = new WebDialog(&UpdateUIManager::Instance().getMainWindow(), url, m_spDataModel.get());
-	pWebDialog->exec();
-	pWebDialog->deleteLater();
-
 	UpdateUIManager::Instance().updateToolBars();
 }
 
@@ -2048,7 +2076,7 @@ QString ScreenshotVerb::getSEOStr()
 {
 	QString seo = QString::fromStdString(m_spDataModel->getScreenshotSEOInfo());
 	if (seo.isEmpty())
-		seo = tr("A screenshot from Roblox.  Learn more at http://www.anorrl.com");
+		seo = tr("A screenshot from ANORRL.  Learn more at https://www.anorrl.com");
 	return seo;
 }
 
@@ -2067,130 +2095,6 @@ void ScreenshotVerb::reconnectScreenshotSignal()
 	m_spDataModel->screenshotReadySignal.connect(boost::bind(&ScreenshotVerb::onScreenshotFinished, this, _1));
 }
 
-//Video recording is currently supported on windows only
-#ifdef _WIN32
-
-RecordToggleVerb::RecordToggleVerb(RBX::DataModel* pDataModel, RBX::ViewBase* pViewGfx)
-: RBX::Verb(pDataModel, "RecordToggle")
-, m_pDataModel(pDataModel)
-, m_jobWait(false)
-, m_jobDone(false)
-, m_threadDone(false)
-, m_bStop(false)
-, m_bIsBusy(false)
-{
-    //m_pVideoControl.reset(new RBX::VideoControl(new RBX::DSVideoCaptureEngine(), pViewGfx,
-    //                                            pViewGfx->getFrameRateManager(),
-    //                                            this));
-
-	//m_helperThread.reset(new boost::thread(boost::bind(&RecordToggleVerb::action, this)));
-}
-
-RecordToggleVerb::~RecordToggleVerb()
-{
-	//m_bStop = true;
-	//m_jobWait.Set();
-	//m_threadDone.Wait();
-}
-
-bool RecordToggleVerb::isEnabled() const
-//{	return (RBX::GameSettings::singleton().videoCaptureEnabled && !StudioUtilities::isVideoUploading() && !m_bIsBusy); }
-{ return false; }
-
-bool RecordToggleVerb::isChecked() const
-{	return isRecording(); }
-
-bool RecordToggleVerb::isSelected() const
-{	return isRecording(); }
-
-void RecordToggleVerb::startRecording()
-{
-	/*RBX::Soundscape::SoundService* pSoundService = RBX::ServiceProvider::create<RBX::Soundscape::SoundService>(m_pDataModel);
-	RBXASSERT(pSoundService);
-
-	m_pVideoControl->startRecording(pSoundService);
-	StudioUtilities::setVideoFileName(m_pVideoControl->getFileName());
-
-	RBX::GameSettings::singleton().videoRecordingSignal(true);
-	m_bIsBusy = false;*/
-}
-
-void RecordToggleVerb::stopRecording(bool showUploadDialog)
-{
-	/*m_pVideoControl->stopRecording();
-
-	if (showUploadDialog && (RBX::GameBasicSettings::singleton().getUploadVideoSetting() != RBX::GameSettings::NEVER))
-	{
-		QTimer::singleShot(0, this, SLOT(uploadVideo()));
-	}
-	else
-	{
-		m_bIsBusy = false;
-		UpdateUIManager::Instance().updateToolBars();
-	}
-
-	RBX::GameSettings::singleton().videoRecordingSignal(false);*/
-}
-
-bool RecordToggleVerb::isRecording() const
-//{ return m_pVideoControl->isVideoRecording(); }
-{ return false; }
-
-void RecordToggleVerb::doIt(RBX::IDataState*)
-{
-	if (m_bIsBusy)
-		return;
-	/*m_bIsBusy = true;
-
-	if (m_pVideoControl->isVideoRecording())
-	{
-		m_job = boost::bind(&RecordToggleVerb::stopRecording, this, true);
-		m_jobWait.Set();
-		m_jobDone.Wait();
-	}
-	else
-	{
-        m_job = boost::bind(&RecordToggleVerb::startRecording, this);
-        m_jobWait.Set();
-        m_jobDone.Wait();
-    }*/
-}
-
-void RecordToggleVerb::uploadVideo()
-{
-	/*char n[16];
-	itoa(rand(), n, 10);
-	QString url = QString("%1/UploadMedia/UploadVideo.aspx?from=client&rand=").arg(RobloxSettings::getBaseURL());
-	url.append(n);
-
-	WebDialog *pWebDialog = new WebDialog(&UpdateUIManager::Instance().getMainWindow(), url, m_pDataModel);
-	pWebDialog->exec();
-	pWebDialog->deleteLater();
-
-	m_bIsBusy = false;
-	UpdateUIManager::Instance().updateToolBars();*/
-}
-
-void RecordToggleVerb::action()
-{
-	//RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO,  "Starting vid. rec. helper thread");
-	CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
-	while(!m_bStop)
-	{
-		m_jobWait.Wait();
-		if (!m_bStop)
-		{
-			m_job();
-			m_jobDone.Set();
-		}
-	}
-	CoUninitialize();
-	//RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO,  "Exiting vid. rec. helper thread");
-	m_threadDone.Set();
-}
-
-#endif
-
 ExportSelectionVerb::ExportSelectionVerb(RBX::DataModel* pDataModel)
 : RBX::Verb(pDataModel, "ExportSelectionVerb")
 , m_pDataModel(pDataModel)
@@ -2198,9 +2102,6 @@ ExportSelectionVerb::ExportSelectionVerb(RBX::DataModel* pDataModel)
 
 void ExportSelectionVerb::doIt(RBX::IDataState*)
 {
-	if (FFlag::GoogleAnalyticsTrackingEnabled)
-		RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_STUDIO, "ExportSelection");
-
 	QTimer::singleShot(0, RobloxDocManager::Instance().getPlayDoc(), SLOT(exportSelection()));
 }
 
@@ -2211,9 +2112,6 @@ ExportPlaceVerb::ExportPlaceVerb(RBX::DataModel* pDataModel)
 
 void ExportPlaceVerb::doIt(RBX::IDataState*)
 {
-	if (FFlag::GoogleAnalyticsTrackingEnabled)
-		RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_STUDIO, "ExportPlace");
-
 	QTimer::singleShot(0, RobloxDocManager::Instance().getPlayDoc(), SLOT(exportPlace()));
 }
 
@@ -2323,7 +2221,7 @@ void PublishToRobloxVerb::save(RBX::ContentId contentID,bool* outError,QString* 
 
     try
     {
-        if (FFlag::StudioCSGAssets)
+        if (FFlag::StudioCSGAssets && FFlag::StudioCSGAssetsUploadOnPublish)
             PartOperationAsset::publishAll(m_pDataModel);
 
 		// it is possible to publish from build mode, where game explorer isn't initialized
@@ -2432,14 +2330,14 @@ JointToolHelpDialogVerb::JointToolHelpDialogVerb( RBX::VerbContainer* pVerbConta
 
 void JointToolHelpDialogVerb::doIt( RBX::IDataState* dataState )
 {
-	QDesktopServices::openUrl(QUrl("http://wiki.anorrl.com/index.php/Joint#Automatic_creation"));
+	QDesktopServices::openUrl(QUrl("http://wiki.roblox.com/index.php/Joint#Automatic_creation"));
 }
 
 StudioMaterialVerb::StudioMaterialVerb(RBX::DataModel* dataModel)
 : MaterialVerb(dataModel, "StudioMaterialVerb")
 {
 	// initialize default value
-	StudioMaterialVerb::sMaterialActionActAsTool = RobloxSettings().value("rbxMaterialActionActAsTool", false).toBool();;
+	StudioMaterialVerb::sMaterialActionActAsTool = RobloxSettings().value("arlMaterialActionActAsTool", false).toBool();;
 }
 
 void StudioMaterialVerb::doIt( RBX::IDataState* dataState )
@@ -2484,7 +2382,7 @@ StudioColorVerb::StudioColorVerb(RBX::DataModel* dataModel)
 {
 	addColorToIcon();
 	// initialize default value
-	StudioColorVerb::sColorActionActAsTool = RobloxSettings().value("rbxColorActionActAsTool", false).toBool();
+	StudioColorVerb::sColorActionActAsTool = RobloxSettings().value("arlColorActionActAsTool", false).toBool();
 }
 
 void StudioColorVerb::doIt( RBX::IDataState* dataState )

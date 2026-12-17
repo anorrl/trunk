@@ -186,7 +186,7 @@ void RobloxCookieJar::loadCookiesFromDisk(const QString &url, bool authenticate)
 	if(m_cookieReadMap[url] != true)
 	{
 		// Do Not mix the RobloxStudio Settings with Cookies, create a separate plist file for StudioBrowser
-		QSettings settings("Roblox", "RobloxStudioBrowser");
+		QSettings settings("ANORRL", "ANORRLStudioBrowser");
 		QString cookieName, valueStr, cookieStr, expDateStr;
 
 		settings.beginGroup(url);
@@ -274,7 +274,7 @@ QString RobloxCookieJar::getCookieValue(const QString &hostURL, const QString& c
 	QString result;
 	QString hostName = url.host().mid(url.host().indexOf(QString(".")) + 1);
 
-	QSettings settings("Roblox", "RobloxStudioBrowser");
+	QSettings settings("ANORRL", "ANORRLStudioBrowser");
 	settings.beginGroup(hostName);
 	QStringList childKeys = settings.childKeys();
 

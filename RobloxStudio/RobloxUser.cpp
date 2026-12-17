@@ -60,13 +60,15 @@ void RobloxUser::currentUserReplied(RBX::HttpFuture future)
 	try
 	{
 		std::string result = future.get();
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, result.c_str());
 		shared_ptr<const RBX::Reflection::ValueTable> v(new RBX::Reflection::ValueTable);
 		RBX::WebParser::parseJSONTable(result, v);
 		m_webKitUserId   = v->at("UserId").cast<int>();
 		m_webKitUserName = v->at("Name").cast<std::string>();
 	}
-	catch (...)
+	catch (std::exception e)
 	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_ERROR, e.what());
 		m_webKitUserId = -1;
 		m_webKitUserName = "";
 	}

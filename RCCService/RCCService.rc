@@ -69,13 +69,13 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "ROBLOX Corporation"
-            VALUE "FileDescription", "ROBLOX Compute Cloud Service"
-            VALUE "FileVersion", "0, 75, 0, 691"
+            VALUE "FileDescription", "ANORRL Compute Cloud Service"
+            VALUE "FileVersion", "0, 1, 0, 0"
             VALUE "InternalName", "RCCService.exe"
             VALUE "LegalCopyright", "© 2013 ROBLOX Corporation.  All rights reserved."
-            VALUE "OriginalFilename", "RCCService.exe"
-            VALUE "ProductName", "RCC Service"
-            VALUE "ProductVersion", "0, 75, 0, 0"
+            VALUE "OriginalFilename", "ACCService.exe"
+            VALUE "ProductName", "ACC Service"
+            VALUE "ProductVersion", "0, 1, 0, 0"
         END
     END
     BLOCK "VarFileInfo"
@@ -92,7 +92,7 @@ END
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDI_ICON1               ICON                    "icon1.ico"
+IDI_ICON1               ICON                    "anorrl.ico"
 #endif    // English (U.S.) resources
 /////////////////////////////////////////////////////////////////////////////
 

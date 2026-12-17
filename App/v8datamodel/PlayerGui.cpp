@@ -1,22 +1,22 @@
 #include "stdafx.h"
 
 /* Copyright 2003-2009 ROBLOX Corporation, All Rights Reserved  */
-#include "V8DataModel/PlayerGui.h"
-#include "V8DataModel/TextLabel.h"
+#include "v8datamodel/PlayerGui.h"
+#include "v8datamodel/TextLabel.h"
 #include "v8datamodel/ImageLabel.h"
-#include "V8DataModel/Frame.h"
-#include "V8DataModel/DebrisService.h"
-#include "V8DataModel/ScreenGui.h"
-#include "V8DataModel/Workspace.h"
-#include "V8DataModel/GuiBase2d.h"
+#include "v8datamodel/Frame.h"
+#include "v8datamodel/DebrisService.h"
+#include "v8datamodel/ScreenGui.h"
+#include "v8datamodel/Workspace.h"
+#include "v8datamodel/GuiBase2d.h"
 #include "v8datamodel/GuiService.h"
 #include "v8datamodel/ScrollingFrame.h"
 #include "GfxBase/IAdornableCollector.h"
-#include "Network/Player.h"
-#include "Network/Players.h"
-#include "Util/LuaWebService.h"
-#include "Script/Script.h"
-#include "Script/ScriptContext.h"
+#include "network/Player.h"
+#include "network/Players.h"
+#include "util/LuaWebService.h"
+#include "script/script.h"
+#include "script/ScriptContext.h"
 
 #define START_PROJECTION_DISTANCE 50000.0f
 
@@ -24,6 +24,14 @@ DYNAMIC_FASTFLAGVARIABLE(SetCoreDisableNotifications, false)
 DYNAMIC_FASTFLAGVARIABLE(SetCoreSendNotifications, false)
 DYNAMIC_FASTFLAGVARIABLE(SetCoreMoveChat, false)
 DYNAMIC_FASTFLAGVARIABLE(SetCoreDisableChatBar, false)
+
+#if _MSC_VER <= 1929
+namespace std {
+	bool isfinite(double num) {
+		return boost::math::isfinite(num);
+	}
+}
+#endif
 
 namespace RBX {
 
@@ -195,10 +203,10 @@ bool BasePlayerGui::isCloserGuiObject(const Rect2D& currentRect, const Vector2& 
 	bool isIntersecting = !getClosestGuiPoints(currentRect, guiObjectRect, beginTestPoint, endTestPoint);
 	if (!isIntersecting && minIntersectDist == START_PROJECTION_DISTANCE)
 	{
-		const float maxAngle =  RBX::Math::piHalff()/4.0f;
+		const float maxAngle = RBX::Math::piHalff()/4.0f;
 		float newAngle = getAngleBetween(beginTestPoint, endTestPoint, inputDirection);
 
-		if (!boost::math::isfinite(newAngle) || newAngle > maxAngle)
+		if (!std::isfinite(newAngle) || newAngle > maxAngle)
 		{
 			return false;
 		}
@@ -230,13 +238,13 @@ bool BasePlayerGui::isCloserGuiObject(const Rect2D& currentRect, const Vector2& 
 	}
 	else if (isIntersecting) // rects are intersecting, just compare center points
 	{
-		const float maxAngle =  RBX::Math::piHalff()/4.0f;
+		const float maxAngle = RBX::Math::piHalff()/4.0f;
 		const Vector2 beginPoint = currentRect.center();
 		const Vector2 endPoint = guiObjectRect.center();
 
 		const float newAngle = getAngleBetween(beginPoint, endPoint, inputDirection);
 
-		if (boost::math::isfinite(newAngle) && newAngle <= maxAngle)
+		if (std::isfinite(newAngle) && newAngle <= maxAngle)
 		{
 			const float intersectionDist = (beginPoint - endPoint).length();
 			if (intersectionDist < minIntersectDist)
@@ -650,11 +658,11 @@ void PlayerGui::setTopbarTransparency(float transparency)
     {
         if (G3D::isFinite(transparency))
         {
-            float newTransparency = transparency < 0.25f ? 0.f : 0.5f;
-            if (newTransparency != transparency)
+			float newTransparency = transparency; //< 0.5f ? 0.f : 1.f;
+            /*if (newTransparency != transparency)
             {
-                RBX::StandardOut::singleton()->printf(MESSAGE_WARNING, "PlayerGui:SetTopbarTransparency - Attempted to set to %f, but only 0 or 0.5 are valid; setting to %f.", transparency, newTransparency);
-            }
+				RBX::StandardOut::singleton()->printf(MESSAGE_WARNING, "PlayerGui:SetTopbarTransparency - Attempted to set to %f, but only 0 or 1.0 are valid; setting to %f.", transparency, newTransparency);
+            }*/
             if (topbarTransparency != newTransparency)
             {
                 topbarTransparency = newTransparency;
@@ -686,11 +694,37 @@ void PlayerGui::setSelectionImageObject(GuiObject* value)
 	}
 }
 
+// Removes ScreenGuis that have ResetOnSpawn enabled
+void PlayerGui::handleCharacterReset(Instance* starterGui) {
+	for (size_t n = 0; n < numChildren(); n++) {
+		Instance* c = getChild(n);
+
+		// Basically, if a screengui adjacent item is found via cast then check if its Resettable
+		if (GuiLayerCollector* item = fastDynamicCast<GuiLayerCollector>(c)) {
+			if (item->getResetOnSpawn())
+				item->remove();
+		}
+	}
+
+	// copy startergui items
+	for (size_t n = 0; n < starterGui->numChildren(); n++) {
+		Instance* c = starterGui->getChild(n);
+
+		// if the item is a screengui or whatever, DONT copy if it doesn't reset on spawn.
+		if (GuiLayerCollector* item = fastDynamicCast<GuiLayerCollector>(c))
+			if (!item->getResetOnSpawn())
+				continue;
+
+		// Might be null if Instance was non-archivable
+		if (shared_ptr<Instance> copy = c->clone(EngineCreator))
+			copy.get()->setParent(this);
+	}
+}
+
 const char *const sStarterGuiService = "StarterGui";
 
 REFLECTION_BEGIN();
 static const Reflection::PropDescriptor<StarterGuiService, bool> prop_showGui("ShowDevelopmentGui", category_Data, &StarterGuiService::getShowGui, &StarterGuiService::setShowGui);
-const Reflection::PropDescriptor<StarterGuiService, bool> StarterGuiService::prop_ResetPlayerGui("ResetPlayerGuiOnSpawn", category_Data, &StarterGuiService::getResetPlayerGui, &StarterGuiService::setResetPlayerGui, Reflection::PropertyDescriptor::STANDARD, Security::None);
 
 static const Reflection::BoundFuncDesc<StarterGuiService, void(StarterGuiService::CoreGuiType, bool)> func_setCoreGuiEnabled(&StarterGuiService::setCoreGuiEnabled,"SetCoreGuiEnabled", "coreGuiType", "enabled",  Security::None);
 static const Reflection::BoundFuncDesc<StarterGuiService, bool(StarterGuiService::CoreGuiType)> func_getCoreGuiEnabled(&StarterGuiService::getCoreGuiEnabled,"GetCoreGuiEnabled", "coreGuiType", Security::None);
@@ -728,8 +762,7 @@ bool StringConverter<StarterGuiService::CoreGuiType>::convertToValue(const std::
 }
 
 StarterGuiService::StarterGuiService()
-	:showGui(true),
-    resetPlayerGui(true)
+	:showGui(true)
 {
 	Instance::setName(sStarterGuiService);
 
@@ -865,15 +898,6 @@ void StarterGuiService::setShowGui(bool value)
 	}
 }
 
-void StarterGuiService::setResetPlayerGui(bool value)
-{
-	if(resetPlayerGui != value)
-	{
-		resetPlayerGui = value;
-		raisePropertyChanged(prop_ResetPlayerGui);
-	}
-}
-
 void StarterGuiService::render2d(Adorn* adorn)
 {
 	if(showGui){
@@ -922,7 +946,7 @@ int CoreGuiService::getGuiVersion() const
 void CoreGuiService::createRobloxScreenGui()
 {
 	screenGui = Creatable<RBX::Instance>::create<ScreenGui>();
-	screenGui->setName("ANORRLGui");
+	screenGui->setName("ANORRLGui"); // because AnorrlGui looks fucking gross
 	screenGui->setANORRLLocked(true);
 	screenGui->setParent(this);
 }
@@ -931,7 +955,7 @@ shared_ptr<RBX::ScreenGui> CoreGuiService::getRobloxScreenGui()
 {
     if (!screenGui)
     {
-        createRobloxScreenGui();
+		createRobloxScreenGui();
     }
     
     if ( RBX::ScreenGui* theScreenGui = Instance::fastDynamicCast<RBX::ScreenGui>(screenGui.get()) )

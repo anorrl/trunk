@@ -1,56 +1,56 @@
 /* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 
-#include "Network/Player.h"
+#include "network/Player.h"
 
 #include "Client.h"
 #include "ClientReplicator.h"
-#include "Network/Players.h"
+#include "network/Players.h"
 #include "RobloxServicesTools.h"
-#include "V8DataModel/GuiService.h"
-#include "V8DataModel/PlayerGui.h"
-#include "V8DataModel/PlayerScripts.h"
-#include "V8DataModel/TextButton.h"
-#include "V8Datamodel/Tool.h"
-#include "V8Datamodel/ModelInstance.h"
-#include "V8Datamodel/PartInstance.h"
-#include "V8DataModel/Workspace.h"
-#include "V8DataModel/Camera.h"
-#include "V8DataModel/Backpack.h"
-#include "V8DataModel/ImageButton.h"
-#include "V8DataModel/ImageLabel.h"
-#include "V8DataModel/GameSettings.h"
-#include "V8DataModel/SpawnLocation.h"
-#include "V8DataModel/CharacterAppearance.h"
-#include "V8DataModel/DataModel.h"
-#include "V8DataModel/Teams.h"
-#include "V8DataModel/ContentProvider.h"
-#include "V8DataModel/SocialService.h"
-#include "V8DataModel/TimerService.h"
-#include "V8DataModel/DataModelMesh.h"
-#include "V8DataModel/Decal.h"
-#include "V8DataModel/Accoutrement.h"
-#include "V8DataModel/Value.h"
-#include "V8DataModel/GameBasicSettings.h"
-#include "V8DataModel/PersonalServerService.h"
+#include "v8datamodel/GuiService.h"
+#include "v8datamodel/PlayerGui.h"
+#include "v8datamodel/PlayerScripts.h"
+#include "v8datamodel/TextButton.h"
+#include "v8datamodel/Tool.h"
+#include "v8datamodel/ModelInstance.h"
+#include "v8datamodel/PartInstance.h"
+#include "v8datamodel/Workspace.h"
+#include "v8datamodel/Camera.h"
+#include "v8datamodel/Backpack.h"
+#include "v8datamodel/ImageButton.h"
+#include "v8datamodel/ImageLabel.h"
+#include "v8datamodel/GameSettings.h"
+#include "v8datamodel/SpawnLocation.h"
+#include "v8datamodel/CharacterAppearance.h"
+#include "v8datamodel/DataModel.h"
+#include "v8datamodel/Teams.h"
+#include "v8datamodel/ContentProvider.h"
+#include "v8datamodel/SocialService.h"
+#include "v8datamodel/TimerService.h"
+#include "v8datamodel/DataModelMesh.h"
+#include "v8datamodel/Decal.h"
+#include "v8datamodel/Accoutrement.h"
+#include "v8datamodel/Value.h"
+#include "v8datamodel/GameBasicSettings.h"
+#include "v8datamodel/PersonalServerService.h"
 #include "v8datamodel/HttpRbxApiService.h"
-#include "Gui/ProfanityFilter.h"
-#include "Util/LuaWebService.h"
-#include "Humanoid/Humanoid.h"
-#include "V8World/World.h"
-#include "V8World/Assembly.h"
-#include "V8World/DistributedPhysics.h"
-#include "Security/SecurityContext.h"
-#include "v8xml/xmlserializer.h"
-#include "v8xml/serializer.h"
+#include "gui/ProfanityFilter.h"
+#include "util/LuaWebService.h"
+#include "humanoid/Humanoid.h"
+#include "v8world/World.h"
+#include "v8world/Assembly.h"
+#include "v8world/DistributedPhysics.h"
+#include "security/SecurityContext.h"
+#include "v8xml/XmlSerializer.h"
+#include "v8xml/Serializer.h"
 #include "v8xml/WebSerializer.h"
-#include "Script/Script.h"
-#include "Script/CoreScript.h"
-#include "Script/ScriptContext.h"
-#include "Util/StandardOut.h"
-#include "Util/Region2.h"
-#include "Util/Http.h"
-#include "Util/AsyncHttpQueue.h"
-#include "Util/Statistics.h"
+#include "script/script.h"
+#include "script/CoreScript.h"
+#include "script/ScriptContext.h"
+#include "util/StandardOut.h"
+#include "util/Region2.h"
+#include "util/Http.h"
+#include "util/AsyncHttpQueue.h"
+#include "util/Statistics.h"
 #include "FastLog.h"
 #include "format_string.h"
 #include "v8world/ContactManager.h"
@@ -59,7 +59,7 @@
 #include "v8xml/WebParser.h"
 
 #include "GfxBase/Adorn.h"
-#include "AppDraw/DrawAdorn.h"
+#include "appdraw/DrawAdorn.h"
 #include "PersistentDataStore.h"
 
 #include <boost/algorithm/string.hpp>
@@ -68,11 +68,11 @@
 
 #include<v8datamodel/FriendService.h>
 
-#include "V8DataModel/PlayerMouse.h" // for future differences between PlayerMouse and Mouse objects
-#include "V8DataModel/UserInputService.h" 
+#include "v8datamodel/PlayerMouse.h" // for future differences between PlayerMouse and Mouse objects
+#include "v8datamodel/UserInputService.h" 
 #include "Server.h"
 #include "NetworkOwnerJob.h"
-#include "V8DataModel/TeleportService.h"
+#include "v8datamodel/TeleportService.h"
 
 const char* const RBX::Network::sPlayer = "Player";
 static const char* const kPlaceIdUrlParamFormat = "&serverplaceid=%d";
@@ -96,13 +96,11 @@ DYNAMIC_FASTFLAG(UseStarterPlayerCharacterScripts)
 DYNAMIC_FASTFLAG(UseStarterPlayerCharacter)
 
 DYNAMIC_FASTFLAG(LoadGuisWithoutChar);
-DYNAMIC_FASTFLAGVARIABLE(ApiCapitalizationChanges, false)
 
 DYNAMIC_FASTFLAGVARIABLE(LoadStarterGearWithoutLoadCharacter, false)
 DYNAMIC_FASTFLAGVARIABLE(ValidateCharacterAppearanceUrl, false)
 DYNAMIC_FASTFLAGVARIABLE(FilterKickMessage, false)
 
-DYNAMIC_FASTFLAGVARIABLE(UseR15Character, false)
 DYNAMIC_FASTFLAGVARIABLE(CloudEditDisablePlayerDestroy, false)
 
 static const int idleCheckFrequency = 30; // check for idleness every X seconds
@@ -174,7 +172,7 @@ static Reflection::BoundFuncDesc<Player, void(int)>  func_SetAccountAge(&Player:
 static Reflection::BoundFuncDesc<Player, void(std::string)>    func_Kick(&Player::kick, "Kick", "message", "", Security::None);
 static Reflection::BoundFuncDesc<Player, std::string()> func_GetGameSessionID(&Player::getGameSessionID, "GetGameSessionID", Security::Roblox);
 static Reflection::RemoteEventDesc<Player, void(std::string)> event_setShutdownMessage(&Player::setShutdownMessageSignal, 
-																								 "SetShutdownMessage", "message", Security::Roblox, 
+																								 "SetShutdownMessage", "message", Security::Roblox,
 																								 Reflection::RemoteEventCommon::REPLICATE_ONLY, 
 																								 Reflection::RemoteEventCommon::CLIENT_SERVER);
 
@@ -215,7 +213,7 @@ Reflection::BoundProp<float> Player::prop_SimulationRadius("SimulationRadius", c
 
 Reflection::EnumPropDescriptor<Player, Player::ChatMode> prop_ChatMode("ChatMode", category_Data, &Player::getChatMode, NULL, Reflection::PropertyDescriptor::UI, Security::RobloxScript);
 
-static Reflection::PropDescriptor<Player, BrickColor/**/> prop_teamColor ("TeamColor", category_Team, &Player::getTeamColor, &Player::setTeamColor);
+static Reflection::PropDescriptor<Player, BrickColor/**/> prop_teamColor("TeamColor", category_Team, &Player::getTeamColor, &Player::setTeamColor);
 static Reflection::PropDescriptor<Player, bool/**/> prop_neutral("Neutral", category_Team, &Player::getNeutral, &Player::setNeutral);
 
 static Reflection::PropDescriptor<Player, bool> prop_autoJumpEnabled("AutoJumpEnabled", category_Data, &Player::getAutoJumpEnabled, &Player::setAutoJumpEnabled);
@@ -272,6 +270,10 @@ static Reflection::RemoteEventDesc<Player, void(TeleportService::TeleportState, 
 static Reflection::RemoteEventDesc<Player, void(TeleportService::TeleportState, shared_ptr<const Reflection::ValueTable>, shared_ptr<Instance>)> event_OnTeleportInternal(&Player::onTeleportInternalSignal, "OnTeleportInternal", "teleportState", "teleportInfo", "customLoadingScreen", Security::Roblox, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
 static Reflection::PropDescriptor<Player, bool> prop_teleported("Teleported", category_Data, &Player::getTeleported, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::RobloxScript);
 static Reflection::PropDescriptor<Player, bool> prop_teleportedIn("TeleportedIn", category_Data, &Player::getTeleportedIn, &Player::setTeleportedIn, Reflection::PropertyDescriptor::STANDARD, Security::RobloxScript);
+
+static Reflection::EnumPropDescriptor<Player, TextService::Font> prop_chatFont("ChatFont", category_Data, &Player::getChatFont, &Player::setChatFont);
+static Reflection::PropDescriptor<Player, Color3> prop_chatColor("ChatColor", category_Data, &Player::getChatColor, &Player::setChatColor);
+
 REFLECTION_END();
 
 
@@ -279,7 +281,6 @@ REFLECTION_END();
 Player::Player(void)
 	:userId(0)
 	,superSafeChat(false)
-	,under13(true)
 	,simulationRadius(DistributedPhysics::MIN_CLIENT_SIMULATION_DISTANCE())
 	,maxSimulationRadius(DistributedPhysics::MAX_CLIENT_SIMULATION_DISTANCE())
 	,teamColor(BrickColor::brickWhite())
@@ -318,6 +319,7 @@ Player::Player(void)
 	,teleported(false)
 	,teleportedIn(false)
 	,autoJumpEnabled(true)
+	,chatFont(TextService::Font::FONT_NOTOSANS)
 {
 #ifndef REMOVE_PLAYER_PROTECTIONS 
 	RBX::Security::Context::current().requirePermission(RBX::Security::WritePlayer, "create a Player");
@@ -939,7 +941,7 @@ void Player::setTeamColor(BrickColor value)
 
 void Player::setNeutral(bool value)
 {
-	if ( value != neutral ) 
+	if (value != neutral)
 	{
 		neutral = value;
 		if (calculatesSpawnLocationEarly() && teamStatusChangedCallback) {
@@ -1326,24 +1328,9 @@ void Player::setAppearanceParent(weak_ptr<Player> player, weak_ptr<Instance> ins
 		else if (dynamic_cast<IEquipable*>(i.get()))
 		{
 			// hats
-			if (!DFFlag::UseR15Character)
+			if (!i->fastDynamicCast<Tool>())
 			{
-				if (!i->fastDynamicCast<Tool>())
-				{
-					i->setParent(character);
-				}
-			} else {
-				if (Humanoid* humanoid = character->findFirstChildOfType<Humanoid>())
-				{
-					if (!humanoid->getUseR15())
-					{
-						if (!i->fastDynamicCast<Tool>())
-						{
-							i->setParent(character);
-						}
-					}
-				}
-
+				i->setParent(character);
 			}
 		}
 	}
@@ -1927,15 +1914,6 @@ void Player::loadCharacter(bool inGame, std::string preferedSpawnName)
 	StarterPlayerService* starterPlayerService = ServiceProvider::create<StarterPlayerService>(this) ;
 	bool doLoadCharacterAppearance = true;
 
-    bool useR15 = false;
-    if (DFFlag::UseR15Character) 
-    {
-        if(DataModel* dataModel = DataModel::get(this))
-        {
-            useR15 = dataModel->getForceR15();
-        }
-    }
-
 	if (DFFlag::UseStarterPlayerCharacter && starterPlayerService != NULL) 
 	{
 		Instance *pStarterCharacter = starterPlayerService->findFirstChildByName("StarterCharacter");
@@ -2223,14 +2201,15 @@ void Player::rebuildGui()
 			copyChildrenToGui(starterGui, currPlayerGui);
 			copiedGuiOnce = true;
 		}
-		else if(starterGui && starterGui->getResetPlayerGui()) 
+		else if(starterGui) 
 		{
-			currPlayerGui->removeAllChildren();
-			copyChildrenToGui(starterGui, currPlayerGui);
+			currPlayerGui->handleCharacterReset(starterGui);
+
+			//currPlayerGui->removeAllChildren();
+			//copyChildrenToGui(starterGui, currPlayerGui);
 		}	
 	}
 }
-
 
 void Player::rebuildBackpack()
 {
@@ -2889,7 +2868,7 @@ void Player::onTeleportInternal(TeleportService::TeleportState teleportState, sh
 void Player::loadChatInfo() {
 	boost::function0<void> f = boost::bind(&Player::loadChatInfoInternal, weak_from(this));
 	boost::function0<void> g = boost::bind(&StandardOut::print_exception, f, RBX::MESSAGE_ERROR, false);
-	boost::thread(thread_wrapper(g, "rbx_getPlayerMetaData"));
+	boost::thread(thread_wrapper(g, "arl_getPlayerMetaData"));
 }
 
 void Player::loadChatInfoInternal(weak_ptr<Player> weakPlayer) {
@@ -2964,6 +2943,34 @@ void Player::setForceEarlySpawnLocationCalculation() {
 
 bool Player::calculatesSpawnLocationEarly() const {
 	return forceEarlySpawnLocationCalculation;
+}
+
+void Player::setChatFont(TextService::Font value)
+{
+	if (chatFont != value)
+	{
+		chatFont = value;
+		raisePropertyChanged(prop_chatFont);
+	}
+}
+
+void Player::setChatColor(Color3 value)
+{
+	if (chatColor != value)
+	{
+		chatColor = value;
+		raisePropertyChanged(prop_chatColor);
+	}
+}
+
+void Player::setChatColorInt(unsigned int value)
+{
+	Color3 c = Color3::fromARGB(value);
+	if (chatColor != c)
+	{
+		chatColor = c;
+		raisePropertyChanged(prop_chatColor);
+	}
 }
 
 namespace RBX {

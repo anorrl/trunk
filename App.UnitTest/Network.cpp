@@ -1314,7 +1314,7 @@ BOOST_AUTO_TEST_SUITE(ProtocolSchema)
 BOOST_AUTO_TEST_CASE(NewClass)
 {
     ScopedFastFlagSetting debugProtocolSynchronization("DebugProtocolSynchronization", true);
-    ScopedFastFlagSetting debugLocalRccServerConnection("DebugLocalRccServerConnection", false);
+    ScopedFastFlagSetting debugLocalACCServerConnection("DebugLocalACCServerConnection", false);
     ScopedFastFlagSetting debugForceRegenerateSchemaBitStream("DebugForceRegenerateSchemaBitStream", true);
     DataModelFixture serverDm;
     {
@@ -1401,7 +1401,7 @@ BOOST_AUTO_TEST_CASE(PropTestServer)
     isPropTestServer = true;
     registerProps(true);
     ScopedFastFlagSetting debugProtoSyncFlag("DebugProtocolSynchronization", false);
-    ScopedFastFlagSetting debugLocalRccServerConnection("DebugLocalRccServerConnection", false);
+    ScopedFastFlagSetting debugLocalACCServerConnection("DebugLocalACCServerConnection", false);
     ScopedFastFlagSetting debugForceRegenerateSchemaBitStream("DebugForceRegenerateSchemaBitStream", true);
     DataModelFixture serverDm;
     {
@@ -1453,7 +1453,7 @@ BOOST_AUTO_TEST_CASE(PropTestClient)
     }
     registerProps(false);
 	ScopedFastFlagSetting debugProtoSyncFlag("DebugProtocolSynchronization", false);
-	ScopedFastFlagSetting debugLocalRccServerConnection("DebugLocalRccServerConnection", false);
+	ScopedFastFlagSetting debugLocalACCServerConnection("DebugLocalACCServerConnection", false);
 	ScopedFastFlagSetting debugforceRegenerateSchemaBitStream("DebugForceRegenerateSchemaBitStream", true);
     DataModelFixture clientDm;
     {
@@ -1502,7 +1502,7 @@ BOOST_AUTO_TEST_CASE(EventTestServer)
     }
     registerEvents(true);
     ScopedFastFlagSetting debugProtoSyncFlag("DebugProtocolSynchronization", false);
-    ScopedFastFlagSetting debugLocalRccServerConnection("DebugLocalRccServerConnection", false);
+    ScopedFastFlagSetting debugLocalACCServerConnection("DebugLocalACCServerConnection", false);
     ScopedFastFlagSetting debugForceRegenerateSchemaBitStream("DebugForceRegenerateSchemaBitStream", true);
     DataModelFixture serverDm;
     {
@@ -1560,7 +1560,7 @@ BOOST_AUTO_TEST_CASE(EventTestClient)
     registerProps(true);
     registerEvents(false);
     ScopedFastFlagSetting debugProtoSyncFlag("DebugProtocolSynchronization", false);
-    ScopedFastFlagSetting debugLocalRccServerConnection("DebugLocalRccServerConnection", false);
+    ScopedFastFlagSetting debugLocalACCServerConnection("DebugLocalACCServerConnection", false);
     ScopedFastFlagSetting debugForceRegenerateSchemaBitStream("DebugForceRegenerateSchemaBitStream", true);
     DataModelFixture clientDm;
     {

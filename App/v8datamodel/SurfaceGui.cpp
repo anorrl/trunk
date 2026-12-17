@@ -1,47 +1,35 @@
 #include "stdafx.h"
 
-#include "V8DataModel/SurfaceGui.h"
-#include "V8DataModel/DataModel.h"
-#include "V8DataModel/PartInstance.h"
-#include "Network/Player.h"
-#include "Network/Players.h"
+#include "v8datamodel/SurfaceGui.h"
+#include "v8datamodel/DataModel.h"
+#include "v8datamodel/PartInstance.h"
+#include "network/Player.h"
+#include "network/Players.h"
 #include "v8datamodel/TextLabel.h"
 
 #include "GfxBase/AdornSurface.h"
 
 #include "v8datamodel/PlayerGui.h"
 
-#include "Util/RobloxGoogleAnalytics.h"
-
 FASTFLAGVARIABLE(GUIZFighterGPU, true)
-
-static void sendSurfaceGuiStats()
-{
-	RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "SurfaceGui");
-}
-
-static void sendSurfaceGUINonTextUsage()
-{
-	RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME,"SurfaceGuiNonText");
-}
 
 namespace RBX {
 	int SurfaceGui::s_numInstances = 0;
 	const char* const sAdornmentSurfaceGui = "SurfaceGui";
 
     REFLECTION_BEGIN();
-	static const Reflection::RefPropDescriptor< SurfaceGui, Instance>	prop_adornee("Adornee", category_Data, &SurfaceGui::getAdornee, &SurfaceGui::setAdornee);
-	static const Reflection::PropDescriptor<SurfaceGui, bool>	  prop_Enabled("Enabled", category_Data, &SurfaceGui::getEnabled, &SurfaceGui::setEnabled);
-	static const Reflection::PropDescriptor<SurfaceGui, bool>	  prop_Active("Active", category_Data, &SurfaceGui::getActive, &SurfaceGui::setActive);
-	static const Reflection::PropDescriptor<SurfaceGui, Vector2>   prop_CanvasSize( "CanvasSize", category_Data, &SurfaceGui::getCanvasSize, &SurfaceGui::setCanvasSize);
-	static const Reflection::EnumPropDescriptor<SurfaceGui, NormalId > prop_Surface("Face", category_Data, &SurfaceGui::getFace, &SurfaceGui::setFace);
-   	static const Reflection::PropDescriptor<SurfaceGui, float>    prop_maxDistance("ToolPunchThroughDistance", category_Data, &SurfaceGui::getToolPunchThroughDistance, &SurfaceGui::setToolPunchThroughDistance);
+	static const Reflection::RefPropDescriptor <SurfaceGui, Instance>	prop_adornee("Adornee", category_Data, &SurfaceGui::getAdornee, &SurfaceGui::setAdornee);
+	static const Reflection::PropDescriptor    <SurfaceGui, bool>		prop_AlwaysOnTop("AlwaysOnTop", category_Data, &SurfaceGui::getAlwaysOnTop, &SurfaceGui::setAlwaysOnTop);
+	static const Reflection::PropDescriptor    <SurfaceGui, bool>		prop_Active("Active", category_Data, &SurfaceGui::getActive, &SurfaceGui::setActive);
+	static const Reflection::PropDescriptor    <SurfaceGui, Vector2>	prop_CanvasSize( "CanvasSize", category_Data, &SurfaceGui::getCanvasSize, &SurfaceGui::setCanvasSize);
+	static const Reflection::EnumPropDescriptor<SurfaceGui, NormalId>	prop_Surface("Face", category_Data, &SurfaceGui::getFace, &SurfaceGui::setFace);
+   	static const Reflection::PropDescriptor    <SurfaceGui, float>		prop_maxDistance("ToolPunchThroughDistance", category_Data, &SurfaceGui::getToolPunchThroughDistance, &SurfaceGui::setToolPunchThroughDistance);
     REFLECTION_END();
 
 	SurfaceGui::SurfaceGui()
 		:DescribedCreatable<SurfaceGui, GuiLayerCollector, sAdornmentSurfaceGui>("SurfaceGui")
-		,enabled(true)
 		,active(true)
+		,alwaysOnTop(false)
 		,canvasSize(Vector2(800,600))
 		,faceID(NORM_Z_NEG)
         ,toolPunchThroughDistance(0)
@@ -134,7 +122,7 @@ namespace RBX {
 		CoordinateFrame part, proj;
 		if (buildGuiMatrix(adorn, &part, &proj))
 		{
-			AdornSurface adornView(adorn, Rect2D(canvasSize), part * proj);
+			AdornSurface adornView(adorn, Rect2D(canvasSize), part * proj, alwaysOnTop);
 			Super::render2d(&adornView);
 		}
 	}
@@ -207,22 +195,21 @@ namespace RBX {
 		return false;
 	}
 
-	void SurfaceGui::setEnabled(bool value)
-	{
-		if(enabled != value)
-		{
-			enabled = value;
-			raisePropertyChanged(prop_Enabled);
-			shouldRenderSetDirty();
-		}
-	}
-
 	void SurfaceGui::setActive(bool value)
 	{
 		if(active != value)
 		{
 			active = value;
 			raisePropertyChanged(prop_Active);
+		}
+	}
+
+	void SurfaceGui::setAlwaysOnTop(bool value)
+	{
+		if (alwaysOnTop != value)
+		{
+			alwaysOnTop = value;
+			raisePropertyChanged(prop_AlwaysOnTop);
 		}
 	}
 
@@ -298,22 +285,12 @@ namespace RBX {
 	{
 		Super::onAncestorChanged(event);
 		shouldRenderSetDirty();
-		if (Workspace::serverIsPresent(this))
-		{
-			static boost::once_flag flag = BOOST_ONCE_INIT;
-			boost::call_once(&sendSurfaceGuiStats, flag);
-		}
 	}
 
 	void SurfaceGui::onDescendantAdded(Instance* instance)
 	{
 		Super::onDescendantAdded(instance);
 		if (instance->isA<TextLabel>()) return;
-		if (Workspace::serverIsPresent(this))
-		{
-			static boost::once_flag flag = BOOST_ONCE_INIT;
-			boost::call_once(&sendSurfaceGUINonTextUsage, flag);
-		}
 	}
 
 	void SurfaceGui::setFace( NormalId id )

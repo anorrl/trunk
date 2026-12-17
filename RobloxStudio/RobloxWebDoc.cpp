@@ -271,7 +271,7 @@ void RobloxWebDoc::navigateUrl(const QString& urlString)
 
 	//append http if it's not there already
 	if (!urlStringMod.contains("://"))
-		urlStringMod.prepend("http://");
+		urlStringMod.prepend("https://");
 
 	QByteArray ba = urlStringMod.toAscii();
 	const char *c_str = ba.data();

@@ -15,6 +15,7 @@ class RobloxBrowser : public QWebView
 public: 
 
 	RobloxBrowser(QWidget* parent=0);
+    bool neverReloadOnAuth;
     virtual ~RobloxBrowser();
 
 public Q_SLOTS:
@@ -29,6 +30,7 @@ protected:
 
 private Q_SLOTS:
 
+    void onAuthenticationChanged(bool);
     void loadStarted();
     void loadFinished(bool);
     

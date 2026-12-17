@@ -11,13 +11,12 @@
 #include "rbx/Debug.h"
 #include "util/StreamHelpers.h"
 #include "util/Guid.h"
-#include "util/standardout.h"
+#include "util/StandardOut.h"
 #include "util/xxhash.h"
 #include "util/Statistics.h"
 #include "util/ThreadPool.h"
 #include "v8datamodel/Stats.h"
 #include "v8datamodel/DebugSettings.h"
-#include "util/RobloxGoogleAnalytics.h"
 
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -29,7 +28,9 @@
 #endif
 
 #include <cmath>
-
+#ifndef CURL_STATICLIB
+#define CURL_STATICLIB
+#endif
 #include <curl/curl.h>
 #include <sstream>
 #include <fstream>
@@ -59,7 +60,7 @@ DYNAMIC_FASTINTVARIABLE(HttpCacheCleanIfGBLessThan, 5)
 DYNAMIC_FASTFLAGVARIABLE(HttpCacheCleanBasedOnMemory, false)
 DYNAMIC_FASTFLAGVARIABLE(HttpCurlDomainTrimmingWithBaseURL, false)
 DYNAMIC_FASTINTVARIABLE(HttpCurlDeepErrorReportingCount, 0)
-DYNAMIC_FASTFLAGVARIABLE(HttpZeroLatencyCaching, false) // Never kill this flag, ZeroLatencyCahing will be ON only on Clients. We will still use CDN Caching on RCC & Studio
+DYNAMIC_FASTFLAGVARIABLE(HttpZeroLatencyCaching, false) // Never kill this flag, ZeroLatencyCahing will be ON only on Clients. We will still use CDN Caching on ACC & Studio
 DYNAMIC_FASTFLAGVARIABLE(CleanMutexHttp, true)
 DYNAMIC_FASTFLAGVARIABLE(SSLErrorLogAll, false)
 
@@ -68,8 +69,8 @@ using namespace RBX::HttpPlatformImpl;
 
 namespace
 {
-static std::string robloxCookieOverrideDomain;
-static std::string robloxCookieOverride;
+static std::string anorrlCookieOverrideDomain;
+static std::string anorrlCookieOverride;
 
 static std::string proxyHost = "";
 static long proxyPort = 0;
@@ -230,7 +231,7 @@ public:
 		boost::this_thread::sleep(boost::posix_time::seconds(10));
 		boost::function0<void> f = boost::bind(&cacheCleanupThreadHandler);
 		boost::function0<void> g = boost::bind(&StandardOut::print_exception, f, MESSAGE_ERROR, false);
-		boost::thread(thread_wrapper(g, "rbx_http_cache_clean"));
+		boost::thread(thread_wrapper(g, "arl_http_cache_clean"));
 
 		while (true)
 		{
@@ -369,7 +370,7 @@ bool logCurlError(void* caller, const char* curlOperation, Code curlCode, bool d
     {
         ss << curlOperation << "(" << caller << "): " << getCurlStrerror(curlCode);
         FASTLOGS(DFLog::HttpTrace, "%s", ss.str().c_str());
-    }
+	}
 
     if (!curlCodeOkay(curlCode))
     {
@@ -594,7 +595,7 @@ public:
         setupDebugger();
         
         
-        logCurlError("CURLOPT_SSLVERSION", curl_easy_setopt(curl,  CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1));
+        logCurlError("CURLOPT_SSLVERSION", curl_easy_setopt(curl,  CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2));
 
         // Setup our handle to share data.
         logCurlError("CURLOPT_SHARE", curl_easy_setopt(curl,  CURLOPT_SHARE, curlsh.get()));
@@ -607,7 +608,7 @@ public:
         logCurlError("CURLOPT_TIMEOUT_MS", curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, performTimeoutMillis));
 
         // Setup proxy information, if available.
-        if (!DFString::HttpCurlProxyHostAndPort.empty())
+        /*if (!DFString::HttpCurlProxyHostAndPort.empty())
         {
             logCurlError("CURLOPT_PROXY", curl_easy_setopt(curl, CURLOPT_PROXY, DFString::HttpCurlProxyHostAndPort.c_str()));
         }
@@ -623,7 +624,7 @@ public:
                 logCurlError("CURLOPT_PROXYPORT",
                              curl_easy_setopt(curl, CURLOPT_PROXYPORT, proxyPort));
             }
-        }
+		}*/
 
         // Setup User-Agent.
         logCurlError("CURLOPT_USERAGENT", curl_easy_setopt(curl, CURLOPT_USERAGENT, Http::rbxUserAgent.c_str()));
@@ -647,8 +648,12 @@ public:
         // Set Accept-Encoding header to all supported encoding schemes: identity, deflate, and gzip.
         logCurlError("CURLOPT_ACCEPT_ENCODING", curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, ""));
 
-        // Don't verify SSL peers.  Less secure, but means we don't have to install certificates.
-        logCurlError("CURLOPT_SSL_VERIFYPEER", curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0));
+        // ANORRL CHANGES - the ROBLOX devs weren't so smart...
+		logCurlError("CURLOPT_SSL_VERIFYPEER", curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1));
+		logCurlError("CURLOPT_SSL_VERIFYHOST", curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2));
+		#ifndef __linux__
+		logCurlError("CURLOPT_CAINFO", curl_easy_setopt(curl, CURLOPT_CAINFO, "ssl/cacert.pem"));
+		#endif
 
         // Don't use signals, which will prevent problems with resolver timeouts in multi-threaded environments.
         // XXX Might need to setup SSL's mutex callback mechanism, per this URL:
@@ -671,6 +676,9 @@ public:
 
         // Don't load session cookies from the previous session.
         logCurlError("CURLOPT_COOKIESESSION", curl_easy_setopt(curl, CURLOPT_COOKIESESSION, 1));
+
+		logCurlError("CURLOPT_PROTOCOLS", curl_easy_setopt(curl, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS));
+		logCurlError("CURLOPT_REDIR_PROTOCOLS", curl_easy_setopt(curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS));
     }
 
     ~CurlHandle()
@@ -940,35 +948,6 @@ public:
             // See note at the top of this file regarding curl_easy_perform.
             CURLcode retcode = curl_easy_perform(curl);
 
-            switch (retcode)
-            {
-            case CURLE_SSL_CONNECT_ERROR:
-                {
-                    if (DFFlag::SSLErrorLogAll)
-                    {
-                    static volatile int count = 0;
-
-                    if (count < DFInt::HttpCurlDeepErrorReportingCount)
-                    {
-                        ++count;
-
-                        boost::mutex::scoped_lock lock(mutex);
-                        for (std::string line; std::getline(logBuffer, line); )
-                        {
-                            RobloxGoogleAnalytics::sendEventRoblox("CURLE_SSL_CONNECT_ERROR", "custom", Http::urlEncode(line).c_str());
-                        }
-                    }
-                    }
-                }
-                break;
-
-            case CURLE_OK:
-                break;
-
-            default: // all other errors
-                break;
-            }
-
             logCurlError("curl_easy_perform", retcode);
         }
 
@@ -1167,12 +1146,12 @@ void init(Http::CookieSharingPolicy cookieSharingPolicy)
         logCurlError(NULL, "CURLSHOPT_SHARE", curl_share_setopt(gCurlsh.get(), CURLSHOPT_SHARE, CURL_LOCK_DATA_DNS));
         logCurlError(NULL, "CURLSHOPT_SHARE", curl_share_setopt(gCurlsh.get(), CURLSHOPT_SHARE, CURL_LOCK_DATA_SSL_SESSION));
         
-        setCookiesForDomain(robloxCookieOverrideDomain, robloxCookieOverride);
+        setCookiesForDomain(anorrlCookieOverrideDomain, anorrlCookieOverride);
 
         {
             boost::function0<void> f = boost::bind(&CacheStatistics::initializeCachingThreadHandler);
             boost::function0<void> g = boost::bind(&StandardOut::print_exception, f, MESSAGE_ERROR, false);
-            boost::thread(thread_wrapper(g, "rbx_http_cache_stats_report"));
+            boost::thread(thread_wrapper(g, "arl_http_cache_stats_report"));
         }
 
         initialized = true;
@@ -1193,12 +1172,13 @@ void setCookiesForDomain(const std::string& domain, const std::string& cookies)
             return;
         
         // Do Domain trimming only for BaseURL's, only trim www. or m.,
-        // This allows to propogate cookies accross www, m, web, api for all roblox baseURL sub domains
+        // This allows to propogate cookies across www, m, for all anorrl baseURL sub domains
         std::string trimmedDomain = domain;
         if (DFFlag::HttpCurlDomainTrimmingWithBaseURL)
         {
             std::string coreBaseURL = ::GetBaseURL();
             boost::replace_all(coreBaseURL, "http://", "");
+            boost::replace_all(coreBaseURL, "https://", "");
             boost::replace_all(coreBaseURL, "/", "");
             
             boost::replace_all(trimmedDomain, "http://", "");
@@ -1258,8 +1238,8 @@ void setCookiesForDomain(const std::string& domain, const std::string& cookies)
     }
     else
     {
-        robloxCookieOverrideDomain = domain;
-        robloxCookieOverride = cookies;
+        anorrlCookieOverrideDomain = domain;
+        anorrlCookieOverride = cookies;
     }
 }
 

@@ -25,8 +25,6 @@ DYNAMIC_FASTINTVARIABLE(HttpRbxApiMaxRetryQueueSize, 500)
 DYNAMIC_FASTINTVARIABLE(HttpRbxApiMaxSyncRetries, 3)
 DYNAMIC_FASTINTVARIABLE(HttpRbxApiSyncRetryWaitTimeMSec, 500)
 
-DYNAMIC_FASTFLAG(UseR15Character)
-
 LOGVARIABLE(HttpRbxApiBudget, 0);
 
 namespace {
@@ -102,13 +100,11 @@ namespace RBX {
 
 				HttpRbxApiService::StaticApiBaseUrl = apiBaseUrl;
 
-				if (DFFlag::UseR15Character)
+				if(DataModel* dataModel = DataModel::get(this)) 
 				{
-					if(DataModel* dataModel = DataModel::get(this)) 
-					{
-						dataModel->setCanRequestUniverseInfo(true);
-					}
+					dataModel->setCanRequestUniverseInfo(true);
 				}
+				
 
 			}
 		}

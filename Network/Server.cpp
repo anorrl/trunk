@@ -44,9 +44,9 @@
 
 DYNAMIC_LOGGROUP(NetworkJoin)
 
-FASTFLAG(DebugLocalRccServerConnection)
+FASTFLAG(DebugLocalACCServerConnection)
 DYNAMIC_FASTFLAG(DebugDisableTimeoutDisconnect)
-DYNAMIC_FASTFLAGVARIABLE(RCCSupportCloudEdit, false)
+DYNAMIC_FASTFLAGVARIABLE(ACCSupportCloudEdit, false)
 DYNAMIC_FASTFLAGVARIABLE(CloudEditGARespectsThrottling, false)
 DYNAMIC_FASTFLAGVARIABLE(CloudEditCheckClientPresent, false)
 
@@ -80,7 +80,7 @@ static shared_ptr<Network::ServerReplicator> createReplicator(RakNet::SystemAddr
 
 boost::function<shared_ptr<ServerReplicator>(RakNet::SystemAddress, Server*, NetworkSettings*)> Server::createReplicator = ::createReplicator;
 
-// allowedSecuirtyVersions is modified from a RCCService thread,
+// allowedSecuirtyVersions is modified from a ACCService thread,
 // we need to protect it with a mutex because this list is checked every time a new client joins the server.
 static std::vector<std::string> allowedSecurityVersions;
 static boost::mutex securityVersionsMutex;
@@ -380,7 +380,7 @@ void Server::configureAsCloudEditServer()
 	if (DFFlag::CloudEditCheckClientPresent && Players::clientIsPresent(this))
 		throw RBX::runtime_error("Can not call server, client is present.");
 
-	if (!DFFlag::RCCSupportCloudEdit)
+	if (!DFFlag::ACCSupportCloudEdit)
 	{
 		return;
 	}
@@ -396,7 +396,7 @@ void Server::onCreateRakPeer()
 {	
 	Super::onCreateRakPeer();
 	rakPeer->rawPeer()->SetMaximumIncomingConnections(maxClients);
-	if (FFlag::DebugLocalRccServerConnection)
+	if (FFlag::DebugLocalACCServerConnection)
 	{
 		Network::versionB = "test";
 	}
@@ -685,7 +685,7 @@ void Server::registerPlaceAuthenticationResult(int originPlaceId, int result)
 
 bool Server::securityKeyMatches(const std::string& key)
 {
-	if (FFlag::DebugLocalRccServerConnection)
+	if (FFlag::DebugLocalACCServerConnection)
 	{
 		return true;
 	}

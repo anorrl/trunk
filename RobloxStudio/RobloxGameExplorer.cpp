@@ -13,14 +13,14 @@
 #include "UpdateUIManager.h"
 #include "RobloxServicesTools.h"
 
-#include "Util/ContentId.h"
-#include "Util/LuaWebService.h"
-#include "Util/RobloxGoogleAnalytics.h"
-#include "V8DataModel/ContentProvider.h"
-#include "V8DataModel/DataModel.h"
-#include "V8DataModel/Decal.h"
-#include "V8DataModel/PartOperationAsset.h"
-#include "V8Xml/WebParser.h"
+#include "util/ContentId.h"
+#include "util/LuaWebService.h"
+#include "util/SoundService.h"
+#include "v8datamodel/ContentProvider.h"
+#include "v8datamodel/DataModel.h"
+#include "v8datamodel/Decal.h"
+#include "v8datamodel/PartOperationAsset.h"
+#include "v8xml/WebParser.h"
 
 #include <QFileDialog>
 #include <QFileInfo>
@@ -31,10 +31,12 @@
 #include <QPushButton>
 #include <QStandardItem>
 #include <QStandardItemModel>
-#include <QTextstream>
+#include <QTextStream>
 #include <QTreeView>
 #include <QWidget>
 #include <QClipboard>
+#include <QGridLayout>
+#include <QHeaderView>
 
 #include <boost/algorithm/string.hpp>
 #include <boost/thread.hpp>
@@ -43,10 +45,13 @@
 FASTINTVARIABLE(GameViewItemCap, 200)
 FASTINTVARIABLE(NewGameTemplateId, 95206881)
 FASTFLAG(StudioCSGAssets)
+FASTFLAGVARIABLE(StudioCSGAssetsUploadOnPublish, false)
 FASTFLAGVARIABLE(GameExplorerCopyPath, false)
 FASTFLAGVARIABLE(GameExplorerUseV2AliasEndpoint, false)
 FASTFLAGVARIABLE(GameExplorerCopyId, false)
 FASTFLAGVARIABLE(UseNewBadgesCreatePage, false)
+FASTFLAGVARIABLE(UseLetterSpacingOnBadges, false)
+FASTFLAGVARIABLE(ShowExceptionOnGameExplorer, false)
 
 Q_DECLARE_METATYPE(boost::function<void()>);
 Q_DECLARE_METATYPE(boost::function<void(const QPoint&)>);
@@ -61,9 +66,11 @@ namespace
 
 const int kNoGameLoaded = -1;
 const QString kImageAssetNamePrefix = "Images/";
+const QString kAudioAssetNamePrefix = "Audio/";
 const QString kErrorTextStyleSheet = "color: #d86868";
 const QString kErrorTextInputStyleSheet = "border: 2px solid #d86868";
 const char* kLastImageDirectoryKey = "image_last_directory";
+const char* kLastAudioDirectoryKey = "audio_last_directory";
 
 enum GameExplorerDataRoles
 {
@@ -75,7 +82,6 @@ enum GameExplorerDataRoles
 };
 
 void placesPropertiesFixer(int universeId, EntityProperties* properties);
-void badgesPropertiesFixer(int universeId, EntityProperties* properties);
 void namedAssetsPropertiesFixer(int universeId, EntityProperties* properties);
 
 const CategoryWebSettings kWebSettings[ENTITY_CATEGORY_MAX] =
@@ -85,10 +91,10 @@ const CategoryWebSettings kWebSettings[ENTITY_CATEGORY_MAX] =
 		"Places",
 		"PlaceId",
 		"ID",
-		"%API_PROXY%/universes/get-universe-places?universeId=%UNIVERSE_ID%&page=%ITEM_ID%",
+		"%API_PROXY%/universes/%UNIVERSE_ID%/get-places?page=%ITEM_ID%",
 		"%WEB_BASE%/ide/places/create?universeId=%UNIVERSE_ID%",
 		"%WEB_BASE%/ide/places/%ITEM_ID%/updatesettings",
-		"%WEB_BASE%/universes/removeplace?universeId=%UNIVERSE_ID%&placeId=%ITEM_ID%",
+		"%WEB_BASE%/universes/%UNIVERSE_ID%/removeplace?placeId=%ITEM_ID%",
 		"%WEB_BASE%/asset/?id=%ITEM_ID%",
 		"%DATA_BASE%/Data/Upload.ashx?assetid=%ITEM_ID%",
 		&placesPropertiesFixer
@@ -106,17 +112,18 @@ const CategoryWebSettings kWebSettings[ENTITY_CATEGORY_MAX] =
 		"", // no content, so no content write url
 		NULL // no properties fixer
 	},
+	// Badges
 	{
-		"Places",
-		"PlaceId",
+		"GameBadges",
 		"BadgeId",
-		"%API_PROXY%/universes/get-universe-places?universeId=%UNIVERSE_ID%&page=%ITEM_ID%",
+		"BadgeId",
+		"%WEB_BASE%/universes/%UNIVERSE_ID%/badges",
+		"",
+		"%WEB_BASE%/universes/%UNIVERSE_ID%/togglebadge?badgeId=%ITEM_ID%",
+		"%WEB_BASE%/universes/%UNIVERSE_ID%/removebadge?badgeId=%ITEM_ID%",
 		"",
 		"",
-		"",
-		"",
-		"",
-		&badgesPropertiesFixer
+		NULL
 	},
 	// Named assets
 	{
@@ -132,17 +139,6 @@ const CategoryWebSettings kWebSettings[ENTITY_CATEGORY_MAX] =
 		&namedAssetsPropertiesFixer
 	},
 };
-
-const CategoryWebSettings badgesWebSettings = {"GameBadges",
-											   "PlaceId",
-											   "BadgeId",
-											   "%WEB_BASE%/badges/list-badges-for-place/json?placeId=%ITEM_ID%",
-											   "",
-											   "",
-											   "",
-											   "",
-											   "",
-											   NULL};
 
 template<class IdType>
 IdType extractPropertyHelper(boost::shared_future<std::string> future, const std::string fieldName)
@@ -205,6 +201,16 @@ QVariant qvar2(boost::function<void(const QPoint&)> val)
 	return result;
 }
 
+QString strip(const QString& str) {
+	int n = str.size() - 1;
+	for (; n >= 0; --n) {
+		if (!str.at(n).isSpace()) {
+			return str.left(n + 1);
+		}
+	}
+	return "";
+}
+
 template<class T>
 T identity(T x) { return x; }
 
@@ -213,7 +219,7 @@ std::string formatUrl(const std::string& formatString, int universeId, QVariant 
 	const QString baseUrl = RobloxSettings::getBaseURL();
 	const std::string stdBaseUrl = baseUrl.toStdString();
 	const QString apiBaseUrl = QString::fromStdString(ContentProvider::getUnsecureApiBaseUrl(stdBaseUrl));
-	const QString dataBaseUrl = QString::fromStdString(ReplaceTopSubdomain(stdBaseUrl, "data"));
+	const QString dataBaseUrl = QString::fromStdString(stdBaseUrl);
 
 	return QString::fromStdString(formatString)
 		.replace("%WEB_BASE%", baseUrl)
@@ -221,6 +227,24 @@ std::string formatUrl(const std::string& formatString, int universeId, QVariant 
 		.replace("%API_PROXY%", apiBaseUrl)
 		.replace("%UNIVERSE_ID%", QString("%1").arg(universeId))
 		.replace("%ITEM_ID%", QString::fromStdString(Http::urlEncode(itemId.toString().toStdString())))
+		.toStdString();
+}
+
+std::string formatBadgeUrl(const std::string& formatString, int universeId, QVariant name = -1, QVariant description = -1, bool secret = false)
+{
+	const QString baseUrl = RobloxSettings::getBaseURL();
+	const std::string stdBaseUrl = baseUrl.toStdString();
+	const QString apiBaseUrl = QString::fromStdString(ContentProvider::getUnsecureApiBaseUrl(stdBaseUrl));
+	const QString dataBaseUrl = QString::fromStdString(stdBaseUrl);
+
+	return QString::fromStdString(formatString)
+		.replace("%WEB_BASE%", baseUrl)
+		.replace("%DATA_BASE%", dataBaseUrl)
+		.replace("%API_PROXY%", apiBaseUrl)
+		.replace("%UNIVERSE_ID%", QString("%1").arg(universeId))
+		.replace("%NAME%", QString::fromStdString(Http::urlEncode(name.toString().toStdString())))
+		.replace("%DESC%", QString::fromStdString(Http::urlEncode(description.toString().toStdString())))
+		.replace("%SECRET%", QString::fromStdString(secret ? "true" : "false"))
 		.toStdString();
 }
 
@@ -275,7 +299,7 @@ void blockingMakeRoot(int gameId, int placeId, bool* success)
 	try
 	{
 		HttpPostData d("", Http::kContentTypeDefaultUnspecified, false);
-		HttpAsync::post(formatUrl("%WEB_BASE%/universes/setrootplace?universeid=%UNIVERSE_ID%&placeid=%ITEM_ID%",
+		HttpAsync::post(formatUrl("%WEB_BASE%/universes/%UNIVERSE_ID%/setrootplace?placeid=%ITEM_ID%",
 			gameId, placeId), d).get();
 	}
 	catch (const RBX::base_exception& e)
@@ -327,27 +351,6 @@ void placesPropertiesFixer(int universeId, EntityProperties* properties)
 	}
 	catch (...)
 	{
-	}
-}
-
-void badgesPropertiesFixer(int universeId, EntityProperties* properties)
-{
-	// get place id
-	const QVariant id = properties->get<int>(kWebSettings[ENTITY_CATEGORY_Badges].jsonItemIdFieldName).get();
-
-	// load badges information for the place
-	HttpOptions options;
-	options.setDoNotUseCachedResponse();
-	boost::function<shared_ptr<const ValueArray>()> f = extractProperty<shared_ptr<const ValueArray> >(HttpAsync::get(
-		formatUrl(badgesWebSettings.fetchPageUrlFormatString, universeId, id), options), badgesWebSettings.jsonItemGroupFieldName);
-
-	// set badges list
-	shared_ptr<const ValueArray> jsonList = f();
-	for (size_t i = 0; i < jsonList->size(); ++i)
-	{
-		EntityProperties newProp;
-		newProp.setFromValueTable(jsonList->at(i).cast<shared_ptr<const ValueTable> >());
-		properties->addChild(newProp);
 	}
 }
 
@@ -420,6 +423,24 @@ bool validateImageName(const QString& name, const std::vector<QString>* usedName
 	return valid;
 }
 
+bool validateBadgeName(const QString& name, QString* errorMessage)
+{
+	bool valid = true;
+	if (name.trimmed().isEmpty())
+	{
+		valid = false;
+		*errorMessage = "Name cannot be empty";
+	}
+
+	if (name.contains(QChar('\\')) || name.contains(QChar('/')))
+	{
+		valid = false;
+		*errorMessage = "Name cannot include '\\' or '/'";
+	}
+
+	return valid;
+}
+
 void findAvailableImageNameFromFilename(const QString& fileName, const std::vector<QString>* usedNames, QString* availableImageName)
 {
 	QString completedBase = QFileInfo(fileName).completeBaseName();
@@ -457,9 +478,6 @@ void createImageAssetAndNameThread(const QString& name, const QString& imageFile
 		*created = false;
 		std::string returnedMessage = createImageAssetResponse.get<std::string>("Message").get_value_or("Try again later.");
 		*errorMessage =QString("Failed to create image: %1").arg(QString::fromStdString(returnedMessage));
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-			GA_CATEGORY_ACTION, "Game Explorer", "Failed to create image asset", 0, false), flag);
 		return;
 	}
 	int assetId = optionalAssetId.get();
@@ -491,13 +509,145 @@ void createImageAssetAndNameThread(const QString& name, const QString& imageFile
 		*errorMessage = "An error occurred. See Output Window for details.";
 		std::string gaMessage = format("Error while creating named asset: %s", e.what());
 		StandardOut::singleton()->print(MESSAGE_ERROR, gaMessage.c_str());
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-			GA_CATEGORY_ACTION, "Game Explorer", gaMessage.c_str(), 0, false), flag);
 		return;
 	}
 
-	RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "Game Explorer", "Created named image", 0);
+	*created = true;
+}
+
+void createBadgeAssetAndNameThread(const QString& name, const QString& description, bool secret, const QString& imageFileName, int currentGameId,
+	boost::optional<int> currentGameGroupId, bool* created, QString* errorMessage)
+{
+	EntityProperties createBadgeAssetResponse;
+	HttpPostData postData(
+		shared_ptr<std::istream>(new std::ifstream(imageFileName.toStdString().c_str(), std::ios::binary)),
+		Http::kContentTypeDefaultUnspecified, false);
+
+	std::string createImageUrl = formatBadgeUrl("%DATA_BASE%/data/upload/json?assetTypeId=21&universe=%UNIVERSE_ID%&name=%NAME%&description=%DESC%&secret=%SECRET%", currentGameId, name, description, secret);
+	if (currentGameGroupId)
+	{
+		createImageUrl += format("&groupId=%d", currentGameGroupId.get());
+	}
+	createBadgeAssetResponse.setFromJsonFuture(HttpAsync::post(createImageUrl, postData));
+
+	bool succeededInCreatingAsset = createBadgeAssetResponse.get<bool>("Success").get_value_or(false);
+	boost::optional<int> optionalAssetId = createBadgeAssetResponse.get<int>("BackingAssetId");
+	if (!succeededInCreatingAsset || !optionalAssetId.is_initialized())
+	{
+		*created = false;
+		std::string returnedMessage = createBadgeAssetResponse.get<std::string>("Message").get_value_or("Try again later.");
+		*errorMessage = QString("Failed to create badge: %1").arg(QString::fromStdString(returnedMessage));
+		return;
+	}
+	int assetId = optionalAssetId.get();
+
+	*created = true;
+}
+
+
+bool validateAudioName(const QString& name, const std::vector<QString>* usedNames, QString* errorMessage)
+{
+	bool valid = true;
+	if (name.trimmed().isEmpty())
+	{
+		valid = false;
+		*errorMessage = "Name cannot be empty";
+	}
+
+	if (usedNames)
+	{
+		QString compareName = QString(kAudioAssetNamePrefix + name);
+		for (std::vector<QString>::const_iterator itr = usedNames->begin();
+			itr != usedNames->end(); ++itr)
+		{
+			if (compareName.compare(*itr, Qt::CaseInsensitive) == 0)
+			{
+				valid = false;
+				*errorMessage = "Name already taken (not case sensitive)";
+				break;
+			}
+		}
+	}
+
+	if (name.contains(QChar('\\')) || name.contains(QChar('/')))
+	{
+		valid = false;
+		*errorMessage = "Name cannot include '\\' or '/'";
+	}
+
+	return valid;
+}
+
+void findAvailableAudioNameFromFilename(const QString& fileName, const std::vector<QString>* usedNames, QString* availableAudioName)
+{
+	QString completedBase = QFileInfo(fileName).completeBaseName();
+	*availableAudioName = completedBase;
+	QString unusedErrorMessage;
+
+	// Make up to #usedNames+1 attempts to find a free name: worst case, all used names
+	// conflict, so need to try one more than that to get a free name.
+	for (size_t attempt = 0; attempt <= usedNames->size() &&
+		!validateAudioName(*availableAudioName, usedNames, &unusedErrorMessage);
+		++attempt)
+	{
+		*availableAudioName = QString("%1 (%2)").arg(completedBase).arg(attempt + 1);
+	}
+}
+
+void createAudioAssetAndNameThread(const QString& name, const QString& audioFileName, int currentGameId,
+	boost::optional<int> currentGameGroupId, bool* created, QString* errorMessage)
+{
+	EntityProperties createImageAssetResponse;
+	HttpPostData postData(
+		shared_ptr<std::istream>(new std::ifstream(audioFileName.toStdString().c_str(), std::ios::binary)),
+		Http::kContentTypeDefaultUnspecified, false);
+	std::string createImageUrl = formatUrl("%DATA_BASE%/data/upload/json?assetTypeId=3&name=%ITEM_ID%&description=madeinstudio", -1, name);
+	if (currentGameGroupId)
+	{
+		createImageUrl += format("&groupId=%d", currentGameGroupId.get());
+	}
+	createImageAssetResponse.setFromJsonFuture(HttpAsync::post(createImageUrl, postData));
+
+	bool succeededInCreatingAsset = createImageAssetResponse.get<bool>("Success").get_value_or(false);
+	boost::optional<int> optionalAssetId = createImageAssetResponse.get<int>("BackingAssetId");
+	if (!succeededInCreatingAsset || !optionalAssetId.is_initialized())
+	{
+		*created = false;
+		std::string returnedMessage = createImageAssetResponse.get<std::string>("Message").get_value_or("Try again later.");
+		*errorMessage = QString("Failed to create audio: %1").arg(QString::fromStdString(returnedMessage));
+		return;
+	}
+	int assetId = optionalAssetId.get();
+
+	EntityProperties createNameRequest;
+	createNameRequest.set("Name", name.toStdString());
+	if (FFlag::GameExplorerUseV2AliasEndpoint)
+	{
+		createNameRequest.set("Type", (int)ALIAS_TYPE_Asset);
+		createNameRequest.set("TargetId", assetId);
+	}
+	else
+	{
+		createNameRequest.set("AssetId", assetId);
+	}
+
+	Http http(formatUrl(kWebSettings[ENTITY_CATEGORY_NamedAssets].createFormatString,
+		currentGameId, name));
+	std::string propertiesJson = createNameRequest.asJson();
+	std::istringstream propertiesStream(propertiesJson);
+	std::string postResponse;
+	try
+	{
+		http.post(propertiesStream, Http::kContentTypeApplicationJson, false, postResponse);
+	}
+	catch (const RBX::base_exception& e)
+	{
+		*created = false;
+		*errorMessage = "An error occurred. See Output Window for details.";
+		std::string gaMessage = format("Error while creating named asset: %s", e.what());
+		StandardOut::singleton()->print(MESSAGE_ERROR, gaMessage.c_str());
+		return;
+	}
 
 	*created = true;
 }
@@ -759,9 +909,6 @@ void EntityProperties::waitUntilLoaded()
 	}
 	catch (const RBX::base_exception&)
 	{
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-			GA_CATEGORY_ACTION, "Game Explorer", "load entity settings http failure", 0, false), flag);
 		ableToGetFuture = false;
 		ableToParseJson = false;
 		return;
@@ -774,9 +921,6 @@ void EntityProperties::waitUntilLoaded()
 
 	if (!ableToParseJson) 
 	{
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-			GA_CATEGORY_ACTION, "Game Explorer", "load entity settings json parse failure", 0, false), flag);
 		return;
 	}
 
@@ -826,7 +970,7 @@ bool UniverseSettings::isLoadedAndParsed() const
 
 bool UniverseSettings::hasRootPlace()
 {
-	return properties.get<int>("RootPlace") != NULL;
+	return properties.get<int>("RootPlace").is_initialized();
 }
 
 int UniverseSettings::rootPlaceId()
@@ -998,10 +1142,6 @@ void EntityPropertiesForCategory::handlePage(int loadedPage, std::string* json, 
 	{
 		StandardOut::singleton()->printf(MESSAGE_ERROR, "Error while loading entities for universe %d: %s",
 			universeId, errorStatus.c_str());
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		std::string label = format("load entity page failed: %s", errorStatus.c_str());
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-			GA_CATEGORY_ACTION, "Game Explorer", label.c_str(), 0, false), flag);
 		return;
 	}
 
@@ -1037,11 +1177,10 @@ void EntityPropertiesForCategory::handlePage(int loadedPage, std::string* json, 
 	}
 	catch (const std::exception& e)
 	{
-		std::string label = format("load entity page exception: %s", e.what());
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-			GA_CATEGORY_ACTION, "Game Explorer", label.c_str(), 0, false), flag);
 		StandardOut::singleton()->print(MESSAGE_WARNING, "Error while loading data for game. Try again later.");
+		
+		if(FFlag::ShowExceptionOnGameExplorer)
+			StandardOut::singleton()->print(MESSAGE_ERROR, e);
 
 		doneEvent.Set();
 	}
@@ -1054,9 +1193,6 @@ void EntityPropertiesForCategory::handlePage(int loadedPage, std::string* json, 
 				"Warning: studio can currently only load %d items per category at a time. "
 				"Some of your items may not have been loaded.",
 				FInt::GameViewItemCap);
-			static boost::once_flag flag = BOOST_ONCE_INIT;
-			boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent, GA_CATEGORY_ACTION,
-				"Game Explorer", "over item limit", 0, false), flag);
 		}
 
 		// wait for actual data
@@ -1256,6 +1392,379 @@ void AddImageDialog::createButtonClicked()
 }
 
 
+void AddAudioDialog::runModal(QWidget* parent, bool* created, QString* newName)
+{
+	this->created = created;
+	this->newName = newName;
+
+	// initialize usedNames
+	usedNames.clear();
+	RobloxGameExplorer& rge = UpdateUIManager::Instance().getViewWidget<RobloxGameExplorer>(eDW_GAME_EXPLORER);
+	rge.getListOfAudios(&usedNames);
+	this->currentGameId = rge.getCurrentGameId();
+	this->currentGameGroupId = rge.getCurrentGameGroupId();
+
+	*created = false;
+
+	dialog = new QDialog(parent);
+	QGridLayout* layout = new QGridLayout();
+
+	QGridLayout* inputLayout = new QGridLayout();
+
+	// Audio file
+	QLabel* fileLabel = new QLabel("Audio:", dialog);
+	inputLayout->addWidget(fileLabel, 0, 0, Qt::AlignRight);
+	fileNameLabel = new QLabel(" ", dialog);
+	inputLayout->addWidget(fileNameLabel, 0, 1, Qt::AlignLeft);
+	fileNameEdit = new QPushButton("Choose File", dialog);
+	connect(fileNameEdit, SIGNAL(clicked()), this, SLOT(openFileSelector()));
+	inputLayout->addWidget(fileNameEdit, 1, 1, Qt::AlignLeft);
+	fileNameErrorMessage = new QLabel(" ", dialog);
+	fileNameErrorMessage->setStyleSheet(kErrorTextStyleSheet);
+	inputLayout->addWidget(fileNameErrorMessage, 2, 1, Qt::AlignLeft);
+
+	// Name
+	QLabel* nameLabel = new QLabel("Name:", dialog);
+	inputLayout->addWidget(nameLabel, 3, 0, Qt::AlignRight);
+	nameEdit = new QLineEdit(dialog);
+	nameEdit->setFixedWidth(250);
+	connect(nameEdit, SIGNAL(textEdited(const QString&)), this, SLOT(validateName()));
+	inputLayout->addWidget(nameEdit, 3, 1, Qt::AlignLeft);
+	nameErrorMessage = new QLabel(" ", dialog);
+	nameErrorMessage->setStyleSheet(kErrorTextStyleSheet);
+	inputLayout->addWidget(nameErrorMessage, 4, 1, Qt::AlignLeft);
+
+	layout->addLayout(inputLayout, 0, 0, 1, 2);
+
+	// General error message
+	generalErrorMessage = new QLabel("", dialog);
+	generalErrorMessage->setStyleSheet(kErrorTextStyleSheet);
+	layout->addWidget(generalErrorMessage, 1, 0, 1, 2, Qt::AlignCenter);
+
+	QPushButton* createButton = new QPushButton("Create", dialog);
+	connect(createButton, SIGNAL(clicked()), this, SLOT(createButtonClicked()));
+	layout->addWidget(createButton, 2, 0);
+
+	QPushButton* cancelButton = new QPushButton("Cancel", dialog);
+	connect(cancelButton, SIGNAL(clicked()), dialog, SLOT(reject()));
+	layout->addWidget(cancelButton, 2, 1);
+
+	dialog->setLayout(layout);
+	dialog->exec();
+}
+
+void AddAudioDialog::createAudioAndNameThread()
+{
+	QString name = kAudioAssetNamePrefix + nameEdit->text();
+	QString errorMessage;
+	createAudioAssetAndNameThread(name, fileNameLabel->text(), currentGameId, currentGameGroupId,
+		created, &errorMessage);
+	if (*created)
+	{
+		*newName = name;
+	}
+	else
+	{
+		generalErrorMessage->setText(errorMessage);
+	}
+}
+
+bool AddAudioDialog::validateName()
+{
+	QString errorMessage;
+	bool valid = validateAudioName(nameEdit->text(), &usedNames, &errorMessage);
+
+	if (valid)
+	{
+		nameEdit->setStyleSheet("");
+		nameErrorMessage->setText(" ");
+	}
+	else
+	{
+		nameEdit->setStyleSheet(kErrorTextInputStyleSheet);
+		nameErrorMessage->setText(errorMessage);
+	}
+	return valid;
+}
+
+bool AddAudioDialog::validateAudioFile()
+{
+	bool valid = true;
+	QString errorMessage;
+
+	QString fileName = fileNameLabel->text();
+	if (fileName.trimmed().isEmpty())
+	{
+		valid = false;
+		fileNameErrorMessage->setText("Audio file is required");
+	}
+	else if (!QFile(fileName).exists())
+	{
+		valid = false;
+		fileNameErrorMessage->setText("File does not exist");
+	}
+
+	if (valid)
+	{
+		fileNameErrorMessage->setText(" ");
+	}
+
+	return valid;
+}
+
+void AddAudioDialog::openFileSelector()
+{
+	RobloxSettings settings;
+	QString audioLastDir = settings.value(kLastAudioDirectoryKey).toString();
+	if (audioLastDir.isEmpty())
+		audioLastDir = RobloxMainWindow::getDefaultSavePath();
+
+	QString fileName = QDir::toNativeSeparators(
+		QFileDialog::getOpenFileName(dialog, "Choose audio to upload", audioLastDir,
+			"Audio (*.mp3 *.ogg *.wav);;All Files (*.*)"));
+
+	if (!fileName.isEmpty())
+	{
+		fileNameLabel->setText(fileName);
+		settings.setValue(kLastAudioDirectoryKey, QFileInfo(fileName).absolutePath());
+
+		QString availableName;
+		findAvailableAudioNameFromFilename(fileName, &usedNames, &availableName);
+		nameEdit->setText(availableName);
+	}
+
+	validateAudioFile();
+}
+
+void AddAudioDialog::createButtonClicked()
+{
+	bool nameValid = validateName();
+	bool fileValid = validateAudioFile();
+
+	if (nameValid && fileValid)
+	{
+		UpdateUIManager::Instance().waitForLongProcess("Creating asset name...",
+			boost::bind(&AddAudioDialog::createAudioAndNameThread, this));
+
+		if (*created)
+		{
+			UpdateUIManager::Instance().getViewWidget<RobloxGameExplorer>(eDW_GAME_EXPLORER)
+				.reloadDataFromWeb();
+
+			dialog->accept();
+		}
+	}
+	else
+	{
+		// refocus the first field that is not valid
+		if (!nameValid)
+		{
+			nameEdit->setFocus();
+		}
+		else
+		{
+			fileNameEdit->setFocus();
+		}
+	}
+}
+
+void AddBadgeDialog::runModal(QWidget* parent, bool* created, QString* newName)
+{
+	this->created = created;
+	this->newName = newName;
+
+	// initialize usedNames
+	RobloxGameExplorer& rge = UpdateUIManager::Instance().getViewWidget<RobloxGameExplorer>(eDW_GAME_EXPLORER);
+	this->currentGameId = rge.getCurrentGameId();
+	this->currentGameGroupId = rge.getCurrentGameGroupId();
+
+	*created = false;
+
+	dialog = new QDialog(parent);
+	QGridLayout* layout = new QGridLayout();
+
+	QGridLayout* inputLayout = new QGridLayout();
+
+	// Image file
+	QLabel* fileLabel = new QLabel("Image:", dialog);
+	inputLayout->addWidget(fileLabel, 0, 0, Qt::AlignRight);
+	fileNameLabel = new QLabel(" ", dialog);
+	inputLayout->addWidget(fileNameLabel, 0, 1, Qt::AlignLeft);
+	fileNameEdit = new QPushButton("Choose File", dialog);
+	connect(fileNameEdit, SIGNAL(clicked()), this, SLOT(openFileSelector()));
+	inputLayout->addWidget(fileNameEdit, 1, 1, Qt::AlignLeft);
+	fileNameErrorMessage = new QLabel(" ", dialog);
+	fileNameErrorMessage->setStyleSheet(kErrorTextStyleSheet);
+	inputLayout->addWidget(fileNameErrorMessage, 2, 1, Qt::AlignLeft);
+
+	// Name
+	QLabel* nameLabel = new QLabel("Name:", dialog);
+	inputLayout->addWidget(nameLabel, 3, 0, Qt::AlignRight);
+	nameEdit = new QLineEdit(dialog);
+	nameEdit->setFixedWidth(250);
+	nameEdit->setPlaceholderText("Better be interesting!");
+	connect(nameEdit, SIGNAL(textEdited(const QString&)), this, SLOT(validateName()));
+	inputLayout->addWidget(nameEdit, 3, 1, Qt::AlignLeft);
+	nameErrorMessage = new QLabel(" ", dialog);
+	nameErrorMessage->setStyleSheet(kErrorTextStyleSheet);
+	inputLayout->addWidget(nameErrorMessage, 4, 1, Qt::AlignLeft);
+
+	QLabel* descriptionLabel = new QLabel("Description:", dialog);
+	inputLayout->addWidget(descriptionLabel, 5, 0, Qt::AlignRight);
+	descriptionEdit = new QTextEdit(dialog);
+	descriptionEdit->setFixedSize(QSize(250, 150));
+	descriptionEdit->setFixedHeight(150);
+	descriptionEdit->setMaximumHeight(150);
+	
+	inputLayout->addWidget(descriptionEdit, 5, 1, Qt::AlignLeft);
+
+	QLabel* secretLabel = new QLabel("Secret:", dialog);
+	secretLabel->setToolTip("Do you want this to be hidden from regular players?");
+	inputLayout->addWidget(secretLabel, 6, 0, Qt::AlignRight);
+	secretCheck = new QCheckBox(dialog);
+	inputLayout->addWidget(secretCheck, 6, 1, Qt::AlignLeft);
+	
+	layout->addLayout(inputLayout, 0, 0, 1, 2);
+
+	// General error message
+	generalErrorMessage = new QLabel("", dialog);
+	generalErrorMessage->setStyleSheet(kErrorTextStyleSheet);
+	layout->addWidget(generalErrorMessage, 1, 0, 1, 2, Qt::AlignCenter);
+
+	QPushButton* createButton = new QPushButton("Create", dialog);
+	connect(createButton, SIGNAL(clicked()), this, SLOT(createButtonClicked()));
+	layout->addWidget(createButton, 2, 0);
+
+	QPushButton* cancelButton = new QPushButton("Cancel", dialog);
+	connect(cancelButton, SIGNAL(clicked()), dialog, SLOT(reject()));
+	layout->addWidget(cancelButton, 2, 1);
+
+	dialog->setLayout(layout);
+	dialog->exec();
+}
+
+void AddBadgeDialog::createBadgeAndNameThread()
+{
+	QString name = nameEdit->text();
+	QString description = descriptionEdit->toPlainText();
+	Qt::CheckState checkState = secretCheck->checkState();
+	bool secret = checkState == Qt::CheckState::Checked;
+
+	QString errorMessage;
+	createBadgeAssetAndNameThread(name, description, secret, fileNameLabel->text(), currentGameId, currentGameGroupId,
+		created, &errorMessage);
+	if (*created)
+	{
+		*newName = name;
+	}
+	else
+	{
+		generalErrorMessage->setText(errorMessage);
+	}
+}
+
+bool AddBadgeDialog::validateName()
+{
+	QString errorMessage;
+	bool valid = validateBadgeName(nameEdit->text(), &errorMessage);
+
+	if (valid)
+	{
+		nameEdit->setStyleSheet("");
+		nameErrorMessage->setText(" ");
+	}
+	else
+	{
+		nameEdit->setStyleSheet(kErrorTextInputStyleSheet);
+		nameErrorMessage->setText(errorMessage);
+	}
+	return valid;
+}
+
+bool AddBadgeDialog::validateImageFile()
+{
+	bool valid = true;
+	QString errorMessage;
+
+	QString fileName = fileNameLabel->text();
+	if (fileName.trimmed().isEmpty())
+	{
+		valid = false;
+		fileNameErrorMessage->setText("Image file is required");
+	}
+	else if (!QFile(fileName).exists())
+	{
+		valid = false;
+		fileNameErrorMessage->setText("File does not exist");
+	}
+
+	if (valid)
+	{
+		fileNameErrorMessage->setText(" ");
+	}
+
+	return valid;
+}
+
+void AddBadgeDialog::openFileSelector()
+{
+	RobloxSettings settings;
+	QString imageLastDir = settings.value(kLastImageDirectoryKey).toString();
+	if (imageLastDir.isEmpty())
+		imageLastDir = RobloxMainWindow::getDefaultSavePath();
+
+	QString fileName = QDir::toNativeSeparators(
+		QFileDialog::getOpenFileName(dialog, "Choose image to upload", imageLastDir,
+			"Images (*.jpg *.jpeg *.png *.gif *.bmp);;All Files (*.*)"));
+
+	if (!fileName.isEmpty())
+	{
+		fileNameLabel->setText(fileName);
+		settings.setValue(kLastImageDirectoryKey, QFileInfo(fileName).absolutePath());
+
+		if (strip(nameEdit->text()) == "") {
+			QString availableName = QFileInfo(fileName).completeBaseName();
+			nameEdit->setText(availableName);
+		}
+	}
+
+	validateImageFile();
+}
+
+void AddBadgeDialog::createButtonClicked()
+{
+	bool nameValid = validateName();
+	bool fileValid = validateImageFile();
+
+	if (nameValid && fileValid)
+	{
+		UpdateUIManager::Instance().waitForLongProcess("Creating badge...",
+			boost::bind(&AddBadgeDialog::createBadgeAndNameThread, this));
+
+		if (*created)
+		{
+			UpdateUIManager::Instance().getViewWidget<RobloxGameExplorer>(eDW_GAME_EXPLORER)
+				.reloadDataFromWeb();
+
+			dialog->accept();
+		}
+	}
+	else
+	{
+		// refocus the first field that is not valid
+		if (!nameValid)
+		{
+			nameEdit->setFocus();
+		}
+		else
+		{
+			fileNameEdit->setFocus();
+		}
+	}
+}
+
+
+
 RobloxGameExplorer::RobloxGameExplorer(QWidget* parent)
     : QTreeView(parent)
     , currentGameId(kNoGameLoaded)
@@ -1309,7 +1818,7 @@ RobloxGameExplorer::RobloxGameExplorer(QWidget* parent)
 		NULL, // shouldBuildExplorerItemCallback
 		NULL, // double click callback
 		boost::bind(&RobloxGameExplorer::badgesContextMenuHandler, this, _1, _2),
-		NULL,
+		boost::bind(&RobloxGameExplorer::badgesGroupContextMenuHandler, this, _1),
 		NULL,
 		CategoryUiSettings::FlatNames
 	};
@@ -1413,6 +1922,7 @@ void RobloxGameExplorer::updateAsset(const RBX::ContentId& contentId, const std:
 		outStream.flush();
 
 		refreshNamedScriptIcons(currentSessionId);
+		refreshNamedAudioIcons(currentSessionId);
 	}
 }
 
@@ -1427,7 +1937,7 @@ void RobloxGameExplorer::notifyIfUnpublishedChanges(int universeId)
 	if (anyFilesRecursive(unpublishedDir))
 	{
 		QMessageBox mb;
-		mb.setText("RobloxStudio is using unpublished changes for this universe. You can revert "
+		mb.setText("Roblox Studio is using unpublished changes for this universe. You can revert "
 			"these changes to the last published version using the Game Explorer.");
 		mb.setStandardButtons(QMessageBox::Ok);
 		mb.exec();
@@ -1458,6 +1968,8 @@ void RobloxGameExplorer::publishNamedAssetsToCurrentSlot()
 	}
 
 	QMetaObject::invokeMethod(this, "refreshNamedScriptIcons", Qt::QueuedConnection,
+		Q_ARG(int, currentSessionId));
+	QMetaObject::invokeMethod(this, "refreshNamedAudioIcons", Qt::QueuedConnection,
 		Q_ARG(int, currentSessionId));
 }
 
@@ -1495,6 +2007,19 @@ void RobloxGameExplorer::getListOfImages(std::vector<QString>* out)
 	
 	entitySettings[ENTITY_CATEGORY_NamedAssets]->transform<QString>(
 		boost::bind(&getNameOrEmptyIfNotAssetType, ASSET_TYPE_ID_Image, _1), out);
+	out->erase(std::remove_if(out->begin(), out->end(), boost::bind(&QString::isEmpty, _1)),
+		out->end());
+}
+
+void RobloxGameExplorer::getListOfAudios(std::vector<QString>* out)
+{
+	if (currentGameId == kNoGameLoaded)
+	{
+		return;
+	}
+
+	entitySettings[ENTITY_CATEGORY_NamedAssets]->transform<QString>(
+		boost::bind(&getNameOrEmptyIfNotAssetType, ASSET_TYPE_ID_Audio, _1), out);
 	out->erase(std::remove_if(out->begin(), out->end(), boost::bind(&QString::isEmpty, _1)),
 		out->end());
 }
@@ -1629,7 +2154,7 @@ void RobloxGameExplorer::doOpenGameFromGameId(int gameId)
 	header()->show();
 	gameNameEdit->setText("Loading...");
 	gameNameEdit->setEnabled(false);
-	idLabel->setText(QString("Id: %1").arg(currentGameId));
+	idLabel->setText(QString("ID: %1").arg(currentGameId));
 	reloadButton->setEnabled(true);
 }
 
@@ -1721,7 +2246,7 @@ std::pair<int, boost::function<std::string()> > RobloxGameExplorer::buildPlaceCo
 				// not strictly required for publish
 				try
 				{
-					if (FFlag::StudioCSGAssets)
+					if (FFlag::StudioCSGAssets && FFlag::StudioCSGAssetsUploadOnPublish)
 						PartOperationAsset::publishAll(dm.get());
 				}
 				catch (const std::exception&)
@@ -1777,7 +2302,7 @@ RobloxGameExplorer::NamedAssetCopyInfo RobloxGameExplorer::buildNamedContentInfo
 	const int sourceAssetTypeId = properties->get<int>("AssetTypeId").get();
 
 	// for immutable asset types just keep the source asset id
-	if (sourceAssetTypeId == (int)ASSET_TYPE_ID_Image)
+	if (sourceAssetTypeId == (int)ASSET_TYPE_ID_Image || sourceAssetTypeId == (int)ASSET_TYPE_ID_Audio)
 	{
 		result.needsTargetIdUpdate = false;
 		return result;
@@ -1977,10 +2502,6 @@ void RobloxGameExplorer::publishGameThread(boost::function<int()> newUniverseFut
 	}
 	catch (const RBX::base_exception& e)
 	{
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-			GA_CATEGORY_ACTION, "Game Explorer", format("PublishTo exception: %s", e.what()).c_str(),
-			0, false), flag);
 		StandardOut::singleton()->printf(MESSAGE_ERROR, "Error while publishing game: %s", e.what());
 		*succeeded = false;
 	}
@@ -1988,8 +2509,6 @@ void RobloxGameExplorer::publishGameThread(boost::function<int()> newUniverseFut
 
 void RobloxGameExplorer::publishGameToNewSlot()
 {
-	RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "Game Explorer", "Publish Game To New Slot");
-
 	EntityProperties newUniverseProperties;
 	newUniverseProperties.set("Name", gameSettings.getName() + " (Copy)");
 	HttpFuture future = HttpAsync::post(formatUrl("%API_PROXY%/universes/create-universe", -1),
@@ -1998,9 +2517,7 @@ void RobloxGameExplorer::publishGameToNewSlot()
 	publishInternal(extractProperty<int>(future, "UniverseId"));
 }
 
-void RobloxGameExplorer::publishGameToNewGroupSlot(int groupId)
-{
-	RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "Game Explorer", "Publish Game To New Group Slot");
+void RobloxGameExplorer::publishGameToNewGroupSlot(int groupId) {
 
 	EntityProperties newUniverseProperties;
 	newUniverseProperties.set("Name", gameSettings.getName() + " (Copy)");
@@ -2012,9 +2529,6 @@ void RobloxGameExplorer::publishGameToNewGroupSlot(int groupId)
 
 void RobloxGameExplorer::publishGameToExistingSlot(int gameId)
 {
-	RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "Game Explorer",
-		gameId == currentGameId ? "Publish Game To Current Slot" : "Publish Game To Other Existing Slot");
-
 	publishInternal(boost::bind(&identity<int>, gameId));
 }
 
@@ -2115,9 +2629,6 @@ void RobloxGameExplorer::setGroupLoadingStatus(EntityCategory category)
 
 void RobloxGameExplorer::placeDoubleClickCallback(EntityProperties* placeInfo)
 {
-	static boost::once_flag flag = BOOST_ONCE_INIT;
-	boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent, GA_CATEGORY_ACTION,
-		"Game Explorer", "Open Place", 0, false), flag);
 	openPlace(getEntityId(placeInfo, ENTITY_CATEGORY_Places).toInt());
 }
 
@@ -2133,6 +2644,10 @@ void RobloxGameExplorer::namedAssetsDoubleClickCallback(EntityProperties* proper
 	{
 		insertNamedImage(properties);
 	}
+	else if (assetTypeId == (int)ASSET_TYPE_ID_Audio)
+	{
+		insertNamedAudio(properties);
+	}
 	else if (assetTypeId == (int)ASSET_TYPE_ID_Script)
 	{
 		RobloxDocManager::Instance().openDoc(LuaSourceBuffer::fromContentId(
@@ -2146,8 +2661,10 @@ void RobloxGameExplorer::openPlace(int placeId)
 	{
 		UpdateUIManager::Instance().getMainWindow().handleFileOpen("", IRobloxDoc::IDE, QString::fromStdString(
 			formatUrl(
-				"%WEB_BASE%/Game/edit.ashx?PlaceID=%ITEM_ID%&upload=%ITEM_ID%&testmode=false&universeId=%UNIVERSE_ID%",
+				"%WEB_BASE%/game/edit.slua?PlaceID=%ITEM_ID%&upload=%ITEM_ID%&testmode=false&universeId=%UNIVERSE_ID%",
 				currentGameId, placeId)));
+
+		// move to cpp
 	}
 	else
 	{
@@ -2168,6 +2685,17 @@ void RobloxGameExplorer::refreshOpenedPlaceIndicator()
             updateItemForOpenedPlaceState(placeGroup->child(i));
         }
     }
+}
+
+void RobloxGameExplorer::refreshBadgesSecretIndicator()
+{
+	if (QStandardItem* badgesGroup = findGroup(ENTITY_CATEGORY_Badges))
+	{
+		for (int i = 0; i < badgesGroup->rowCount(); ++i)
+		{
+			updateItemForBadgesState(badgesGroup->child(i));
+		}
+	}
 }
 
 void RobloxGameExplorer::refreshNamedScriptIcons(int originatingSessionId)
@@ -2211,6 +2739,42 @@ void RobloxGameExplorer::refreshNamedScriptIcons(int originatingSessionId)
 	}
 }
 
+void RobloxGameExplorer::refreshNamedAudioIcons(int originatingSessionId)
+{
+	if (originatingSessionId != currentSessionId)
+	{
+		return;
+	}
+
+	QPixmap audioPixmap = QtUtilities::getPixmap(":/images/ClassImages.PNG", 11);
+	QIcon audioIcon(audioPixmap.scaled(QSize(16, 16)));
+	
+	std::vector<QStandardItem*> itemsToExplore;
+	itemsToExplore.push_back(findGroup(ENTITY_CATEGORY_NamedAssets));
+	while (!itemsToExplore.empty())
+	{
+		QStandardItem* item = itemsToExplore.back();
+		itemsToExplore.pop_back();
+		if (!item) continue;
+
+		if (EntityProperties* properties = item->data(ROLE_EntityProperties).value<EntityProperties*>())
+		{
+			if (boost::optional<int> assetTypeId = properties->get<int>("AssetTypeId"))
+			{
+				if (assetTypeId == (int)ASSET_TYPE_ID_Audio)
+				{
+					item->setIcon(audioIcon);
+				}
+			}
+		}
+
+		for (int i = 0; i < item->rowCount(); ++i)
+		{
+			itemsToExplore.push_back(item->child(i));
+		}
+	}
+}
+
 void RobloxGameExplorer::openStartPlaceIfRequestedAndNoPlaceOpenedAndDataReady()
 {
 	if (startPlaceOpenRequested && enoughDataLoadedToBeAbleToOpenStartPlace)
@@ -2241,6 +2805,28 @@ void RobloxGameExplorer::updateItemForOpenedPlaceState(QStandardItem* placeItem)
         f.setBold(false);
         placeItem->setFont(f);
     }
+}
+
+void RobloxGameExplorer::updateItemForBadgesState(QStandardItem* badgeItem)
+{
+	QFont f = badgeItem->font();
+	f.setFamily("Source Sans Pro");
+	f.setItalic(false);
+	if(FFlag::UseLetterSpacingOnBadges)
+		f.setLetterSpacing(QFont::SpacingType::AbsoluteSpacing, qreal(0));
+
+	if (EntityProperties* properties = badgeItem->data(ROLE_EntityProperties).value<EntityProperties*>())
+	{
+		boost::optional<bool> secretProp = properties->get<bool>("Secret");
+
+		if (secretProp.is_initialized() && secretProp.get()) {
+			f.setItalic(true);
+			if (FFlag::UseLetterSpacingOnBadges)
+				f.setLetterSpacing(QFont::SpacingType::AbsoluteSpacing, qreal(1.0));
+		}
+	}
+
+	badgeItem->setFont(f);
 }
 
 QStandardItem* RobloxGameExplorer::buildItem(const CategoryUiSettings& uiSettings,
@@ -2321,6 +2907,7 @@ void RobloxGameExplorer::publishInternal(boost::function<int()> newUniverseFutur
 	if (publishSucceeded)
 	{
 		refreshNamedScriptIcons(currentSessionId);
+		refreshNamedAudioIcons(currentSessionId);
 
 		if (targetGameId != currentGameId)
 		{
@@ -2379,6 +2966,8 @@ void RobloxGameExplorer::populateWithLoadedData(int originatingSessionId, int ca
 	group->setText(settings.groupDisplayName);
 }
 
+
+// THIS IS ONLY FOR THE PLACES AREA!
 void RobloxGameExplorer::afterPlacesLoadedFinished(int originatingSessionId)
 {
 	if (originatingSessionId != currentSessionId) return;
@@ -2401,6 +2990,7 @@ void RobloxGameExplorer::afterPlacesLoadedFinished(int originatingSessionId)
 		}
 	}
 
+	// this is actually the text at the top of the window
 	QString baseName = QString::fromStdString(gameSettings.getName());
 	gameNameEdit->setText(baseName);
 	gameNameEdit->setEnabled(true);
@@ -2427,45 +3017,32 @@ void RobloxGameExplorer::afterBadgesFinished(int originatingSessionId)
 		for (int i = 0; i < badgesGroup->rowCount(); ++i)
 		{
 			const CategoryUiSettings& badgesUiSettings = uiSettings[ENTITY_CATEGORY_Badges];
-			QStandardItem* placesItem = badgesGroup->child(i);
-			placesItem->setEditable(false);
+			QStandardItem* badgesItem = badgesGroup->child(i);
+			badgesItem->setEditable(true);
 
-			if (EntityProperties* properties = placesItem->data(ROLE_EntityProperties).value<EntityProperties*>())
+			if (EntityProperties* properties = badgesItem->data(ROLE_EntityProperties).value<EntityProperties*>())
 			{
-				// update icon and context menu handler for placeItem under Badge
-				placesItem->setData(uiSettings[ENTITY_CATEGORY_Places].icon, Qt::DecorationRole);
-				placesItem->setData(qvar2(boost::bind(&RobloxGameExplorer::badgesPlaceContextMenuHandler, this, _1, properties)), ROLE_ContextMenuCallback);
 
-				// create badge items for the place
-				EntityProperties::EntityCollection& children = properties->getChildren();
-				for (size_t i = 0; i < children.size(); ++i)
+				//badgesItem->setData(qvar2(boost::bind(&RobloxGameExplorer::badgesContextMenuHandler, this, _1, properties)), ROLE_ContextMenuCallback);
+
+				// update badge icon with the image url for the badge
+				boost::optional<shared_ptr<const Reflection::ValueTable> > thumbnailDetails = properties->get<shared_ptr<const Reflection::ValueTable> >("Thumbnail");
+				if (thumbnailDetails.is_initialized() && thumbnailDetails.get())
 				{
-					EntityProperties& childProp = children[i];
-					QStandardItem* newItem = buildItem(badgesUiSettings, badgesWebSettings, placesItem, &childProp);
-					if (!newItem)
-						continue;
-
-					newItem->setEditable(false);
-					// update badge icon with the image url for the badge
-					boost::optional<shared_ptr<const Reflection::ValueTable> > thumbnailDetails = childProp.get<shared_ptr<const Reflection::ValueTable> >("Thumbnail");
-					if (thumbnailDetails.is_initialized() && thumbnailDetails.get())
+					Reflection::ValueTable::const_iterator iter = thumbnailDetails.get()->find("Url");
+					if (iter != thumbnailDetails.get()->end())
 					{
-						Reflection::ValueTable::const_iterator iter = thumbnailDetails.get()->find("Url");
-						if (iter != thumbnailDetails.get()->end())
+						std::string thumbnailUrl = iter->second.get<std::string>();
+						if (!thumbnailUrl.empty())
 						{
-							std::string thumbnailUrl = iter->second.get<std::string>();
-							if (!thumbnailUrl.empty())
-							{
-								HttpOptions options;
-								options.setExternal(true);
-								HttpAsync::get(thumbnailUrl, options).then(boost::bind(&invokeThumbnailLoadedForImage, this,
-											                                    currentSessionId, newItem->index(), _1));
-							}
+							HttpAsync::get(thumbnailUrl).then(boost::bind(&invokeThumbnailLoadedForImage, this,
+								currentSessionId, badgesItem->index(), _1));
 						}
 					}
 				}
 			}
 		}
+		refreshBadgesSecretIndicator();
 	}
 }
 
@@ -2482,6 +3059,7 @@ void RobloxGameExplorer::afterNamedAssetsFinished(int originatingSessionId)
 			ideDoc->forceReloadImages(imagesToReload);
 		}
 		refreshNamedScriptIcons(currentSessionId);
+		refreshNamedAudioIcons(currentSessionId);
 
 		Q_EMIT namedAssetsLoaded(currentGameId);
 	}
@@ -2561,10 +3139,6 @@ static void addNewPlaceHelperThread(int universeId, bool* succeeded)
 	{
 		*succeeded = false;
 		StandardOut::singleton()->printf(MESSAGE_ERROR, "Error while adding: %s", e.what());
-		std::string gaMessage = format("Error while getting default place value for add: %s", e.what());
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-			GA_CATEGORY_ACTION, "Game Explorer", gaMessage.c_str(), 0, false), flag);
 		return;
 	}
 
@@ -2581,10 +3155,6 @@ static void addNewPlaceHelperThread(int universeId, bool* succeeded)
 	{
 		*succeeded = false;
 		StandardOut::singleton()->printf(MESSAGE_ERROR, "Error while adding: %s", e.what());
-		std::string gaMessage = format("Error while creating place from getting default value: %s", e.what());
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-			GA_CATEGORY_ACTION, "Game Explorer", gaMessage.c_str(), 0, false), flag);
 		return;
 	}
 
@@ -2637,31 +3207,30 @@ void RobloxGameExplorer::placeContextMenuHandler(const QPoint& point, EntityProp
 	QMenu menu(this);
 
 	int placeId = getEntityId(properties, ENTITY_CATEGORY_Places).toInt();
-
-	QAction* remove = menu.addAction("Remove From Game");
-	remove->setIcon(QIcon(":/16x16/images/Studio 2.0 icons/16x16/delete_x_16_h.png"));
-
-	QAction* rename = menu.addAction("Rename");
-
 	bool isCurrentRoot = gameSettings.hasRootPlace() && gameSettings.rootPlaceId() == placeId;
+
 	QAction* makeRoot = menu.addAction("Mark as Start Place");
 	makeRoot->setIcon(QtUtilities::getPixmap(":/images/ClassImages.PNG", 25));
 	makeRoot->setEnabled(!isCurrentRoot);
+
+	QAction* rename = menu.addAction("Rename");
+	rename->setIcon(QIcon(":/16x16/images/Studio 2.0 icons/16x16/rename.png"));
+
+	QAction* remove = menu.addAction("Remove From Game");
+	remove->setIcon(QIcon(":/16x16/images/Studio 2.0 icons/16x16/delete_x_16_h.png"));
+	remove->setEnabled(!isCurrentRoot);
 
 	QAction* copyId = NULL;
 	if (FFlag::GameExplorerCopyId)
 	{
 		copyId = menu.addAction("Copy ID to Clipboard");
+		copyId->setIcon(QPixmap(":/16x16/images/Studio 2.0 icons/16x16/paste_clipboard_16_h.png"));
 	}
 
 	QAction* result = menu.exec(point);
 	bool reload = false;
 	if (result == remove)
 	{
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-			boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-		GA_CATEGORY_ACTION, "Game Explorer", "Removing place from universe", 0, false), flag);
-
 		bool placeNotCurrentlyOpen = true;
 		if (currentPlaceId == placeId)
 		{
@@ -2686,10 +3255,6 @@ void RobloxGameExplorer::placeContextMenuHandler(const QPoint& point, EntityProp
 	}
 	else if (result == makeRoot)
 	{	
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-			boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-		GA_CATEGORY_ACTION, "Game Explorer", "Setting root place", 0, false), flag);
-
 		UpdateUIManager::Instance().waitForLongProcess(
 			QString("Changing start place for game"),
 			boost::bind(&blockingMakeRoot, currentGameId, placeId, &reload));
@@ -2711,11 +3276,13 @@ void RobloxGameExplorer::developerProductContextMenuHandler(const QPoint& point,
 	QMenu menu(this);
 
 	QAction* rename = menu.addAction("Rename");
+	rename->setIcon(QIcon(":/16x16/images/Studio 2.0 icons/16x16/rename.png"));
 
 	QAction* copyId = NULL;
 	if (FFlag::GameExplorerCopyId)
 	{
 		copyId = menu.addAction("Copy ID to Clipboard");
+		copyId->setIcon(QPixmap(":/16x16/images/Studio 2.0 icons/16x16/paste_clipboard_16_h.png"));
 	}
 
 	QAction* result = menu.exec(point);
@@ -2732,9 +3299,39 @@ void RobloxGameExplorer::developerProductContextMenuHandler(const QPoint& point,
 	}
 }
 
+static void blockingRemoveBadge(int gameId, int badgeId, bool* reload)
+{
+	try
+	{
+		HttpPostData d("", Http::kContentTypeDefaultUnspecified, false);
+		HttpAsync::post(formatUrl(kWebSettings[ENTITY_CATEGORY_Badges].removeFormatString,
+			gameId, badgeId), d).get();
+	}
+	catch (const RBX::base_exception& e)
+	{
+		StandardOut::singleton()->printf(MESSAGE_ERROR, "Error while removing badge: %s", e.what());
+	}
+	*reload = true;
+}
+
+static void blockingToggleBadge(int gameId, int badgeId, bool* reload)
+{
+	try
+	{
+		HttpPostData d("", Http::kContentTypeDefaultUnspecified, false);
+		HttpAsync::post(formatUrl(kWebSettings[ENTITY_CATEGORY_Badges].updateFormatString,
+			gameId, badgeId), d).get();
+	}
+	catch (const RBX::base_exception& e)
+	{
+		StandardOut::singleton()->printf(MESSAGE_ERROR, "Error while toggling badge: %s", e.what());
+	}
+	*reload = true;
+}
+
 void RobloxGameExplorer::badgesContextMenuHandler(const QPoint& point, EntityProperties* properties)
 {
-	boost::optional<int> var = properties->get<int>("BadgeAssetId").get();
+	boost::optional<int> var = properties->get<int>("BadgeId").get();
 	if (!var.is_initialized())
 		return;
 
@@ -2742,53 +3339,59 @@ void RobloxGameExplorer::badgesContextMenuHandler(const QPoint& point, EntityPro
 	RBXASSERT(badgeId > 0);
 
 	QMenu menu(this);
-	QAction* configureAction = menu.addAction(tr("Configure"));
+
+	QAction* secretAction = menu.addAction(tr("Toggle Secret"));
+	QAction* renameAction = menu.addAction(tr("Rename"));
+	
+	secretAction->setIcon(QIcon(":/16x16/images/Studio 2.0 icons/16x16/recycle.PNG"));
+	renameAction->setIcon(QIcon(":/16x16/images/Studio 2.0 icons/16x16/rename.png"));
+	
+
+
 	QAction* copyIdAction = NULL;
-	if (FFlag::GameExplorerCopyId)
+	if (FFlag::GameExplorerCopyId) {
 		copyIdAction = menu.addAction("Copy ID to Clipboard");
+		copyIdAction->setIcon(QPixmap(":/16x16/images/Studio 2.0 icons/16x16/paste_clipboard_16_h.png"));
+	}
 
 	QAction* result = menu.exec(point);
-	if (result == configureAction)
-	{
-		openAndFocusConfigureDoc(
-			formatUrl("%WEB_BASE%/My/Item.aspx?ID=%ITEM_ID%", currentGameId, badgeId));
+	
+	bool reload = false;
+	
+	if (result == renameAction) {
+		handleRename(point);
+	}
+	else if (result == secretAction) {
+		UpdateUIManager::Instance().waitForLongProcess(
+			QString("Toggling badge \"%1\" in game").arg(QString::fromStdString(properties->get<std::string>("Name").get())),
+			boost::bind(&blockingToggleBadge, currentGameId, badgeId, &reload));
 	}
 	else if (FFlag::GameExplorerCopyId && copyIdAction && result == copyIdAction)
 	{
 		QClipboard *clipboard = QApplication::clipboard();
 		clipboard->setText(QString::number(badgeId));
 	}
+
+	if (reload) {
+		reloadDataFromWeb();
+	}
 }
 
-void RobloxGameExplorer::badgesPlaceContextMenuHandler(const QPoint& point, EntityProperties* properties)
+void RobloxGameExplorer::badgesGroupContextMenuHandler(const QPoint& point)
 {
-	boost::optional<int> var = properties->get<int>("PlaceId");
-	if (!var.is_initialized())
-		return;
-		
-	int placeId = var.get();
-	RBXASSERT(placeId > 0);
+	RBXASSERT(currentGameId > 0);
 
 	QMenu menu(this);
-	QAction* createBadgeAction = menu.addAction(tr("Create Badge"));
+	QAction* createBadgeAction = menu.addAction(tr("Add Badge"));
+	createBadgeAction->setIcon(QPixmap(":/16x16/images/Studio 2.0 icons/16x16/insert_file.png"));
 
 	QAction* result = menu.exec(point);
 	if (result == createBadgeAction)
 	{
-		if (FFlag::UseNewBadgesCreatePage)
-		{
-			std::string url = formatUrl("%WEB_BASE%/build/upload?AssetTypeId=21&TargetPlaceId=%ITEM_ID%", currentGameId, placeId);
-			if (currentGameGroupId)
-			{
-				url += format("&groupId=%d", currentGameGroupId.get());
-			}
-			openAndFocusConfigureDoc(url);
-		}
-		else
-		{
-			openAndFocusConfigureDoc(
-				formatUrl("%WEB_BASE%/My/NewBadge.aspx?targetID=%ITEM_ID%", currentGameId, placeId));
-		}
+		bool created = false;
+		QString newName;
+		AddBadgeDialog dialog;
+		dialog.runModal(this, &created, &newName);
 	}
 }
 
@@ -2817,11 +3420,6 @@ void RobloxGameExplorer::namedAssetsContextMenuHandler(const QPoint& point, Enti
 {
 	QMenu menu(this);
 
-	QAction* remove = menu.addAction("Remove From Game");
-	remove->setIcon(QIcon(":/16x16/images/Studio 2.0 icons/16x16/delete_x_16_h.png"));
-
-	QAction* rename = menu.addAction("Rename");
-
 	QAction* copyPath = NULL;
 
 	QAction* insert = NULL;
@@ -2831,18 +3429,18 @@ void RobloxGameExplorer::namedAssetsContextMenuHandler(const QPoint& point, Enti
 	QAction* publishScript = NULL;
 	QAction* revertToLastPublished = NULL;
 	bool isImage = false;
+	bool isAudio = false;
 	bool isScript = false;
 	bool hasOpenDataModel = RobloxDocManager::Instance().getPlayDoc() != NULL; 
 	isImage = properties->get<int>("AssetTypeId") == (int)ASSET_TYPE_ID_Image;
+	isAudio = properties->get<int>("AssetTypeId") == (int)ASSET_TYPE_ID_Audio;
 	isScript = properties->get<int>("AssetTypeId") == (int)ASSET_TYPE_ID_Script;
-	if (isImage)
+
+	if (isImage || isAudio)
 	{
 		insert = menu.addAction("Insert");
 		insert->setEnabled(hasOpenDataModel);
-		if (FFlag::GameExplorerCopyPath)
-		{
-			copyPath = menu.addAction("Copy Path to Clipboard");
-		}
+		insert->setIcon(QPixmap(":/16x16/images/Studio 2.0 icons/16x16/paste_into.png"));
 	}
 	else if (isScript)
 	{
@@ -2866,40 +3464,30 @@ void RobloxGameExplorer::namedAssetsContextMenuHandler(const QPoint& point, Enti
 		publishScript->setEnabled(hasUnpublishedChange);
 	}
 
+	QAction* rename = menu.addAction("Rename");
+	rename->setIcon(QIcon(":/16x16/images/Studio 2.0 icons/16x16/rename.png"));
+
+	if (FFlag::GameExplorerCopyPath && (isAudio || isImage))
+	{
+		copyPath = menu.addAction("Copy Path to Clipboard");
+		copyPath->setIcon(QPixmap(":/16x16/images/Studio 2.0 icons/16x16/paste_clipboard_16_h.png"));
+	}
+
 	bool needReload = false;
 	QAction* result = menu.exec(point);
-	if (result == remove)
-	{
-		QMessageBox mb;
-		mb.setText("Assets are referenced by name, so any references to this name will fail to "
-					"load. Are you sure you want to remove this asset?");
-		mb.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-		if (mb.exec() != QMessageBox::Yes)
-		{
-			return;
-		}
-	
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-		GA_CATEGORY_ACTION, "Game Explorer", "Removing name from universe", 0, false), flag);
-
-		std::string name = properties->get<std::string>("Name").get();
-		UpdateUIManager::Instance().waitForLongProcess(QString("Removing name"),
-			boost::bind(&blockingRemoveNamedAsset, currentGameId, name, &needReload));
-
-		if (properties->get<int>("AssetTypeId") == (int)ASSET_TYPE_ID_Script)
-		{
-			RobloxDocManager::Instance().closeDoc(
-				LuaSourceBuffer::fromContentId(ContentId::fromGameAssetName(name)));
-		}
-	}
-	else if (result == rename)
+	if (result == rename)
 	{
 		handleRename(point);
 	}
 	else if (insert && result == insert)
 	{
-		insertNamedImage(properties);
+		if (isImage) {
+			insertNamedImage(properties);
+		}
+		else if(isAudio) {
+			insertNamedAudio(properties);
+			refreshNamedAudioIcons(currentSessionId);
+		}
 	}
 	else if (insertAsScript && result == insertAsScript)
 	{
@@ -2964,6 +3552,7 @@ void RobloxGameExplorer::placeGroupContextMenuHandler(const QPoint& point)
 	QMenu menu(this);
 
 	QAction* add = menu.addAction("Add Empty Place");
+	add->setIcon(QPixmap(":/16x16/images/Studio 2.0 icons/16x16/insert_file.png"));
 
 	QAction* configure = menu.addAction("Change Place List");
 
@@ -2975,7 +3564,7 @@ void RobloxGameExplorer::placeGroupContextMenuHandler(const QPoint& point)
 	else if (result == configure)
 	{
 		openAndFocusConfigureDoc(
-			formatUrl("%WEB_BASE%/universes/configure?id=%UNIVERSE_ID%#/#places", currentGameId));
+			formatUrl("%WEB_BASE%/universes/%UNIVERSE_ID%/configure#places", currentGameId));
 	}
 }
 
@@ -2996,10 +3585,14 @@ void RobloxGameExplorer::developerProductGroupContextMenuHandler(const QPoint& p
 void RobloxGameExplorer::namedAssetsGroupContextMenuHandler(const QPoint& point)
 {
 	QMenu menu(this);
-
+	
 	QAction* add = menu.addAction("Add Image");
+	QAction* addAudio = menu.addAction("Add Audio");
 
 	QAction* bulkAdd = menu.addAction("Add Multiple Images");
+
+	add->setIcon(QPixmap(":/16x16/images/Studio 2.0 icons/16x16/insert_file.png"));
+	addAudio->setIcon(QPixmap(":/16x16/images/Studio 2.0 icons/16x16/insert_file.png"));
 
 	QAction* result = menu.exec(point);
 	if (result == add)
@@ -3007,6 +3600,13 @@ void RobloxGameExplorer::namedAssetsGroupContextMenuHandler(const QPoint& point)
 		bool created = false;
 		QString newName;
 		AddImageDialog dialog;
+		dialog.runModal(this, &created, &newName);
+	}
+	else if (result == addAudio)
+	{
+		bool created = false;
+		QString newName;
+		AddAudioDialog dialog;
 		dialog.runModal(this, &created, &newName);
 	}
 	else if (result == bulkAdd)
@@ -3017,10 +3617,6 @@ void RobloxGameExplorer::namedAssetsGroupContextMenuHandler(const QPoint& point)
 
 void RobloxGameExplorer::handleRename(const QPoint& globalPoint)
 {
-	static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(boost::bind(&RobloxGoogleAnalytics::trackEvent,
-	GA_CATEGORY_ACTION, "Game Explorer", "Context menu rename", 0, false), flag);
-
 	QModelIndex index = indexAt(viewport()->mapFromGlobal(globalPoint));
 	RBXASSERT(index.isValid());
 	if (index.isValid())
@@ -3093,6 +3689,20 @@ void RobloxGameExplorer::insertNamedImage(EntityProperties* imageInfo)
 	shared_ptr<Decal> decal = Creatable<Instance>::create<Decal>();
 	decal->setTexture(ContentId::fromGameAssetName(imageInfo->get<std::string>("Name").get()));
 	doInsert(decal);
+}
+
+void RobloxGameExplorer::insertNamedAudio(EntityProperties* audioInfo)
+{
+	const std::string assetName = audioInfo->get<std::string>("Name").get();
+	shared_ptr<RBX::Soundscape::SoundChannel> audio = Creatable<Instance>::create<RBX::Soundscape::SoundChannel>();
+	audio->setSoundId(Soundscape::SoundId::fromGameAssetName(assetName));
+	std::string audioName = assetName;
+	if (boost::starts_with(audioName, "Audio/"))
+	{
+		audioName = audioName.substr(6);
+	}
+	audio->setName(audioName);
+	doInsert(audio);
 }
 
 void RobloxGameExplorer::insertNamedScript(EntityProperties* scriptInfo, shared_ptr<LuaSourceContainer> container)

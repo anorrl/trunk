@@ -8,8 +8,6 @@
 #include "Humanoid/Humanoid.h"
 #include "Network/Players.h"
 
-DYNAMIC_FASTFLAG(UseR15Character)
-
 namespace RBX {
 
 const char* const sCharacterAppearance	= "CharacterAppearance";

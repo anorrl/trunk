@@ -221,6 +221,7 @@ bool AuthenticationHelper::authenticateHttpLayer()
 
 void AuthenticationHelper::deAuthenticateHttpLayer()
 {
+	RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "piss shit 4");
 	QString logoutUrl;
 	if (FFlag::UseBuildGenericGameUrl)
 	{
@@ -282,6 +283,7 @@ int AuthenticationHelper::doWebKitAuthentication(const QString& url)
 */
 void AuthenticationHelper::deAuthenticateWebKitLayer()
 {
+	RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "piss shit 3");
 	QString logoutUrl;
 	if (FFlag::UseBuildGenericGameUrl)
 	{
@@ -393,7 +395,16 @@ int AuthenticationHelper::authenticateWebKitFromHttp()
 	if (getHttpUserId() <= 0)
 		return 0;
 
-	QString requestURL = RobloxSettings::getBaseURL() + "/login/RequestAuth.ashx";
+	QString baseURL;
+	if (FFlag::UseBuildGenericGameUrl) {
+		baseURL = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), ""));
+	}
+	else
+	{
+		baseURL = RobloxSettings::getBaseURL() + "/";
+	}
+
+	QString requestURL = baseURL + "login/RequestAuth.ashx";
 	requestURL.replace("http:", "https:");
 	// need to add user agent, to make sure we get authorization URL
 	RBX::HttpAux::AdditionalHeaders externalHeaders;
@@ -483,9 +494,16 @@ bool AuthenticationHelper::authenticateHttpSession(const QString& authentication
 bool AuthenticationHelper::authenticateHttpSession()
 {
 	bool result = false;
-	QString baseURL = RobloxSettings::getBaseURL();
+	QString baseURL;
+	if (FFlag::UseBuildGenericGameUrl) {
+		baseURL = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), ""));
+	}
+	else
+	{
+		baseURL = RobloxSettings::getBaseURL() + "/";
+	}
 
-	QString authRequest = baseURL + "/login/RequestAuth.ashx";
+	QString authRequest = baseURL + "login/RequestAuth.ashx";
 	authRequest.replace("http:", "https:");
 
 	QNetworkRequest networkRequest(authRequest);
@@ -529,6 +547,7 @@ bool AuthenticationHelper::authenticateHttpSession()
 
 bool AuthenticationHelper::deAuthenticateHttpSession()
 {
+	RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "piss shit 5");
 	QString logoutUrl;
 	if (FFlag::UseBuildGenericGameUrl)
 	{
@@ -545,7 +564,14 @@ bool AuthenticationHelper::deAuthenticateHttpSession()
 bool AuthenticationHelper::authenticateQtWebkitSession(const QString& authenticationUrl)
 {
 	bool result = false;
-	QString baseURL = RobloxSettings::getBaseURL();
+	QString baseURL;
+	if (FFlag::UseBuildGenericGameUrl) {
+		baseURL = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), ""));
+	}
+	else
+	{
+		baseURL = RobloxSettings::getBaseURL() + "/";
+	}
 
 	QNetworkRequest networkRequest(authenticationUrl);
 	networkRequest.setRawHeader("ARLAuthenticationNegotiation:", baseURL.toLatin1());
@@ -598,7 +624,15 @@ bool AuthenticationHelper::authenticateQtWebkitSession()
 	// if authenticated then authenticate webkit session too
 	if (httpUserId > 0)
 	{
-		QString requestURL = RobloxSettings::getBaseURL() + "/login/RequestAuth.ashx";
+		QString baseURL;
+		if (FFlag::UseBuildGenericGameUrl) {
+			baseURL = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), ""));
+		}
+		else
+		{
+			baseURL = RobloxSettings::getBaseURL() + "/";
+		}
+		QString requestURL = baseURL + "login/RequestAuth.ashx";
 		requestURL.replace("http:", "https:");
 
 		// need to add user agent, to make sure we get authorization URL

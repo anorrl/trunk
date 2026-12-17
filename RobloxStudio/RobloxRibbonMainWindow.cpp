@@ -43,7 +43,7 @@ FASTFLAGVARIABLE(SurfaceLightEnabled, true)
 
 FASTFLAG(StudioSeparateActionByActivationMethod)
 
-static const char* updatedLayoutXmlConfigFile = "RobloxStudioRibbon.xml";
+static const char* updatedLayoutXmlConfigFile = "ANORRLStudioRibbon.xml";
 
 static const char* elemMainWindow = "MainWindow";
 

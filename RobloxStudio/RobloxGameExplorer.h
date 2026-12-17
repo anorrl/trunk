@@ -2,16 +2,18 @@
 
 #include "reflection/Type.h"
 #include "rbx/CEvent.h"
-#include "Script/LuaSourceContainer.h"
-#include "Util/ContentId.h"
-#include "Util/HttpAsync.h"
-#include "V8DataModel/ContentProvider.h"
+#include "script/LuaSourceContainer.h"
+#include "util/ContentId.h"
+#include "util/HttpAsync.h"
+#include "v8datamodel/ContentProvider.h"
 
 #include <QIcon>
 #include <QPointer>
 #include <QString>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QTextEdit>
+#include <QCheckBox>
 #include <QTreeView>
 
 #include <boost/function.hpp>
@@ -44,6 +46,7 @@ enum AliasType
 enum AssetTypeId
 {
 	ASSET_TYPE_ID_Image = 1,
+	ASSET_TYPE_ID_Audio = 3,
 	ASSET_TYPE_ID_Script = 5,
 	ASSET_TYPE_ID_Animation = 24
 };
@@ -198,6 +201,74 @@ private Q_SLOTS:
 	void createButtonClicked();
 };
 
+class AddAudioDialog : public QObject
+{
+	Q_OBJECT
+public:
+	void runModal(QWidget* parent, bool* created, QString* newName);
+
+private:
+	QDialog* dialog;
+
+	QLineEdit* nameEdit;
+	QLabel* nameErrorMessage;
+
+	QPushButton* fileNameEdit;
+	QLabel* fileNameLabel;
+	QLabel* fileNameErrorMessage;
+
+	QLabel* generalErrorMessage;
+
+	int currentGameId;
+	boost::optional<int> currentGameGroupId;
+	bool* created;
+	QString* newName;
+	std::vector<QString> usedNames;
+
+	void createAudioAndNameThread();
+
+private Q_SLOTS:
+	bool validateName();
+	bool validateAudioFile();
+	void openFileSelector();
+	void createButtonClicked();
+};
+
+class AddBadgeDialog : public QObject
+{
+	Q_OBJECT
+public:
+	void runModal(QWidget* parent, bool* created, QString* newName);
+
+private:
+	QDialog* dialog;
+
+	QLineEdit* nameEdit;
+	QLabel* nameErrorMessage;
+
+	QTextEdit* descriptionEdit;
+	QCheckBox* secretCheck;
+
+	QPushButton* fileNameEdit;
+	QLabel* fileNameLabel;
+	QLabel* fileNameErrorMessage;
+
+	QLabel* generalErrorMessage;
+
+	int currentGameId;
+	boost::optional<int> currentGameGroupId;
+	bool* created;
+	QString* newName;
+
+	void createBadgeAndNameThread();
+
+private Q_SLOTS:
+	bool validateName();
+	bool validateImageFile();
+	void openFileSelector();
+	void createButtonClicked();
+};
+
 class AbortableLineEdit : public QLineEdit
 {
 	Q_OBJECT
@@ -244,6 +315,7 @@ public:
 
 // These methods must be run from main thread for concurrency protection:
 	void getListOfImages(std::vector<QString>* out);
+	void getListOfAudios(std::vector<QString>* out);
 	void getListOfScripts(std::vector<QString>* out);
 	void getListOfAnimations(std::vector<QString>* out);
 	int getCurrentGameId() const { return currentGameId; }
@@ -331,7 +403,9 @@ private:
 	void namedAssetsDoubleClickCallback(EntityProperties* assetInfo);
 	void openPlace(int placeId);
 	void updateItemForOpenedPlaceState(QStandardItem* placeItem);
+	void updateItemForBadgesState(QStandardItem* badgeItem);
 	void refreshOpenedPlaceIndicator();
+	void refreshBadgesSecretIndicator();
 	void openStartPlaceIfRequestedAndNoPlaceOpenedAndDataReady();
 	void publishInternal(boost::function<int()> newUniverseFuture);
 	std::pair<int, boost::function<std::string()> > buildPlaceContentPair(EntityProperties* properties);
@@ -344,7 +418,7 @@ private:
 	void developerProductContextMenuHandler(const QPoint& point, EntityProperties* properties);
 	void namedAssetsContextMenuHandler(const QPoint& point, EntityProperties* properties);
 	void badgesContextMenuHandler(const QPoint& point, EntityProperties* properties);
-	void badgesPlaceContextMenuHandler(const QPoint& point, EntityProperties* properties);
+	void badgesGroupContextMenuHandler(const QPoint& point);
 	void placeGroupContextMenuHandler(const QPoint& point);
 	void developerProductGroupContextMenuHandler(const QPoint& point);
 	void namedAssetsGroupContextMenuHandler(const QPoint& point);
@@ -352,6 +426,7 @@ private:
 	void handleRemoveAssetName(const std::string& name, bool* needReload);
 	void bulkAddNewImageNames();
 	void insertNamedImage(EntityProperties* imageInfo);
+	void insertNamedAudio(EntityProperties* audioInfo);
 	void insertNamedScript(EntityProperties* scriptInfo, shared_ptr<RBX::LuaSourceContainer> container);
 	void checkRowForNameUpdate(EntityCategory category, QStandardItem* entityRow);
 	void afterNamedAssetsFinishedRecursive(QStandardItem* root, QStringList& imagesToReload);
@@ -365,6 +440,7 @@ private Q_SLOTS:
 	void afterPlacesLoadedFinished(int originatingSessionId);
 	void afterNamedAssetsFinished(int originatingSessionId);
 	void refreshNamedScriptIcons(int originatingSessionId);
+	void refreshNamedAudioIcons(int originatingSessionId);
 	void afterBadgesFinished(int originatingSessionId);
 	void thumbnailLoadedForImage(int originatingSessionId, QModelIndex item, QVariant future);
 

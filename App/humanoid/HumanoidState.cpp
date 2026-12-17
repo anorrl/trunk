@@ -59,7 +59,6 @@ FASTFLAG(DebugHumanoidRendering)
 LOGGROUP(UserInputProfile)
 LOGGROUP(HumanoidFloorProcess)
 DYNAMIC_FASTFLAG(CheckForHeadHit)
-DYNAMIC_FASTFLAG(UseR15Character)
 
 namespace RBX {
 	namespace HUMAN {
@@ -1787,19 +1786,10 @@ void HumanoidState::setHeadCanCollide(bool canCollide)
 
 void HumanoidState::setTorsoCanCollide(bool canCollide)
 {
-	if (DFFlag::UseR15Character && getHumanoid()->getUseR15())
-	{
-		PartInstance* lowertorso = Instance::fastDynamicCast<PartInstance>(getHumanoid()->getParent()->findFirstChildByName("LowerTorso"));
-		PartInstance* uppertorso = getHumanoid()->getVisibleTorsoSlow();
-		if (lowertorso)
-			lowertorso->getPartPrimitive()->setPreventCollide(!canCollide);
-		if (uppertorso)
-			uppertorso->getPartPrimitive()->setPreventCollide(!canCollide);
-	} else {
-		PartInstance* torso = getHumanoid()->getVisibleTorsoSlow();
-		if (torso)
-			torso->getPartPrimitive()->setPreventCollide(!canCollide);
-	}
+	PartInstance* torso = getHumanoid()->getVisibleTorsoSlow();
+	if (torso)
+		torso->getPartPrimitive()->setPreventCollide(!canCollide);
+	
 }
 
 void HumanoidState::setNearlyTouched()

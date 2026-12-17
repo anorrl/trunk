@@ -1,9 +1,9 @@
 #pragma once
 
-#include "Gui/GuiEvent.h"
-#include "V8DataModel/InputObject.h"
+#include "gui/GuiEvent.h"
+#include "v8datamodel/InputObject.h"
 #include "GuiBase.h"
-#include "V8DataModel/GuiBase2d.h"
+#include "v8datamodel/GuiBase2d.h"
 #include <boost/unordered_map.hpp>
 
 namespace RBX {
@@ -37,6 +37,12 @@ namespace RBX {
 
 		void getGuiObjectsForSelection(std::vector<GuiObject*>& guiObjects);
 
+		void setResetOnSpawn(bool value);
+		bool getResetOnSpawn() const { return resetOnSpawn; }
+
+		void setEnabled(bool value);
+		bool getEnabled() const { return enabled; }
+
 	private:
         typedef DescribedNonCreatable<GuiLayerCollector, GuiBase2d, sLayerCollector> Super;
         
@@ -44,8 +50,10 @@ namespace RBX {
 		typedef std::vector<GuiVector> GuiLayers;
 
 		bool rebuildGuiVector;
+
+		bool resetOnSpawn;
         
-		static void LoadZ(const shared_ptr<RBX::Instance>& instance, GuiLayers guiVectors[]);
+		static void LoadZ(const shared_ptr<RBX::Instance>& instance, int displayOrder, GuiLayers guiVectors[]);
 		void loadZVectors();
 
 		void tryReleaseLastButtonDown(const shared_ptr<InputObject>& event);
@@ -61,6 +69,9 @@ namespace RBX {
 		GuiLayers mGuiVectors[RBX::GUIQUEUE_COUNT];		// temp arrays for rendering - never realloc, always fast clear
         
         boost::unordered_map<Instance*,rbx::signals::scoped_connection> propertyConnections;
+	protected:
+		int displayOrder;
+		bool enabled;
 	};
 
 }

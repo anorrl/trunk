@@ -12,12 +12,10 @@
 #include "util/Http.h"
 #include "util/HttpPlatformImpl.h"
 #include "util/URL.h"
-#include "util/RobloxGoogleAnalytics.h"
-#include "util/standardout.h"
+#include "util/StandardOut.h"
 #include "util/Statistics.h"
 #include "util/ThreadPool.h"
 #include "util/Analytics.h"
-#include "Util/RobloxGoogleAnalytics.h"
 
 #include "rbx/TaskScheduler.h"
 
@@ -42,8 +40,7 @@ DYNAMIC_FASTINTVARIABLE(HttpDataSendDefaultTimeoutMillis, 60000)
 
 DYNAMIC_LOGVARIABLE(HttpTrace, 0)
 DYNAMIC_FASTINTVARIABLE(HttpSendStatsEveryXSeconds, 60)
-DYNAMIC_FASTINTVARIABLE(HttpGAFailureReportPercent, 1)
-DYNAMIC_FASTINTVARIABLE(HttpRBXEventFailureReportHundredthsPercent, 0)
+DYNAMIC_FASTINTVARIABLE(HttpARLEventFailureReportHundredthsPercent, 0)
 DYNAMIC_FASTFLAGVARIABLE(DebugHttpAsyncCallsForStatsReporting, true)
 DYNAMIC_FASTINT(HttpInfluxHundredthsPercentage)
 DYNAMIC_FASTFLAG(UseNewAnalyticsApi)
@@ -60,19 +57,11 @@ extern "C" {
         return RBX::Http::trustCheckBrowser(url) ? 1 : 0;
     }
 }
-
-// NOTICE: Remove these calls after transition for Apple is complete.
-int rbx_isRobloxSite(const char* url);
-int rbx_isMoneySite(const char* url);
 #endif // ifdef __APPLE__
 
 namespace
 {
-#if defined(RBX_PLATFORM_DURANGO)
-static bool useCurlHttpImpl = false;
-#else
 static bool useCurlHttpImpl = true;
-#endif
 
 static const int kNumberThreadPoolThreads = 16;
 static ThreadPool* threadPool;
@@ -80,13 +69,7 @@ static ThreadPool* threadPool;
 static bool inline sendHttpFailureToEvents()
 {
     static const int r = rand() % 10000;
-    return r < DFInt::HttpRBXEventFailureReportHundredthsPercent;
-}
-
-static bool inline sendHttpFailureToGA()
-{
-    static const int r = rand() % 100;
-    return r < DFInt::HttpGAFailureReportPercent;
+    return r < DFInt::HttpARLEventFailureReportHundredthsPercent;
 }
 
 static bool inline sendHttpInfluxEvents()
@@ -203,20 +186,6 @@ class HTTPStatistics
         default:
             break;
         }
-
-        // Report immediately to GA, but we are assuming failure rates are
-        // low so that we don't end up with an infinite recursion when
-        // reporting failure data.
-        if (sendHttpFailureToGA())
-        {
-            RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "HTTPFailure", reason, delay);
-        }
-
-        if (sendHttpFailureToEvents())
-        {
-            int placeID = atoi(Http::placeID.c_str());
-            RobloxGoogleAnalytics::sendEventRoblox(GA_CATEGORY_GAME, "HTTPFailure", reason, placeID);
-        }
     }
 
 	void addPendingStat(double delay, const char* url, size_t bytes, const char* reason, int httpStatusCode = 0)
@@ -270,19 +239,17 @@ class HTTPStatistics
 
     static ServiceCategory getServiceCategory(const char* url)
     {
-
         RBX::Url parsed = RBX::Url::fromString(url);
-        if (parsed.pathEquals(DataStore::urlApiPath()))
-        {
-            return ServiceCategoryDataStore;
-        }
+		if (parsed.pathEquals(DataStore::urlApiPath()))
+		{
+			return ServiceCategoryDataStore;
+		}
 
-        if (parsed.pathEquals(MarketplaceService::urlApiPath()))
-        {
-            return ServiceCategoryMarketPlace;
-        }
-        return ServiceCategoryOther;
-        
+		if (parsed.pathEquals(MarketplaceService::urlApiPath()))
+		{
+			return ServiceCategoryMarketPlace;
+		}
+		return ServiceCategoryOther;
     }
 
     static const char* serviceToString(const char* url)
@@ -360,11 +327,11 @@ std::string Http::gameID;
 std::string Http::placeID;
 std::string Http::requester = "Client";
 #if defined (__APPLE__) && !defined(RBX_PLATFORM_IOS)
-std::string Http::rbxUserAgent = "Roblox/Darwin";
+std::string Http::rbxUserAgent = "ANORRL/Darwin";
 #elif defined(RBX_PLATFORM_DURANGO)
-std::string Http::rbxUserAgent = "Roblox/XboxOne";
+std::string Http::rbxUserAgent = "ANORRL/XboxOne";
 #elif defined (_WIN32)
-std::string Http::rbxUserAgent = "Roblox/WinInet";
+std::string Http::rbxUserAgent = "ANORRL/WinInet";
 #else
 std::string Http::rbxUserAgent;
 #endif
@@ -489,7 +456,6 @@ void Http::init()
     responseTimeoutMillis = DFInt::HttpResponseDefaultTimeoutMillis;
     sendTimeoutMillis = DFInt::HttpSendDefaultTimeoutMillis;
     dataSendTimeoutMillis = DFInt::HttpDataSendDefaultTimeoutMillis;
-    sendHttpFailureToGA(); //initializes the static random number in function
     sendHttpFailureToEvents(); //initializes the static random number in function
     sendHttpInfluxEvents(); //initializes the static random number in function
 }
@@ -510,7 +476,7 @@ void Http::SetUseStatistics(bool value)
     {
         boost::function0<void> f = boost::bind(&HTTPStatistics::reportingThreadHandler);
         boost::function0<void> g = boost::bind(&StandardOut::print_exception, f, MESSAGE_ERROR, false);
-        boost::thread(thread_wrapper(g, "rbx_http_stats_report"));
+        boost::thread(thread_wrapper(g, "arl_http_stats_report"));
     }
 }
 
@@ -537,12 +503,6 @@ void Http::SetUseCurl(bool value)
 void Http::setCookiesForDomain(const std::string& domain, const std::string& cookies)
 {
     HttpPlatformImpl::setCookiesForDomain(domain, cookies);
-#if defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
-	if (!useCurlHttpImpl && Http::defaultApi == WinInet)
-	{
-		setCookiesForDomainWinInet(domain, cookies);
-	}
-#endif
 }
 
 void Http::getCookiesForDomain(const std::string& domain, std::string& cookies){
@@ -558,34 +518,9 @@ void Http::ThrowIfFailure(bool success, const char* url, const char* message)
 {
     if (!success)
     {
-#if defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
-        ThrowLastError(GetLastError(), url, message);
-#else
         throw RBX::runtime_error("%s: %s", url, message);
-#endif
     }
 }
-
-#if defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
-void Http::ThrowLastError(int err, const char* url, const char* message)
-{
-    TCHAR buffer[256];
-    if (::FormatMessage(
-            FORMAT_MESSAGE_FROM_SYSTEM,
-            NULL, err,
-            MAKELANGID(LANG_NEUTRAL, SUBLANG_SYS_DEFAULT),
-            buffer, 256, NULL) == 0
-        )
-        throw RBX::runtime_error("%s: %s, err=0x%X", url, message, err);
-    else
-        throw RBX::runtime_error("%s: %s, %s", url, message, buffer);
-}
-#endif // ifdef _WIN32
-
-
-#if defined(RBX_PLATFORM_DURANGO)
-void dprintf( const char* fmt, ... );
-#endif
 
 void Http::httpGetPost(bool isPost, std::istream& dataStream,
 					   const std::string& contentType, bool compressData,
@@ -594,39 +529,6 @@ void Http::httpGetPost(bool isPost, std::istream& dataStream,
 					   bool forceNativeHttp)
 {
     RBX::Timer<RBX::Time::Fast> httpTimer;
-#ifdef __APPLE__
-	if (!useCurlHttpImpl || forceNativeHttp)
-    {
-        RBXASSERT(isPost == !contentType.empty());
-        try
-        {
-            // instanceApi is irrelevant on a Mac, there is only one style NSUrl
-            httpGetPostImpl(isPost, dataStream, contentType, compressData, additionalHeaders, externalRequest, response);
-            if (recordStatistics)
-            {
-                HTTPStatistics::success(httpTimer.delta().msec(), url.c_str(), response.size());
-            }
-        }
-        catch (const RBX::http_status_error& e)
-        {
-            if (recordStatistics)
-            {
-                HTTPStatistics::failure(httpTimer.delta().msec(), url.c_str(), response.size(), e.what(), e.statusCode);
-            }
-            throw;
-        }
-        catch (const std::exception& e)
-        {
-            if (recordStatistics)
-            {
-                HTTPStatistics::failure(httpTimer.delta().msec(), url.c_str(), response.size(),  e.what());
-            }
-            throw;
-        }
-        return;
-    }
-#endif // ifdef __APPLE__
-    
     RBXASSERT(isPost == !contentType.empty());
 
 	ThrowIfFailure(trustCheck(url.c_str(), externalRequest), "Trust check failed");
@@ -684,81 +586,6 @@ void Http::httpGetPost(bool isPost, std::istream& dataStream,
         }
     }
 
-#if defined(RBX_PLATFORM_DURANGO)
-	if (!useCurlHttpImpl || forceNativeHttp)
-	{
-        if (url.find("http://") == 0) // starts with http?
-        {
-            dprintf( "WARN HTTP: %s\n", url.c_str() );
-        }
-
-		try
-		{
-			httpGetPostXbox(isPost, dataStream, contentType, compressData, headers, externalRequest, cachePolicy, response);
-			if (recordStatistics)
-			{
-				HTTPStatistics::success(httpTimer.delta().msec(), url.c_str(), response.size());
-			}
-		}
-		catch (const RBX::http_status_error& e)
-		{
-			if (recordStatistics)
-			{
-				HTTPStatistics::failure(httpTimer.delta().msec(), url.c_str(), response.size(), e.what(), e.statusCode);
-			}
-			throw;
-		}
-		catch (const std::exception& e)
-		{
-			if (recordStatistics)
-			{
-				HTTPStatistics::failure(httpTimer.delta().msec(), url.c_str(), response.size(), e.what());
-			}
-			throw;
-		}
-		return;
-	}
-#elif defined(_WIN32)
-	if (!useCurlHttpImpl || forceNativeHttp)
-    {
-        try
-        {
-            switch (instanceApi)
-            {
-            case WinInet:
-                httpGetPostWinInet(isPost, dataStream, contentType, compressData, headers, externalRequest, response);
-                break;
-            case WinHttp:
-                httpGetPostWinHttp(isPost, dataStream, contentType, compressData, headers, externalRequest, response);
-                break;
-            default:
-                RBXASSERT(false);
-            }
-            if (recordStatistics)
-            {
-                HTTPStatistics::success(httpTimer.delta().msec(), url.c_str(), response.size());
-            }
-        }
-        catch (const RBX::http_status_error& e)
-        {
-            if (recordStatistics)
-            {
-                HTTPStatistics::failure(httpTimer.delta().msec(), url.c_str(), response.size(), e.what(), e.statusCode);
-            }
-            throw;
-        }
-        catch (const std::exception& e)
-        {
-            if (recordStatistics)
-            {
-                HTTPStatistics::failure(httpTimer.delta().msec(), url.c_str(), response.size(), e.what());
-            }
-            throw;
-        }
-        return;
-    }
-#endif // ifdef _WIN32
-
     HttpPlatformImpl::HttpOptions httpOpts(url, externalRequest, cachePolicy, connectTimeoutMillis, responseTimeoutMillis);
     if (isPost)
     {
@@ -776,14 +603,13 @@ void Http::httpGetPost(bool isPost, std::istream& dataStream,
     }
     catch (const RBX::http_status_error& e)
     {
-		bool didMakeNativeRequest = doHttpGetPostWithNativeFallbackForReporting(isPost, dataStream, contentType, compressData, additionalHeaders,
-				externalRequest, response);
+        bool didMakeNativeRequest = false;
 		
         if (recordStatistics)
         {
             HTTPStatistics::failure(httpTimer.delta().msec(), url.c_str(), response.size(), e.what(), e.statusCode);
         }
-		if(!didMakeNativeRequest) throw;
+		throw;
     }
     catch (const std::exception& e)
     {
@@ -823,32 +649,6 @@ void Http::get(
 {
     threadPool->schedule(boost::bind(&doGet, *this, externalRequest, handler));
 }
-
-#if defined(_WIN32)
-void Http::onWinHttpRedirect(unsigned long dwInternetStatus, std::string redirectUrl)
-{
-    // This function determines if we are redirecting to a CDN.
-    // If so, then record an alternate URL in case the CDN fails.
-    // The alternate URL is the corresponding Amazon S3 URL.
-    // bitgravity:
-    int pos = redirectUrl.find("bg.roblox");
-    if (pos != std::string::npos)
-    {
-        alternateUrl = redirectUrl.substr(0, pos);
-        alternateUrl += redirectUrl.substr(pos + 2);
-        return;
-    }
-
-    // cloudfront:
-    pos = redirectUrl.find("-cf.roblox");
-    if (pos != std::string::npos)
-    {
-        alternateUrl = redirectUrl.substr(0, pos);
-        alternateUrl += redirectUrl.substr(pos + 3);
-        return;
-    }
-}
-#endif // ifdef _WIN32
 
 static void doPostStream(std::string url, boost::shared_ptr<std::istream> input,
 						 const std::string& contentType, bool compress, bool externalRequest, bool recordStatistics,
@@ -954,7 +754,7 @@ void Http::get(std::string& response, bool externalRequest)
 
 bool Http::isScript(const char* url)
 {
-#if defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
+#if defined(_WIN32)
     if (!useCurlHttpImpl)
     {
         CUrl crack;
@@ -996,42 +796,14 @@ bool Http::isMoneySite(const char* url)
     }
 #endif // ifdef __APPLE__
 
-#if defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
-    if (!useCurlHttpImpl)
-    {
-        CUrl crack;
-        crack.CrackUrl(url);
-        switch (crack.GetScheme())
-        {
-        case ATL_URL_SCHEME_HTTP:
-        case ATL_URL_SCHEME_HTTPS:
-        case ATL_URL_SCHEME_FTP:
-        {
-            // only trust urls from anorrl.com
-            CString hostName = crack.GetHostName();
-            hostName.MakeLower();
-            if (hostName.Right(10)=="paypal.com")
-                return true;
-            if (hostName.Right(9)=="rixty.com")
-                return true;
-            return false;
-        }
-        default:
-        {
-            return false;
-        }
-        }
-    }
-#endif // ifdef _WIN32
+    RBX::Url parsed = RBX::Url::fromString(url);
 
-	RBX::Url parsed = RBX::Url::fromString(url);
+    return parsed.hasHttpScheme() &&
+        (parsed.isSubdomainOf("paypal.com") || parsed.isSubdomainOf("rixty.com"));
 
-	return parsed.hasHttpScheme() &&
-		(parsed.isSubdomainOf("paypal.com") || parsed.isSubdomainOf("rixty.com"));
-    
 }
 
-// This allows just roblox domains, not roblox trusted domains like facebook.
+// This allows just anorrl domains, not anorrl trusted domains like facebook.
 bool Http::isStrictlyRobloxSite(const char* url)
 {
     RBX::Url parsed = RBX::Url::fromString(url);
@@ -1044,89 +816,33 @@ bool Http::isRobloxSite(const char* url)
 #ifdef __APPLE__
     if (!useCurlHttpImpl)
     {
-        return rbx_isRobloxSite(url) != 0;
+        return rbx_isRobloxSite(url) != 0; // uhm ok
     }
 #endif // ifdef __APPLE__
-
-#if defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
-    if (!useCurlHttpImpl)
-    {
-        CUrl crack;
-        crack.CrackUrl(url);
-        switch (crack.GetScheme())
-        {
-        case ATL_URL_SCHEME_HTTP:
-        case ATL_URL_SCHEME_HTTPS:
-        case ATL_URL_SCHEME_FTP:
-        {
-            CString hostName = crack.GetHostName();
-            hostName.MakeLower();
-            CString urlPath = crack.GetUrlPath();
-            urlPath.MakeLower();
-
-            // trust urls from anorrl.com
-			if (hostName.Right(10)=="anorrl.com" || hostName.Right(14)=="robloxlabs.com")
-				return true;
-
-            // trust facebook login
-            if ((hostName == "login.facebook.com" && urlPath == "/login.php")
-                || (hostName == "ssl.facebook.com" && urlPath == "/connect/uiserver.php")
-                || (hostName == "www.facebook.com" && (urlPath == "/connect/uiserver.php" || urlPath == "/logout.php")))
-                return true;
-
-            // trust google/youtube upload/auth
-            if (hostName == "www.youtube.com" && (urlPath == "/auth_sub_request" || urlPath == "/signin" || urlPath == "/issue_auth_sub_token"))
-                return true;
-            if (hostName == "uploads.gdata.youtube.com")
-                return true;
-            if (hostName == "www.google.com" && urlPath == "/accounts/serviceloginauth")
-                return true;
-            if (hostName == "accounts.google.com" && urlPath == "/serviceloginauth") {
-                return true;
-            }
-
-            return false;
-        }
-        default:
+        RBX::Url parsed = RBX::Url::fromString(url);
+        if (!parsed.hasHttpScheme())
         {
             return false;
         }
-        }
-    }
-#endif // ifdef _WIN32
-    RBX::Url parsed = RBX::Url::fromString(url);
-    if (!parsed.hasHttpScheme())
-    {
-        return false;
-    }
     
-    const bool isRoblox =
-        parsed.isSubdomainOf("anorrl.com") ||
-        parsed.isSubdomainOf("robloxlabs.com");
-
-    const bool isFacebook =
-        ("login.facebook.com" == parsed.host()
-            && parsed.pathEqualsCaseInsensitive("/login.php")) ||
-        ("ssl.facebook.com" == parsed.host()
-            && parsed.pathEqualsCaseInsensitive("/connect/uiserver.php")) ||
-        ("www.facebook.com" == parsed.host()
-            && (parsed.pathEqualsCaseInsensitive("/connect/uiserver.php")
-                || parsed.pathEqualsCaseInsensitive("/logout.php")));
+        const bool isANORRL =
+            parsed.isSubdomainOf("anorrl.com") ||
+            parsed.isSubdomainOf("robloxlabs.com");
         
-    const bool isYoutube =
-        ("www.youtube.com" == parsed.host()
-            && (parsed.pathEqualsCaseInsensitive("/auth_sub_request")
-            || parsed.pathEqualsCaseInsensitive("/signin")
-            || parsed.pathEqualsCaseInsensitive("/issue_auth_sub_token"))) ||
-        ("uploads.gdata.youtube.com" == parsed.host());
+        const bool isYoutube =
+            ("www.youtube.com" == parsed.host()
+                && (parsed.pathEqualsCaseInsensitive("/auth_sub_request")
+                || parsed.pathEqualsCaseInsensitive("/signin")
+                || parsed.pathEqualsCaseInsensitive("/issue_auth_sub_token"))) ||
+            ("uploads.gdata.youtube.com" == parsed.host());
         
-    const bool isGoogle =
-        ("www.google.com" == parsed.host()
-            && parsed.pathEqualsCaseInsensitive("/accounts/serviceloginauth")) ||
-        ("accounts.google.com" == parsed.host()
-            && parsed.pathEqualsCaseInsensitive("/serviceloginauth"));
+        const bool isGoogle =
+            ("www.google.com" == parsed.host()
+                && parsed.pathEqualsCaseInsensitive("/accounts/serviceloginauth")) ||
+            ("accounts.google.com" == parsed.host()
+                && parsed.pathEqualsCaseInsensitive("/serviceloginauth"));
 
-    return isRoblox || isFacebook || isYoutube || isGoogle;
+        return isANORRL || isYoutube || isGoogle;
 }
 
 bool Http::trustCheckBrowser(const char* url)
@@ -1136,37 +852,14 @@ bool Http::trustCheckBrowser(const char* url)
 
 bool Http::isExternalRequest(const char* url)
 {
-#if defined(_WIN32) && !defined(RBX_PLATFORM_DURANGO)
-    if (!useCurlHttpImpl)
-    {
-        std::string urlLower = url;
-        std::transform(urlLower.begin(), urlLower.end(), urlLower.begin(), tolower);
-
-        CUrl urlParsed;
-        urlParsed.CrackUrl(urlLower.c_str());
-
-        ATL_URL_SCHEME scheme = urlParsed.GetScheme();
-        if(scheme != ATL_URL_SCHEME_HTTP && scheme != ATL_URL_SCHEME_HTTPS)
-            return false;
-
-        std::string hostname = urlParsed.GetHostName();
-
-        if(hostname.find("anorrl.com") != std::string::npos || hostname.find("robloxlabs.com") != std::string::npos)
-            return false;
-
-        return true;
-    }
-#endif // ifdef _WIn32
-
-
     RBX::Url parsed = RBX::Url::fromString(url);
-    if (!parsed.hasHttpScheme())
-    {
-        return false;
-    }
+        if (!parsed.hasHttpScheme())
+        {
+            return false;
+        }
 
-    return !parsed.isSubdomainOf("anorrl.com")
-        && !parsed.isSubdomainOf("robloxlabs.com");
+        return !parsed.isSubdomainOf("anorrl.com")
+            && !parsed.isSubdomainOf("robloxlabs.com");
     
 }
 
@@ -1196,32 +889,6 @@ bool Http::trustCheck(const char* url, bool externalRequest)
     }
 
     return false;
-}
-
-bool Http::doHttpGetPostWithNativeFallbackForReporting(bool isPost, std::istream& dataStream, const std::string& contentType, bool compressData, const HttpAux::AdditionalHeaders& additionalHeaders, bool allowExternal, std::string& response)
-{
-#ifdef __ANDROID__
-	return false;
-#endif
-
-	std::string googleAnalyticsBaseURL = RobloxGoogleAnalytics::kGoogleAnalyticsBaseURL;
-	std::string counterMultiUrl = GetCountersMultiIncrementUrl(::GetBaseURL(), RBX::Stats::countersApiKey);
-	std::string counterSingleUrl = GetCountersUrl(::GetBaseURL(), RBX::Stats::countersApiKey);
-	std::string statsURL = RBX::format("%sgame/report-stats", ::GetBaseURL().c_str());
-	std::string inFluxBaseURL = DFString::HttpInfluxURL;
-	
-
-	if((url.compare(0, googleAnalyticsBaseURL.length(), googleAnalyticsBaseURL) == 0 || 
-		url.compare(0, counterMultiUrl.length(), counterMultiUrl) == 0 ||
-		url.compare(0, counterSingleUrl.length(), counterSingleUrl) == 0 ||
-		url.compare(0, statsURL.length(), statsURL) == 0 ||
-		url.compare(0, inFluxBaseURL.length(), inFluxBaseURL) == 0 ))
-	{
-		response.clear();
-		httpGetPost(isPost, dataStream, contentType, compressData, additionalHeaders, allowExternal, response, true);
-		return true;
-	}
-	return false;
 }
 
 void Http::applyAdditionalHeaders(RBX::HttpAux::AdditionalHeaders& outHeaders)

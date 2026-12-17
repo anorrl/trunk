@@ -434,11 +434,11 @@ void System::memset(void* dst, uint8 value, size_t numBytes) {
 
 
 /** Removes the 'd' that icompile / Morgan's VC convention appends. */
-static std::string computeAppName(const std::string& start) { return "Roblox"; }
+static std::string computeAppName(const std::string& start) { return "ANORRL"; }
 
 
 std::string& System::appName() {
-    static std::string n = "Roblox";
+    static std::string n = "ANORRL";
     return n;
 }
 

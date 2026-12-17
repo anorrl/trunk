@@ -24,7 +24,6 @@
 namespace RBX {
 	class Instance;
 	class DataModel;
-	class VideoControl;
 	class ViewBase;
 	class ChangeHistoryService;
 	class LuaSourceContainer;
@@ -652,46 +651,6 @@ private:
 	void updateMenuIcon();
 	void updateMenuActions();
 };
-
-#ifdef Q_WS_WIN32   // must be Q_WS_WIN32 so moc picks it up
-
-class RecordToggleVerb:public QObject, public RBX::Verb
-{
-	Q_OBJECT
-public:
-	RecordToggleVerb(RBX::DataModel*, RBX::ViewBase* pViewGfx);
-	~RecordToggleVerb();
-
-	virtual bool isEnabled() const;
-	virtual bool isChecked() const;
-	virtual bool isSelected() const;
-	virtual void doIt(RBX::IDataState* dataState);
-
-	void startRecording();
-	void stopRecording(bool showUploadDialog = true);
-	bool isRecording() const;
-
-private Q_SLOTS:
-	void uploadVideo();
-
-private:
-	void action();
-
-	//boost::scoped_ptr<RBX::VideoControl> m_pVideoControl;
-	//boost::scoped_ptr<boost::thread>     m_helperThread;
-
-	RBX::DataModel                      *m_pDataModel; 
-	boost::function<void()>              m_job;
-
-	RBX::CEvent                          m_jobWait;
-	RBX::CEvent                          m_jobDone;
-	RBX::CEvent                          m_threadDone;
-
-	bool                                 m_bStop;
-	bool                                 m_bIsBusy;
-};
-
-#endif
 
 class ExportSelectionVerb:public QObject, public RBX::Verb
 {

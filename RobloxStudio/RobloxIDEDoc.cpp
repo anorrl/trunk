@@ -142,7 +142,7 @@ FASTFLAGVARIABLE(NoPromptOnAlreadySavedPlace, true)
 FASTFLAG(UseBuildGenericGameUrl)
 FASTFLAG(CSGPhysicsLevelOfDetailEnabled)
 DYNAMIC_FASTSTRINGVARIABLE(WorkspaceMessageText, std::string("Test Me - Please Remove"))
-DYNAMIC_FASTSTRINGVARIABLE(WorkspaceMessageLink, std::string("http://www.anorrl.com"))
+DYNAMIC_FASTSTRINGVARIABLE(WorkspaceMessageLink, std::string("https://www.anorrl.com"))
 DYNAMIC_FASTFLAGVARIABLE(WorkspaceNotificationMasterEnable, false)
 
 // Level 1 = Show it to people with DEFAULT Physical Properties settings
@@ -151,7 +151,6 @@ DYNAMIC_FASTINTVARIABLE(StudioWorkspaceNotificationLevel, 0)
 FASTFLAGVARIABLE(CLI10590_FixConversionDialog, true)
 FASTFLAGVARIABLE(RetryWhenCloudEditEnabledEndpointFails, false)
 
-DYNAMIC_FASTFLAG(UseR15Character)
 DYNAMIC_FASTFLAGVARIABLE(UseRetroStudsOnBaseplate, true)
 
 Q_DECLARE_METATYPE(boost::function<void(int)>);
@@ -197,10 +196,6 @@ RobloxIDEDoc::RobloxIDEDoc(RobloxMainWindow* pMainWindow)
 , m_initialDataModelHash("")
 , m_AnnouncementWidget(NULL)
 { 
-#ifdef _WIN32
-	m_pRecordToggle = NULL;
-#endif
-	
 	InitializeDefaultsFromSettings();
 }
 
@@ -407,11 +402,7 @@ void RobloxIDEDoc::initializeRobloxView()
         m_CurrentGame->m_View = new RobloxView(m_pQOgreWidget,m_CurrentGame->m_Game, m_GameView);
         
         m_CurrentGame->m_View->buildGui(StudioUtilities::isAvatarMode() || isCloudEditSession());
-
-		// view has been created, initialize video recording
-		initializeVideoRecording(*m_CurrentGame);
-//		UpdateUIManager::Instance().updateAction(*m_pMainWindow->toggleVideoRecordAction);
-    }
+	}
     catch(CreatePopupException &e)
     {
         RBX::Log::current()->writeEntry(RBX::Log::Information,RBX::format("\tPopup Exception : %s",qPrintable(e.m_message)).c_str());
@@ -463,12 +454,12 @@ static void doCloudEditFetch(const QString& scriptArg, int placeId, shared_ptr<E
     std::string url;
     if (FFlag::UseBuildGenericGameUrl)
     {
-        url = BuildGenericGameUrl(RobloxSettings::getBaseURL().replace("http","https").toStdString(), QString("game/PlaceLauncher.ashx?request=CloudEdit&placeId=%1").arg(placeId).toStdString());
+        url = BuildGenericGameUrl(RobloxSettings::getBaseURL().replace("http:","https:").toStdString(), QString("game/PlaceLauncher.ashx?request=CloudEdit&placeId=%1").arg(placeId).toStdString());
     }
     else
     {
         url = (RobloxSettings::getBaseURL()
-              .replace("http", "https")
+              .replace("http:", "https:")
               + QString("/game/PlaceLauncher.ashx?request=CloudEdit&placeId=%1").arg(placeId)).toStdString();
     }
 	RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Connecting to server...");
@@ -1250,9 +1241,6 @@ void RobloxIDEDoc::cleanupGameState(GameState& gameState)
         gameState.m_Verbs.clear();
 		gameState.m_UndoVerb = NULL;
 		gameState.m_RedoVerb = NULL;
-#ifdef _WIN32
-		gameState.m_RecordToggleVerb = NULL;
-#endif
 		dataModel->getWorkspace()->getAdornableCollector()->onRenderableDescendantRemoving(&gameState.m_SelectionHighlightAdornable);
 	}
 
@@ -1353,7 +1341,7 @@ bool RobloxIDEDoc::loadFromStream(std::istream* stream)
 
 void RobloxIDEDoc::preFetchResources()
 {
-    RBX::Verb* verb = getVerb(m_EditGame,"publishToRobloxAsAction");
+    RBX::Verb* verb = getVerb(m_EditGame,"publishToANORRLAsAction");
 	if(verb) {
 		PublishToRobloxAsVerb* publishVerb = static_cast<PublishToRobloxAsVerb*>(verb);
 		publishVerb->initDialog();
@@ -1745,11 +1733,6 @@ void RobloxIDEDoc::deActivate()
 	if (!m_bActive)
 		return;
 	
-#ifdef _WIN32
-	if (m_CurrentGame->m_RecordToggleVerb && m_CurrentGame->m_RecordToggleVerb->isRecording())
-		m_CurrentGame->m_RecordToggleVerb->stopRecording(false);
-#endif
-	
 	if (m_pQOgreWidget)
         m_pQOgreWidget->deActivate();
 
@@ -2077,8 +2060,8 @@ bool RobloxIDEDoc::doHandleAction(const QString& actionID, bool isChecked)
 		// DE2875: Doing a lock here leads to a hang with modal dialogs, if a lock is must then it has to be inside the verb!
 		static QString noLockVerbs(
             "insertModelAction insertIntoFileAction selectionSaveToFileAction playSoloAction "
-            "startServerAction startPlayerAction publishToRobloxAction publishToRobloxAsAction "
-            "publishSelectionToRobloxAction saveToRobloxAction undoAction redoAction "
+            "startServerAction startPlayerAction publishToANORRLAction publishToANORRLAsAction "
+            "publishSelectionToANORRLAction saveToANORRLAction undoAction redoAction "
 			"publishAsPluginAction openToolBoxWithOptions pairRbxDeviceAction pairRbxDevDeviceAction manageEmulationDeviceAction "
 			"createNewLinkedSourceAction unionSelectionAction separateSelectionAction");
 
@@ -2210,7 +2193,7 @@ bool RobloxIDEDoc::actionState(const QString &actionID, bool &enableState, bool 
 	{
 		// disable save and publish related actions
 		static QString cloudEditDeactiveActions(
-			"publishToRobloxAsAction fileSaveAction fileSaveAsAction publishToRobloxAction ");
+			"publishToANORRLAsAction fileSaveAction fileSaveAsAction publishToANORRLAction ");
 
 		if (cloudEditDeactiveActions.contains(actionID))
 		{
@@ -2232,7 +2215,7 @@ bool RobloxIDEDoc::actionState(const QString &actionID, bool &enableState, bool 
 
 	static QString defaultActiveActions(
 		"fileSaveAction fileSaveAsAction fileCloseAction "
-		"executeScriptAction publishToRobloxAsAction testClearStatsAction ");
+		"executeScriptAction publishToANORRLAsAction testClearStatsAction ");
 
 	if (defaultActiveActions.contains(actionID))
 	{
@@ -2453,16 +2436,16 @@ void RobloxIDEDoc::mapFilesMenu(GameState& gameState)
     QVector<RBX::Verb*>& verbs = gameState.m_Verbs;
 
 	verbs.append(new PublishToRobloxVerb(dataModel.get(), m_pMainWindow));
-	mapActionIDWithVerb(gameState,"publishToRobloxAction",verbs.back());
+	mapActionIDWithVerb(gameState,"publishToANORRLAction",verbs.back());
 
 	verbs.append(new PublishToRobloxAsVerb(dataModel.get(), m_pMainWindow));
-	mapActionIDWithVerb(gameState,"publishToRobloxAsAction",verbs.back());
+	mapActionIDWithVerb(gameState,"publishToANORRLAsAction",verbs.back());
 
 	verbs.append(new PublishSelectionToRobloxVerb(dataModel.get(), m_pMainWindow));
-	mapActionIDWithVerb(gameState,"publishSelectionToRobloxAction",verbs.back());
+	mapActionIDWithVerb(gameState,"publishSelectionToANORRLAction",verbs.back());
 	
 	/// This goes into the Tree View
-	mapActionIDWithVerb(gameState,"saveToRobloxAction",verbs.back());
+	mapActionIDWithVerb(gameState,"saveToANORRLAction",verbs.back());
 
 	verbs.push_back(new CreateNewLinkedSourceVerb(dataModel.get()));
 	mapActionIDWithVerb(gameState, "createNewLinkedSourceAction", verbs.back());
@@ -2895,9 +2878,6 @@ void RobloxIDEDoc::loadPlayDataModel(QString url, bool play, bool cloneDataModel
 
     if (m_EditGame.m_View)
     {
-		// remove video recording verb since it's associated with view
-		cleanupVideoRecording(m_EditGame);
-
         delete m_EditGame.m_View;
         m_EditGame.m_View = NULL;
     }
@@ -2933,9 +2913,7 @@ void RobloxIDEDoc::loadPlayDataModel(QString url, bool play, bool cloneDataModel
         m_PlayGame.m_View->buildGui(StudioUtilities::isAvatarMode());
         
         createActionIDVerbMap(m_PlayGame);
-		// initialize video recording
-		initializeVideoRecording(m_PlayGame);
-        
+		
         m_PlayGame.m_TreeWidget = new RobloxTreeWidget(playDataModel);
 
         UpdateUIManager::Instance().getViewWidget<RobloxExplorerWidget>(eDW_OBJECT_EXPLORER).setCurrentWidget(m_PlayGame.m_TreeWidget);
@@ -3022,7 +3000,7 @@ void RobloxIDEDoc::loadPlayDataModel(QString url, bool play, bool cloneDataModel
 
 	}
 
-	if (DFFlag::UseR15Character && playDataModel->getUniverseDataRequested())
+	if (playDataModel->getUniverseDataRequested())
 	{
 		playDataModel->universeDataLoaded.get_future().wait();
 	}
@@ -3071,8 +3049,7 @@ void RobloxIDEDoc::closePlayDataModel()
         updateEditModelDebuggerData();
     restoreEditModelScripts();
 
-	cleanupVideoRecording(m_PlayGame);
-    deActivate();
+	deActivate();
     m_pQOgreWidget->setRobloxView(m_EditGame.m_View);
     
     if (FFlag::LuaDebugger)
@@ -3085,9 +3062,6 @@ void RobloxIDEDoc::closePlayDataModel()
         
         RBXASSERT(!m_EditGame.m_View);
         m_EditGame.m_View = new RobloxView(m_pQOgreWidget,m_EditGame.m_Game, m_GameView);
-
-		//since we are creating a new view we will be required to reinitialize video recording
-		initializeVideoRecording(m_EditGame);
     }
     
     m_CurrentGame = &m_EditGame;
@@ -3880,35 +3854,6 @@ boost::shared_ptr<RBX::Instance> RobloxIDEDoc::getEditScriptByPlayInstance(RBX::
         return iter->second;
     
     return boost::shared_ptr<RBX::Instance>();
-}
-
-void RobloxIDEDoc::initializeVideoRecording(GameState& gameState)
-{
-#ifdef _WIN32
-	if (gameState.m_View && m_pQOgreWidget)
-	{
-		RBXASSERT(!gameState.m_RecordToggleVerb);
-
-		gameState.m_RecordToggleVerb = new RecordToggleVerb(gameState.m_Game->getDataModel().get(), &gameState.m_View->getViewBase());
-		gameState.m_Verbs.append(gameState.m_RecordToggleVerb);
-		mapActionIDWithVerb(*m_CurrentGame, "toggleVideoRecordAction", gameState.m_RecordToggleVerb);
-	}
-#endif
-}
-
-void RobloxIDEDoc::cleanupVideoRecording(GameState& gameState)
-{
-#ifdef _WIN32
-	if (gameState.m_RecordToggleVerb)
-	{
-		if (gameState.m_RecordToggleVerb->isRecording())
-			gameState.m_RecordToggleVerb->stopRecording(false);
-
-		gameState.m_Verbs.remove(gameState.m_Verbs.indexOf(gameState.m_RecordToggleVerb.get()));
-		delete gameState.m_RecordToggleVerb;
-		gameState.m_RecordToggleVerb = NULL;
-	}
-#endif
 }
 
 void RobloxIDEDoc::saveEditModelDebuggerData()

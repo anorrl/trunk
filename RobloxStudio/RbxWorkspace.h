@@ -133,11 +133,6 @@ public Q_SLOTS:
 	void SetPluginEnabled(int assetId, bool enabled);
 	void UninstallPlugin(int assetId);
 
-#ifdef Q_WS_WIN32 // must be Q_WS_WIN32 so moc picks it up
-	bool OpenVideoFolder();
-	void UploadVideo(const QString &token, bool doPost, int postSetting, const QString &title);
-#endif
-
     void OpenUniverse(int universeId);
 	void PublishAsNewUniverse();
 	void PublishAsNewGroupUniverse(int groupId);

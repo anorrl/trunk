@@ -1,11 +1,11 @@
 #pragma once
 
-#include "V8DataModel/GuiBase2d.h"
-#include "Util/HeartbeatInstance.h"
-#include "Util/UDim.h"
-#include "V8DataModel/GuiLayerCollector.h"
-#include "V8DataModel/ModelInstance.h"
-#include "V8DataModel/PartInstance.h"
+#include "v8datamodel/GuiBase2d.h"
+#include "util/HeartbeatInstance.h"
+#include "util/UDim.h"
+#include "v8datamodel/GuiLayerCollector.h"
+#include "v8datamodel/ModelInstance.h"
+#include "v8datamodel/PartInstance.h"
 
 
 
@@ -40,8 +40,8 @@ namespace RBX {
 		bool getActive() const { return active; }
 		void setActive(bool value);
 
-		bool getEnabled() const { return enabled; }
-		void setEnabled(bool value);
+		bool getAlwaysOnTop() const { return alwaysOnTop; }
+		void setAlwaysOnTop(bool value);
 
 		void setCanvasSize( Vector2 s );
 		Vector2 getCanvasSize() const { return canvasSize; }
@@ -62,7 +62,7 @@ namespace RBX {
 	private:
 		boost::shared_ptr<Instance> getPart() const;
 
-		bool enabled;
+		bool alwaysOnTop;
 		bool active;
 		Vector2 canvasSize;
 		static int s_numInstances;
