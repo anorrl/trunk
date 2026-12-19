@@ -39,7 +39,7 @@
 #include "script/ScriptContext.h"
 #include "FastLog.h"
 
-DYNAMIC_FASTFLAGVARIABLE(PersistenceCurlCookies, false)
+DYNAMIC_FASTFLAGVARIABLE(PersistenceCurlCookies, true)
 
 namespace RBX {
 
