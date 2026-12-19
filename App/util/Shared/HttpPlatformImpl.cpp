@@ -651,6 +651,7 @@ public:
         // ANORRL CHANGES - the ROBLOX devs weren't so smart...
 		logCurlError("CURLOPT_SSL_VERIFYPEER", curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1));
 		logCurlError("CURLOPT_SSL_VERIFYHOST", curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2));
+        // thanks unc - https://www.sncapedia.org/images/thumb/b/b7/SUPER_Cobson_gangnamstyle.gif/200px-SUPER_Cobson_gangnamstyle.gif
 		#ifdef _WIN32
 		    char execP[MAX_PATH] = { 0 };
 		    const DWORD execPL = GetModuleFileNameA(NULL, execP, MAX_PATH);
