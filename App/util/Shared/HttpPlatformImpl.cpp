@@ -652,7 +652,13 @@ public:
 		logCurlError("CURLOPT_SSL_VERIFYPEER", curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1));
 		logCurlError("CURLOPT_SSL_VERIFYHOST", curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2));
 		#ifndef __linux__
-		logCurlError("CURLOPT_CAINFO", curl_easy_setopt(curl, CURLOPT_CAINFO, "ssl/cacert.pem"));
+        const char* certpath = "./ssl/cacert.pem";
+        if (boost::filesystem::exists(certpath)) {
+            logCurlError("CURLOPT_CAINFO", curl_easy_setopt(curl, CURLOPT_CAINFO, certpath));
+        }
+        else {
+            RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "Failed to locate cacert.pem!");
+        }
 		#endif
 
         // Don't use signals, which will prevent problems with resolver timeouts in multi-threaded environments.
