@@ -64,18 +64,18 @@ void FormFactorPart::setFormFactorUi(FormFactor value)
 {
 	validateFormFactor(value);
 	// Deprication of FormFactor
-	RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING,"FormFactor is deprecated. You should no longer use this property.");
+	//RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING,"FormFactor is deprecated. You should no longer use this property.");
 
 	if (value != formFactor) {
 		destroyJoints();
-			setFormFactorXml(value);
-			if(value != CUSTOM)
-			{
-				// Snap to a valid size 
-				Vector3 uiSize = getPartSizeUi();
-				uiSize.y = std::max(1.0f, (float)Math::iRound(uiSize.y));	// trunc
-				setPartSizeUnjoined(uiSize);
-			}
+		setFormFactorXml(value);
+		if(value != CUSTOM)
+		{
+			// Snap to a valid size 
+			Vector3 uiSize = getPartSizeUi();
+			uiSize.y = std::max(1.0f, (float)Math::iRound(uiSize.y));	// trunc
+			setPartSizeUnjoined(uiSize);
+		}
 		join();
 	}
 }
