@@ -1014,7 +1014,7 @@ void RobloxTeamCreateWidget::updatePlaceManageStatus(RBX::HttpFuture future)
 		return;
 	}
 
-	QString url = m_bCanManageCurrentPlace ? QString("%1/places/%2/settings").arg(RobloxSettings::getBaseURL()).arg(placeId)
+	QString url = m_bCanManageCurrentPlace ? QString("%1/places/%2/settings").arg(RobloxSettings::getApiBaseURL()).arg(placeId)
 		                                   : QString("%1/Marketplace/ProductInfo?assetId=%2").arg(RobloxSettings::getApiBaseURL()).arg(placeId);
 	m_PlaceDetailsQuery = RBX::HttpAsync::get(url.toStdString()).then(boost::bind(&RobloxTeamCreateWidget::updatePlaceDetails, this, _1));	
 }
