@@ -117,6 +117,7 @@
 #include "RbxWorkspace.h"
 #include "FindDialog.h"
 #include "ScriptTextEditor.h"
+#include "RobloxAuthModal.h"
 
 #include "Util/RobloxGoogleAnalytics.h"
 #include "StudioDeviceEmulator.h"
@@ -677,6 +678,9 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
         RobloxMouseConfig::singleton().loadMouseConfig();
 
 		m_IsInitialized = true;
+
+		if (RobloxUser::singleton().getUserId() <= 0)
+			doLoginModal();
 	}
 	catch (std::runtime_error const& exp)
 	{
@@ -3118,4 +3122,9 @@ void RobloxMainWindow::cookieConstraintCheckerLoadFinished(bool ok)
 	}
 }
 
-
+bool RobloxMainWindow::doLoginModal() {
+	bool created = false;
+	AuthLoginModal dialog;
+	dialog.runModal(this, &created);
+	return created;
+}

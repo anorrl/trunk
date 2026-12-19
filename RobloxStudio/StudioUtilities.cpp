@@ -624,7 +624,7 @@ namespace StudioUtilities
 			debugInfoFile.append(QString::number(hash));
 			if (!debuggerFileExt.isEmpty())
 				debugInfoFile.append(debuggerFileExt);
-			debugInfoFile.append(".rdbg");
+			debugInfoFile.append(".adbg");
 		}
 		return debugInfoFile;
 	}
@@ -634,19 +634,19 @@ namespace StudioUtilities
 		if (!StudioUtilities::isConnectedToNetwork())
 		{
 			// we don't have network connect
-			UpdateUIManager::Instance().showErrorMessage(QObject::tr("Publish to ANORRL"), QObject::tr("Feature not available in offline mode.\nPlease check internet connection and restart Roblox."));
+			UpdateUIManager::Instance().showErrorMessage(QObject::tr("Publish to ANORRL"), QObject::tr("Feature not available in offline mode.\nPlease check internet connection and restart ANORRL."));
 			return false;
 		}
 
 		if (RobloxUser::singleton().getUserId() <= 0)
 		{
 			UpdateUIManager::Instance().showErrorMessage(QObject::tr("Log in required"), QObject::tr("You must log in to perform this action!"));
-			if (openStartPage)
-            {
+			/*if (openStartPage)
+			{
 				UpdateUIManager::Instance().getMainWindow().openStartPage(true, "showlogin=True");
 				UpdateUIManager::Instance().getMainWindow().setFocus();
-            }
-			return false;
+			}*/
+			return openStartPage ? UpdateUIManager::Instance().getMainWindow().doLoginModal() : false;
 		}
 
 		return true;

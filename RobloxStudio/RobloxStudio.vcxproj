@@ -385,6 +385,7 @@ xcopy /E /Y "$(SolutionDir)BuiltInPlugins" "$(ProjectDir)$(OutDir)BuiltInPlugins
     <ClCompile Include="moc_PlayersDataManager.cpp" />
     <ClCompile Include="moc_PropertyItems.cpp" />
     <ClCompile Include="moc_RobloxApplicationManager.cpp" />
+    <ClCompile Include="moc_RobloxAuthModal.cpp" />
     <ClCompile Include="moc_RobloxChatWidget.cpp" />
     <ClCompile Include="moc_RobloxFindWidget.cpp" />
     <ClCompile Include="moc_RobloxQuickAccessConfig.cpp" />
@@ -448,6 +449,7 @@ xcopy /E /Y "$(SolutionDir)BuiltInPlugins" "$(ProjectDir)$(OutDir)BuiltInPlugins
     <ClCompile Include="..\ClientBase\RenderSettingsItem.cpp" />
     <ClCompile Include="RenderStatsItem.cpp" />
     <ClCompile Include="Roblox.cpp" />
+    <ClCompile Include="RobloxAuthModal.cpp" />
     <ClCompile Include="RobloxApplicationManager.cpp" />
     <ClCompile Include="RobloxBasicDoc.cpp" />
     <ClCompile Include="RobloxBrowser.cpp" />
@@ -607,6 +609,7 @@ xcopy /E /Y "$(SolutionDir)BuiltInPlugins" "$(ProjectDir)$(OutDir)BuiltInPlugins
     <Moc Include="RobloxApplicationManager.h" />
     <CustomBuild Include="RobloxBasicDoc.h" />
     <Moc Include="RobloxBrowser.h" />
+    <Moc Include="RobloxAuthModal.h" />
     <Moc Include="RobloxCustomWidgets.h" />
     <Moc Include="RobloxDiagnosticsView.h" />
     <Moc Include="RobloxDocManager.h" />
@@ -719,7 +722,6 @@ xcopy /E /Y "$(SolutionDir)BuiltInPlugins" "$(ProjectDir)$(OutDir)BuiltInPlugins
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </PublishDLLDependency>
     <PublishDLLDependency Include="$(CONTRIB_PATH)\openssl\libeay32.dll" />
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\openssl\libssl32.dll" />
     <PublishDLLDependency Include="$(CONTRIB_PATH)\openssl\ssleay32.dll" />
     <PublishDLLDependency Include="$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\bin\phonond4.dll">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='NoOpt|Win32'">true</ExcludedFromBuild>

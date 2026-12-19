@@ -177,6 +177,7 @@ public:
 
 	void trackToolboxInserts(RBX::ContentId contentId, const RBX::Instances& instances);
 	void shutDownCloudEditServer();
+	bool doLoginModal();
 
 public Q_SLOTS:
 
