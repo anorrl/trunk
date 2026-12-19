@@ -32,13 +32,14 @@
 
 #include "util/MachineIdUploader.h"
 #include "v8datamodel/ContentProvider.h"
+
 #include "RobloxWebDoc.h"
 #include "RobloxDocManager.h"
 #include "v8xml/WebParser.h"
 
 
 FASTFLAGVARIABLE(StudioInSyncWebKitAuthentication, false)
-FASTFLAGVARIABLE(UseAssetGameSubdomainForGetCurrentUser, false)
+FASTFLAGVARIABLE(UseAssetGameSubdomainForGetCurrentUser, true)
 FASTFLAG(UseBuildGenericGameUrl)
 
 
@@ -81,7 +82,7 @@ bool AuthenticationHelper::verifyUserAndAuthenticate(int timeOutTime)
 		QUrl url(requestUserUrl);
 
 		QNetworkRequest networkRequest(url);
-		networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
+		networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii());
 		RobloxNetworkReply* networkReply = RobloxNetworkAccessManager::Instance().get(networkRequest);
 
 		if (!networkReply->waitForFinished(timeOutTime, 100))
@@ -176,7 +177,6 @@ int AuthenticationHelper::getHttpUserId()
 	{
 		result = 0;
 	}
-
 	return result;
 }
 
@@ -192,7 +192,7 @@ int AuthenticationHelper::getWebKitUserId()
 	int userId = 0;
 
 	QNetworkRequest networkRequest(url);
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii());
 	RobloxNetworkReply* networkReply = RobloxNetworkAccessManager::Instance().get(networkRequest);
 	if (networkReply && networkReply->waitForFinished(5000, 100) && (networkReply->error() == QNetworkReply::NoError))
 	{
@@ -221,7 +221,6 @@ bool AuthenticationHelper::authenticateHttpLayer()
 
 void AuthenticationHelper::deAuthenticateHttpLayer()
 {
-	RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "piss shit 4");
 	QString logoutUrl;
 	if (FFlag::UseBuildGenericGameUrl)
 	{
@@ -267,7 +266,7 @@ int AuthenticationHelper::doWebKitAuthentication(const QString& url)
 {
 	QNetworkRequest networkRequest(url);
 	networkRequest.setRawHeader("ARLAuthenticationNegotiation:", QByteArray(GetBaseURL().c_str(), GetBaseURL().length()));
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii());
 	RobloxNetworkReply* networkReply = RobloxNetworkAccessManager::Instance().get(networkRequest);
 
 	if (!networkReply->waitForFinished(5000, 100))
@@ -283,7 +282,6 @@ int AuthenticationHelper::doWebKitAuthentication(const QString& url)
 */
 void AuthenticationHelper::deAuthenticateWebKitLayer()
 {
-	RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "piss shit 3");
 	QString logoutUrl;
 	if (FFlag::UseBuildGenericGameUrl)
 	{
@@ -294,7 +292,7 @@ void AuthenticationHelper::deAuthenticateWebKitLayer()
 		logoutUrl = RobloxSettings::getBaseURL() + "/game/logout.aspx";
 	}
 	QNetworkRequest networkRequest(logoutUrl);
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii());
 	RobloxNetworkReply* networkReply = RobloxNetworkAccessManager::Instance().get(networkRequest);
 	if (networkReply)
 	{
@@ -303,17 +301,16 @@ void AuthenticationHelper::deAuthenticateWebKitLayer()
 	}
 }
 
-
 QString AuthenticationHelper::doHttpGetRequest(const QString& str, const RBX::HttpAux::AdditionalHeaders& externalHeaders)
 {
 	std::string result = "";
 	try
 	{
-		QByteArray ba = str.toLatin1();
+		QByteArray ba = str.toAscii();
 		const char* c_str = ba.data();
 
 		RBX::Http http(c_str);
-#ifdef Q_OS_MAC
+#ifdef Q_WS_MAC
 		http.setAuthDomain(::GetBaseURL());
 #else
 		http.additionalHeaders["ARLAuthenticationNegotiation:"] = ::GetBaseURL();
@@ -395,16 +392,7 @@ int AuthenticationHelper::authenticateWebKitFromHttp()
 	if (getHttpUserId() <= 0)
 		return 0;
 
-	QString baseURL;
-	if (FFlag::UseBuildGenericGameUrl) {
-		baseURL = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), ""));
-	}
-	else
-	{
-		baseURL = RobloxSettings::getBaseURL() + "/";
-	}
-
-	QString requestURL = baseURL + "login/RequestAuth.ashx";
+	QString requestURL = RobloxSettings::getBaseURL() + "/Login/RequestAuth.ashx";
 	requestURL.replace("http:", "https:");
 	// need to add user agent, to make sure we get authorization URL
 	RBX::HttpAux::AdditionalHeaders externalHeaders;
@@ -494,20 +482,13 @@ bool AuthenticationHelper::authenticateHttpSession(const QString& authentication
 bool AuthenticationHelper::authenticateHttpSession()
 {
 	bool result = false;
-	QString baseURL;
-	if (FFlag::UseBuildGenericGameUrl) {
-		baseURL = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), ""));
-	}
-	else
-	{
-		baseURL = RobloxSettings::getBaseURL() + "/";
-	}
+	QString baseURL = RobloxSettings::getBaseURL();
 
-	QString authRequest = baseURL + "login/RequestAuth.ashx";
+	QString authRequest = baseURL + "/Login/RequestAuth.ashx";
 	authRequest.replace("http:", "https:");
 
 	QNetworkRequest networkRequest(authRequest);
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii());
 
 	// we need to create new AccessManager as we are in a different thread, also set cookies loaded from disk to new cookiejar
 	QNetworkCookieJar* cookieJar = new QNetworkCookieJar;
@@ -523,8 +504,7 @@ bool AuthenticationHelper::authenticateHttpSession()
 	RobloxNetworkReply* rbxNetworkReply = new RobloxNetworkReply(networkReply, true);
 	if (rbxNetworkReply->waitForFinished(10000, 100))
 	{
-		QNetworkReply::NetworkError replyError = rbxNetworkReply->error();
-		if (replyError == QNetworkReply::NoError)
+		if (rbxNetworkReply->error() == QNetworkReply::NoError)
 		{
 			result = getHttpRequest(rbxNetworkReply->readAll()).isEmpty();
 		}
@@ -547,7 +527,6 @@ bool AuthenticationHelper::authenticateHttpSession()
 
 bool AuthenticationHelper::deAuthenticateHttpSession()
 {
-	RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "piss shit 5");
 	QString logoutUrl;
 	if (FFlag::UseBuildGenericGameUrl)
 	{
@@ -564,18 +543,11 @@ bool AuthenticationHelper::deAuthenticateHttpSession()
 bool AuthenticationHelper::authenticateQtWebkitSession(const QString& authenticationUrl)
 {
 	bool result = false;
-	QString baseURL;
-	if (FFlag::UseBuildGenericGameUrl) {
-		baseURL = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), ""));
-	}
-	else
-	{
-		baseURL = RobloxSettings::getBaseURL() + "/";
-	}
+	QString baseURL = RobloxSettings::getBaseURL();
 
 	QNetworkRequest networkRequest(authenticationUrl);
-	networkRequest.setRawHeader("ARLAuthenticationNegotiation:", baseURL.toLatin1());
-	networkRequest.setRawHeader("User-Agent", userAgentStr.toLatin1());
+	networkRequest.setRawHeader("ARLAuthenticationNegotiation:", baseURL.toAscii());
+	networkRequest.setRawHeader("User-Agent", userAgentStr.toAscii());
 
 	// we need to create new AccessManager as we are in a different thread
 	QNetworkAccessManager* accessManager = new QNetworkAccessManager;
@@ -620,19 +592,10 @@ bool AuthenticationHelper::authenticateQtWebkitSession()
 	{
 		httpUserId = 0;
 	}
-
 	// if authenticated then authenticate webkit session too
 	if (httpUserId > 0)
 	{
-		QString baseURL;
-		if (FFlag::UseBuildGenericGameUrl) {
-			baseURL = QString::fromStdString(BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), ""));
-		}
-		else
-		{
-			baseURL = RobloxSettings::getBaseURL() + "/";
-		}
-		QString requestURL = baseURL + "login/RequestAuth.ashx";
+		QString requestURL = RobloxSettings::getBaseURL() + "/Login/RequestAuth.ashx";
 		requestURL.replace("http:", "https:");
 
 		// need to add user agent, to make sure we get authorization URL
