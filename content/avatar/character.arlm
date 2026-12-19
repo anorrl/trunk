@@ -120,7 +120,7 @@
 				<Properties>
 					<token name="Face">5</token>
 					<string name="Name">face</string>
-					<Content name="Texture"><url>arlasset://textures/gay_face.png</url></Content>
+					<Content name="Texture"><url>arlasset://textures/gay_face_scag.png</url></Content>
 					<float name="Transparency">0</float>
 				</Properties>
 			</Item>
