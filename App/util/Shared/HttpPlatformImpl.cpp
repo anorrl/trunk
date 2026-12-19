@@ -651,14 +651,37 @@ public:
         // ANORRL CHANGES - the ROBLOX devs weren't so smart...
 		logCurlError("CURLOPT_SSL_VERIFYPEER", curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1));
 		logCurlError("CURLOPT_SSL_VERIFYHOST", curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2));
-		#ifndef __linux__
-        const char* certpath = "./ssl/cacert.pem";
-        if (boost::filesystem::exists(certpath)) {
-            logCurlError("CURLOPT_CAINFO", curl_easy_setopt(curl, CURLOPT_CAINFO, certpath));
-        }
-        else {
-            RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "Failed to locate cacert.pem!");
-        }
+		#ifdef _WIN32
+		    char execP[MAX_PATH] = { 0 };
+		    const DWORD execPL = GetModuleFileNameA(NULL, execP, MAX_PATH);
+		
+		    if (execPL == 0 || execPL >= MAX_PATH)
+		    {
+		        RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "Failed to determine executable path for cacert.pem!");
+		    }
+		    else
+		    {
+		        const boost::filesystem::path execD = boost::filesystem::path(execP).parent_path();
+		        const boost::filesystem::path cert = execD / "ssl" / "cacert.pem";
+		
+		        boost::system::error_code error;
+		
+		        if (boost::filesystem::is_regular_file(cert, error))
+		        {
+					// would it be fine to keep the path alive for compatibility with older libculr versions?
+		            static const std::string certP = cert.string();
+		            logCurlError("CURLOPT_CAINFO", curl_easy_setopt(curl, CURLOPT_CAINFO, certP.c_str()));
+		        }
+		        else
+		        {
+		            std::string msg = "Failed to locate cacert.pem! Expected: " + cert.string();
+		
+		            if (error)
+		                msg += " (" + error.message() + ")";
+		
+		            RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, msg.c_str());
+		        }
+		    }
 		#endif
 
         // Don't use signals, which will prevent problems with resolver timeouts in multi-threaded environments.
