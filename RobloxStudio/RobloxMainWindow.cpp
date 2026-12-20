@@ -1531,68 +1531,66 @@ void RobloxMainWindow::about()
 {
 	QString aboutMsg(tr("<div style=\"text-align: center\">"));
 	aboutMsg.append(tr("<p style=\"font-weight: bold\">"));
-    aboutMsg.append(tr("ROBLOX Studio "));
+	aboutMsg.append(tr("ANORRL Studio "));
 	aboutMsg.append(tr("Version %1</p>"));
 
 #if defined(_NOOPT) || defined(_DEBUG) 
-    aboutMsg.append(tr("<br><hr><br><br>DEBUG ONLY<br><hr>"));
+	aboutMsg.append(tr("<br><hr><br><br>DEBUG ONLY<br><hr>"));
 
-    QString build_type;
+	QString build_type;
 
 #ifdef _NOOPT
-    build_type = "NoOpt";
+	build_type = "NoOpt";
 #else
-    build_type = "Debug";
+	build_type = "Debug";
 #endif
 
-    aboutMsg.append("Build Type: " + build_type);
-    aboutMsg.append("<br>Path: ");
+	aboutMsg.append("Build Type: " + build_type);
+	aboutMsg.append("<br>Path: ");
 
-    const int threshold = 50;
-    QString full_path = QCoreApplication::applicationFilePath();
-    while ( !full_path.isEmpty() )
-    {
-        aboutMsg.append(full_path.left(threshold) + "<br>");
-        if ( full_path.length() >= threshold )
-        {
-            full_path = full_path.right(full_path.length() - threshold);
-            if ( !full_path.isEmpty() )
-                aboutMsg.append("&nbsp;&nbsp;&nbsp;&nbsp;");
-        }
-        else
-        {
-            full_path = "";
-        }
-    }
+	const int threshold = 50;
+	QString full_path = QCoreApplication::applicationFilePath();
+	while (!full_path.isEmpty())
+	{
+		aboutMsg.append(full_path.left(threshold) + "<br>");
+		if (full_path.length() >= threshold)
+		{
+			full_path = full_path.right(full_path.length() - threshold);
+			if (!full_path.isEmpty())
+				aboutMsg.append("&nbsp;&nbsp;&nbsp;&nbsp;");
+		}
+		else
+		{
+			full_path = "";
+		}
+	}
 
-    aboutMsg.append("Qt Version: ");
-    aboutMsg.append(qVersion());
+	aboutMsg.append("Qt Version: ");
+	aboutMsg.append(qVersion());
 
 	// display command line argument
-    aboutMsg.append("<br><br>");
-    aboutMsg.append("Arguments:<br>");
-    
-    QStringList args = QApplication::arguments();
-    for ( int i = 1 ; i < args.size() ; ++i )
-        aboutMsg.append(QString::number(i) + ") '" + args[i] + "'<br>");
+	aboutMsg.append("<br><br>");
+	aboutMsg.append("Arguments:<br>");
 
-    aboutMsg.append("<hr><br>");
+	QStringList args = QApplication::arguments();
+	for (int i = 1; i < args.size(); ++i)
+		aboutMsg.append(QString::number(i) + ") '" + args[i] + "'<br>");
+
+	aboutMsg.append("<hr><br>");
 #endif
 
 	aboutMsg = aboutMsg.arg(RobloxSettings::getVersionString());
-    aboutMsg.append(tr("<p>ANORRL, \"Online Building Toy\", characters, logos, names, and all related indicia "));
-	
+	aboutMsg.append(tr("<p>ANORRL and like everything here is made by the community and primarily kuro. "));
+
 	QString copyrightString;
-	copyrightString.sprintf("are trademarks of ANORRL Corporation %c2014. ", COPYRIGHT_PREFIX);
-							
-    aboutMsg.append(copyrightString);
-	aboutMsg.append(tr("US Patents 7,874,921. Patents pending.</p>"));
-					   
+	copyrightString.sprintf("%c2026 kuro and others.</p> ", COPYRIGHT_PREFIX);
+
+	aboutMsg.append(copyrightString);
+
 	aboutMsg.append(tr("<p>Contact us at info@anorrl.com.</p></div>"));
-	
+
 	QMessageBox::about(this, tr("Welcome to ANORRL!"), aboutMsg);
 }
-
 void RobloxMainWindow::onlineHelp()
 {
 	QUrl helpUrl("http://wiki.anorrl.com/index.php/Studio", QUrl::TolerantMode);
