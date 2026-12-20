@@ -148,8 +148,6 @@ static int math_ldexp (lua_State *L) {
   return 1;
 }
 
-
-
 static int math_min (lua_State *L) {
   int n = lua_gettop(L);  /* number of arguments */
   lua_Number dmin = luaL_checknumber(L, 1);
@@ -162,7 +160,6 @@ static int math_min (lua_State *L) {
   lua_pushnumber(L, dmin);
   return 1;
 }
-
 
 static int math_max (lua_State *L) {
   int n = lua_gettop(L);  /* number of arguments */
@@ -177,6 +174,58 @@ static int math_max (lua_State *L) {
   return 1;
 }
 
+#if(_MSC_VER < 1900) && defined(_MSC_VER)
+// https://stackoverflow.com/a/4572591
+static int round(double x) {
+	if (x < 0.0)
+		return (int)(x - 0.5);
+	else
+		return (int)(x + 0.5);
+}
+#endif
+
+static int math_round(lua_State *L) {
+	lua_pushnumber(L, round(luaL_checknumber(L, 1)));
+	return 1;
+}
+
+static int math_sign(lua_State *L) {
+	lua_Number num = luaL_checknumber(L, 1);
+	if (num == 0)
+		lua_pushnumber(L, 0);
+	else if (num < 0)
+		lua_pushnumber(L, -1);
+	else if (num > 0) 
+		lua_pushnumber(L, 1);
+	return 1;
+}
+
+
+
+static int math_clamp(lua_State *L) {
+	int n = lua_gettop(L);
+	if (n == 3) {
+		lua_Number input = luaL_checknumber(L, 1);
+		lua_Number min = luaL_checknumber(L, 2);
+		lua_Number max = luaL_checknumber(L, 3);
+
+		if (min > max) {
+			return luaL_error(L, "max must be greater than min");
+		}
+
+		if (input < min) {
+			lua_pushnumber(L, min);
+		}
+		else if (input > max) {
+			lua_pushnumber(L, max);
+		}
+		else {
+			lua_pushnumber(L, input);
+		}
+		return 1;
+	}
+	return luaL_error(L, "wrong number of arguments");
+}
 
 static int math_random (lua_State *L) {
   /* the `%' avoids the (rare) case of r==1, and is needed also because on
@@ -241,6 +290,9 @@ static const luaL_Reg mathlib[] = {
   {"sqrt",  math_sqrt},
   {"tanh",   math_tanh},
   {"tan",   math_tan},
+  {"clamp",   math_clamp},
+  {"round",   math_round},
+  {"sign",   math_sign},
   {NULL, NULL}
 };
 
