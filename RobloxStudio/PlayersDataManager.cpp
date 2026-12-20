@@ -199,7 +199,7 @@ void PlayersDataManager::onCloudEditSelectionChanged(int playerId, shared_ptr<co
 /*
   Players color data present in registry:
 
-  RobloxStudio
+  ANORRLStudio
   |__
 	  Players Color
 	  |__ gametest2.robloxlabs.com

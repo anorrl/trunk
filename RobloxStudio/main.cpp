@@ -285,7 +285,7 @@ int main(int argc, char *argv[])
 #ifdef ENABLE_APPLE_CRASH_REPORTER
 		AppleCrashReporter::check();
 #endif
-		// Following is required so that when we launch from QProcess new instance of RobloxStudio should come to the top of Z-Order
+		// Following is required so that when we launch from QProcess new instance of ANORRLStudio should come to the top of Z-Order
 		rbxMainWin.activateWindow();
 		rbxMainWin.raise();
 

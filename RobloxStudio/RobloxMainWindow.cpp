@@ -777,8 +777,8 @@ bool RobloxMainWindow::checkUpdater(bool showUpdateOptionsDialog, const QString&
 {
 #ifdef Q_WS_MAC
 	QString bootstrapper = QCoreApplication::applicationFilePath(); 
-	if(bootstrapper.lastIndexOf("RobloxStudio") > -1)
-		bootstrapper = bootstrapper.replace(bootstrapper.lastIndexOf("RobloxStudio"), 12, "RobloxStudio.app/Contents/MacOS/RobloxStudio");
+	if(bootstrapper.lastIndexOf("ANORRLStudio") > -1)
+		bootstrapper = bootstrapper.replace(bootstrapper.lastIndexOf("ANORRLStudio"), 12, "ANORRLStudio.app/Contents/MacOS/ANORRLStudio");
 	else
 		return false; //can't find proper path
 	

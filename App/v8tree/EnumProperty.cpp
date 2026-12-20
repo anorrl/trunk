@@ -83,7 +83,7 @@ bool StringConverter<BinaryString>::convertToValue(const std::string& text, Bina
     return true;
 }
 
-} //namespace ARL
+} //namespace RBX
 
 
 namespace RBX {

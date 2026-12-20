@@ -707,11 +707,11 @@ namespace RBX {
 
 					struct stat buffer;
 					// Try once to find the path.  If it fails, try once more with the
-					// parent directory.  The logic for this is that RobloxStudio
+					// parent directory.  The logic for this is that ANORRLStudio
 					// will look for scripts relative to the RBXL, but RobloxTest
 					// will look for scripts relative to the ProjectDir for RobloxTest,
 					// which is one higher than the RBXL.  So, in the case of
-					// RobloxStudio, we forcefully push one directory higher if the file
+					// ANORRLStudio, we forcefully push one directory higher if the file
 					// wasn't found next to the RBXL.
 					if (-1 == stat(path.string().c_str(), &buffer))
 					{
