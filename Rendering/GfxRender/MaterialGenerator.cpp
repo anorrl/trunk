@@ -560,7 +560,7 @@ static bool forceFlatPlastic(DataModelMesh* specialShape)
     }
 }
 
-#ifdef ARL_PLATFORM_IOS
+#ifdef RBX_PLATFORM_IOS
 static const std::string kTextureExtension = ".pvr";
 #elif defined(__ANDROID__)
 static const std::string kTextureExtension = ".pvr";
@@ -951,7 +951,7 @@ MaterialGenerator::Result MaterialGenerator::createDefaultMaterial(PartInstance*
 {
     PartMaterial actualRenderMaterial = renderMaterial;
 
-#if defined(ARL_PLATFORM_IOS) || defined(__ANDROID__)
+#if defined(RBX_PLATFORM_IOS) || defined(__ANDROID__)
     if (!FFlag::RenderMaterialsOnMobile)
     {
         // Force everything to smooth plastic to reduce texture memory

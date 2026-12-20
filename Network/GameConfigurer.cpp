@@ -274,12 +274,12 @@ void PlayerConfigurer::reportDuration(const std::string& category, const std::st
 	{
         // need to keep this until JoinRate.ashx no longer needs to track iOS join success
         // web uses this data for mobile sort to remove games from the sort that don't work on the specific device
-#if defined(ARL_PLATFORM_IOS) || defined(__ANDROID__)
+#if defined(RBX_PLATFORM_IOS) || defined(__ANDROID__)
         
         std::string url;
         if (FFlag::UseBuildGenericGameUrl)
         {
-            url = ARL::format(BuildGenericGameUrl(getParamString("BaseUrl"),FString::MobileJoinRateFormatUrl).c_str(),
+            url = RBX::format(BuildGenericGameUrl(getParamString("BaseUrl"),FString::MobileJoinRateFormatUrl).c_str(),
                 getParamInt("VendorId"),
                 getParamInt("UserId"),
                 getParamInt("PlaceId"),
@@ -291,7 +291,7 @@ void PlayerConfigurer::reportDuration(const std::string& category, const std::st
         }
         else
         {
-            url = ARL::format("%sGame/JoinRate.ashx?st=%d&i=%d&p=%d&c=%s&r=%s&d=%d&b=%d&platform=%s",
+            url = RBX::format("%sGame/JoinRate.ashx?st=%d&i=%d&p=%d&c=%s&r=%s&d=%d&b=%d&platform=%s",
                 getParamString("BaseUrl").c_str(),
                 getParamInt("VendorId"),
                 getParamInt("UserId"),
