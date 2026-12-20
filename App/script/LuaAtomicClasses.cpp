@@ -4,14 +4,16 @@
 #include "script/LuaEnum.h"
 #include "util/PartMaterial.h"
 #include "v8world/MaterialProperties.h"
-#include "G3D/Quat.h"
-#include "rbxformat.h"
+#include "g3d/Quat.h"
+#include "RBXFormat.h"
 #include "script/LuaInstanceBridge.h"
+#include "script/LuaArguments.h"
 
 #include "lstate.h"
 #include "lfunc.h"
 
 FASTFLAGVARIABLE(PhysPropConstructFromMaterial, false)
+FASTFLAGVARIABLE(Color3FromHexFix, false)
 
 namespace RBX { namespace Lua {
 
@@ -76,6 +78,116 @@ float lua_tofloat(lua_State *L, int idx)
 	return (float) value;
 }
 
+
+
+// TweenInfo implementation
+template<>
+const char* Bridge<TweenInfo>::className("TweenInfo");
+
+const luaL_reg TweenInfoBridge::classLibrary[] = { { "new", newTweenInfo },{ NULL, NULL } };
+void TweenInfoBridge::registerClassLibrary(lua_State* L)
+{
+	// Register "new" function
+	luaL_register(L, className, classLibrary);
+	lua_setreadonly(L, -1, true);
+	lua_pop(L, 1); // Pop table from stack.   http://lua-users.org/lists/lua-l/2003-12/msg00139.html
+}
+
+int TweenInfoBridge::newTweenInfo(lua_State* L)
+{
+	double time = 1.0;
+	int easingStyle = TweenInfo::EASING_STYLE_QUAD;
+	int easingDirection = TweenInfo::EASING_DIRECTION_OUT;
+	double repeatCount = 0.0;
+	bool reverses = false;
+	double delayTime = 0.0;
+
+	const int count = lua_gettop(L);
+	Lua::LuaArguments args(L, 0);
+
+	if (count > 0)
+	{
+		if (!args.getDouble(1, time))
+			throw RBX::runtime_error("TweenInfo.new first argument expects a number for time.");
+
+		if (count >= 2)
+		{
+			if (!args.getEnum(2, Reflection::EnumDesc<TweenInfo::TweenEasingStyle>::singleton(), easingStyle))
+				throw RBX::runtime_error("TweenInfo.new second argument expects Enum.EasingStyle input");
+
+			if (count >= 3)
+			{
+				if (!args.getEnum(3, Reflection::EnumDesc<TweenInfo::TweenEasingDirection>::singleton(), easingDirection))
+					throw RBX::runtime_error("TweenInfo.new third argument expects Enum.EasingDirection input");
+				if (count >= 4)
+				{
+					if (!args.getDouble(4, repeatCount))
+						throw RBX::runtime_error("TweenInfo.new fourth arg should be a number for RepeatCount.");
+					if (count >= 5)
+					{
+						if (!args.getBool(5, reverses))
+							throw RBX::runtime_error("TweenInfo.new fifth arg should be a boolean for Reverses.");
+						if (count >= 6 && !args.getDouble(6, delayTime))
+							throw RBX::runtime_error("TweenInfo.new sixth arg should be a number for DelayTime.");
+					}
+				}
+			}
+		}
+	}
+
+	pushNewObject(L, TweenInfo((TweenInfo::TweenEasingStyle)easingStyle, (TweenInfo::TweenEasingDirection)easingDirection, repeatCount, reverses,
+		time, delayTime, 0.0));
+	return 1;
+}
+
+
+template<>
+int Bridge<TweenInfo>::on_index(const TweenInfo& object, const char* name, lua_State* L)
+{
+	if (strcmp(name, "Time") == 0)
+	{
+		lua_pushnumber(L, object.getTime());
+		return 1;
+	}
+	if (strcmp(name, "EasingStyle") == 0)
+	{
+		const Reflection::EnumDesc<TweenInfo::TweenEasingStyle>& eStyleDesc = Reflection::EnumDesc<TweenInfo::TweenEasingStyle>::singleton();
+		Lua::EnumItem::push(L, eStyleDesc.convertToItem(object.getStyle()));
+		return 1;
+	}
+	if (strcmp(name, "EasingDirection") == 0)
+	{
+		const Reflection::EnumDesc<TweenInfo::TweenEasingDirection>& eStyleDirection =
+			Reflection::EnumDesc<TweenInfo::TweenEasingDirection>::singleton();
+		Lua::EnumItem::push(L, eStyleDirection.convertToItem(object.getDirection()));
+		return 1;
+	}
+	if (strcmp(name, "RepeatCount") == 0)
+	{
+		lua_pushnumber(L, object.getRepeatCount());
+		return 1;
+	}
+	if (strcmp(name, "Reverses") == 0)
+	{
+		lua_pushboolean(L, object.getReverses());
+		return 1;
+	}
+	if (strcmp(name, "DelayTime") == 0)
+	{
+		lua_pushboolean(L, object.getDelayTime());
+		return 1;
+	}
+
+	// Failure
+	throw RBX::runtime_error("%s is not a valid member of TweenInfo", name);
+}
+
+template<>
+void Bridge<TweenInfo>::on_newindex(TweenInfo& object, const char* name, lua_State* L)
+{
+	// Failure CAN OVERRIDE THIS TO MAKE SETTING WORK
+	throw RBX::runtime_error("%s cannot be assigned to", name);
+}
 
 /// G3D::Color3 has a default implementation for on_tostring() invoked from LuaBridge.cpp. It is important you read LuaBridge.cpp if you are adding or removing any specialization
 /// G3D::Color3 has a default implementation for registerClass() invoked from LuaBridge.cpp. It is important you read LuaBridge.cpp if you are adding or removing any specialization
@@ -1564,8 +1676,13 @@ const char* Bridge<G3D::CoordinateFrame>::className("CFrame");
 const luaL_reg CoordinateFrameBridge::classLibrary[] = {
 	{"new", newCoordinateFrame},
 	{"fromEulerAnglesXYZ", fromEulerAnglesXYZ},
+	{"FromEulerAnglesXYZ", fromEulerAnglesXYZ},
 	{"Angles", fromEulerAnglesXYZ},	//Synonym, much shorter for 
+	{"fromEulerAnglesYXZ", fromEulerAnglesYXZ},
+	{"fromOrientation", fromEulerAnglesYXZ},
 	{"fromAxisAngle", fromAxisAngle},
+	{"FromAxisAngle", fromAxisAngle},
+	{"lookAt", fromLookAt},
 	{NULL, NULL}
 };
 
@@ -1659,6 +1776,8 @@ int CoordinateFrameBridge::on_sub(lua_State *L)
 int CoordinateFrameBridge::on_mul(lua_State *L)
 {
 	const G3D::CoordinateFrame& a = CoordinateFrameBridge::getObject(L, 1);
+
+	// M = Matrix? V = obv Vector
 
 	// Try Ma * Mb
 	G3D::CoordinateFrame b;
@@ -1813,12 +1932,18 @@ int CoordinateFrameBridge::on_vectorToObjectSpace(lua_State *L)
 	return count;
 }
 
-
-
 int CoordinateFrameBridge::fromEulerAnglesXYZ(lua_State *L)
 {
 	G3D::CoordinateFrame cf;
 	cf.rotation = G3D::Matrix3::fromEulerAnglesXYZ((float) luaL_checknumber(L, 1), (float) luaL_checknumber(L, 2), (float) luaL_checknumber(L, 3));
+	CoordinateFrameBridge::pushNewObject(L, cf);
+	return 1;
+};
+
+int CoordinateFrameBridge::fromEulerAnglesYXZ(lua_State* L)
+{
+	G3D::CoordinateFrame cf;
+	cf.rotation = G3D::Matrix3::fromEulerAnglesYXZ((float)luaL_checknumber(L, 1), (float)luaL_checknumber(L, 2), (float)luaL_checknumber(L, 3));
 	CoordinateFrameBridge::pushNewObject(L, cf);
 	return 1;
 };
@@ -1831,77 +1956,88 @@ int CoordinateFrameBridge::fromAxisAngle(lua_State *L)
 	return 1;
 };
 
+int CoordinateFrameBridge::fromLookAt(lua_State* L)
+{
+	G3D::Vector3 pivot_offset = (lua_gettop(L) == 3) ? Vector3Bridge::getObject(L, 3) : G3D::Vector3(0.0f, 1.0f, 0.0f);
+	G3D::CoordinateFrame cf;
+	cf.translation = pivot_offset + Vector3Bridge::getObject(L, 1);
+	cf.lookAt(Vector3Bridge::getObject(L, 2));
+	cf.translation -= pivot_offset;
+	CoordinateFrameBridge::pushNewObject(L, cf);
+	return 1;
+};
+
 template<>
 int Bridge<G3D::CoordinateFrame>::on_index(const G3D::CoordinateFrame& object, const char* name, lua_State *L)
 {
-	if (strcmp(name,"p")==0)
+	if (strcmp(name,"p")==0 || strcmp(name, "Position") == 0)
 	{
 		Vector3Bridge::pushVector3(L, object.translation);
 		return 1;
 	}
-	if (strcmp(name,"lookVector")==0)	// lookVector is a property
+	if (strcmp(name,"lookVector")==0 || strcmp(name, "LookVector") == 0)	// lookVector is a property
 	{
 		Vector3Bridge::pushVector3(L, object.lookVector());
 		return 1;
 	}
 
-	if (strcmp(name,"inverse")==0)		// inverse() is a function
+	if (strcmp(name,"inverse")==0 || strcmp(name, "Inverse") == 0)		// inverse() is a function
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_inverse, 1);
 		return 1;
 	}
 
-	if (strcmp(name,"lerp")==0)
+	if (strcmp(name,"lerp")==0 || strcmp(name, "Lerp") == 0)
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_lerp, 1);
 		return 1;
 	} 
 
-	if (strcmp(name,"toWorldSpace")==0)
+	if (strcmp(name,"toWorldSpace") == 0 || strcmp(name, "ToWorldSpace") == 0)
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_toWorldSpace, 1);
 		return 1;
 	}
-	if (strcmp(name,"toObjectSpace")==0)
+	if (strcmp(name,"toObjectSpace")==0 || strcmp(name, "ToObjectSpace") == 0)
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_toObjectSpace, 1);
 		return 1;
 	}
-	if (strcmp(name,"pointToWorldSpace")==0)
+	if (strcmp(name,"pointToWorldSpace")==0 || strcmp(name, "PointToWorldSpace") == 0)
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_pointToWorldSpace, 1);
 		return 1;
 	}
-	if (strcmp(name,"pointToObjectSpace")==0)
+	if (strcmp(name,"pointToObjectSpace")==0 || strcmp(name, "PointToObjectSpace") == 0)
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_pointToObjectSpace, 1);
 		return 1;
 	}
-	if (strcmp(name,"vectorToWorldSpace")==0)
+	if (strcmp(name,"vectorToWorldSpace")==0 || strcmp(name, "VectorToWorldSpace") == 0)
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_vectorToWorldSpace, 1);
 		return 1;
 	}
-	if (strcmp(name,"vectorToObjectSpace")==0)
+	if (strcmp(name,"vectorToObjectSpace")==0 || strcmp(name, "VectorToObjectSpace") == 0)
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_vectorToObjectSpace, 1);
 		return 1;
 	}
-	if (strcmp(name,"toEulerAnglesXYZ")==0)
+	if (strcmp(name,"toEulerAnglesXYZ")==0 || strcmp(name, "ToEulerAnglesXYZ") == 0)
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_toEulerAnglesXYZ, 1);
 		return 1;
 	}
-	if (strcmp(name,"components")==0)
+	if (strcmp(name,"components")==0 || strcmp(name, "Components") == 0)
 	{
 		lua_pushvalue(L, -1);
 		lua_pushcclosure(L, CoordinateFrameBridge::on_components, 1);
@@ -2771,6 +2907,24 @@ void Bridge<G3D::Vector3int16>::registerClass (lua_State *L)
 	lua_pushcfunction(L, Vector3int16Bridge::on_div);
 	lua_settable(L, -3);
 
+	/* Compound Operators */
+	lua_pushstring(L, "__add_eq");
+	lua_pushcfunction(L, Vector3int16Bridge::on_add);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__sub_eq");
+	lua_pushcfunction(L, Vector3int16Bridge::on_sub);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__mul_eq");
+	lua_pushcfunction(L, Vector3int16Bridge::on_mul);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__div_eq");
+	lua_pushcfunction(L, Vector3int16Bridge::on_div);
+	lua_settable(L, -3);
+	/* ------------------ */
+
 	lua_pushstring(L, "__unm");
 	lua_pushcfunction(L, Vector3int16Bridge::on_unm);
 	lua_settable(L, -3);
@@ -2822,6 +2976,24 @@ void Bridge<G3D::Vector2int16>::registerClass (lua_State *L)
 	lua_pushstring(L, "__div");
 	lua_pushcfunction(L, Vector2int16Bridge::on_div);
 	lua_settable(L, -3);
+
+	/* Compound Operators */
+	lua_pushstring(L, "__add_eq");
+	lua_pushcfunction(L, Vector2int16Bridge::on_add);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__sub_eq");
+	lua_pushcfunction(L, Vector2int16Bridge::on_sub);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__mul_eq");
+	lua_pushcfunction(L, Vector2int16Bridge::on_mul);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__div_eq");
+	lua_pushcfunction(L, Vector2int16Bridge::on_div);
+	lua_settable(L, -3);
+	/* ------------------ */
 
 	lua_pushstring(L, "__unm");
 	lua_pushcfunction(L, Vector2int16Bridge::on_unm);
@@ -2875,6 +3047,24 @@ void Bridge<G3D::Vector3>::registerClass (lua_State *L)
 	lua_pushcfunction(L, Vector3Bridge::on_div);
 	lua_settable(L, -3);
 
+	/* Compound Operators */
+	lua_pushstring(L, "__add_eq");
+	lua_pushcfunction(L, Vector3Bridge::on_add);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__sub_eq");
+	lua_pushcfunction(L, Vector3Bridge::on_sub);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__mul_eq");
+	lua_pushcfunction(L, Vector3Bridge::on_mul);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__div_eq");
+	lua_pushcfunction(L, Vector3Bridge::on_div);
+	lua_settable(L, -3);
+	/* ------------------ */
+
 	lua_pushstring(L, "__unm");
 	lua_pushcfunction(L, Vector3Bridge::on_unm);
 	lua_settable(L, -3);
@@ -2927,6 +3117,24 @@ void Bridge<RBX::Vector2>::registerClass (lua_State *L)
 	lua_pushcfunction(L, Vector2Bridge::on_div);
 	lua_settable(L, -3);
 
+	/* Compound Operators */
+	lua_pushstring(L, "__add_eq");
+	lua_pushcfunction(L, Vector2Bridge::on_add);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__sub_eq");
+	lua_pushcfunction(L, Vector2Bridge::on_sub);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__mul_eq");
+	lua_pushcfunction(L, Vector2Bridge::on_mul);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__div_eq");
+	lua_pushcfunction(L, Vector2Bridge::on_div);
+	lua_settable(L, -3);
+	/* ------------------ */
+
 	lua_pushstring(L, "__unm");
 	lua_pushcfunction(L, Vector2Bridge::on_unm);
 	lua_settable(L, -3);
@@ -2974,6 +3182,20 @@ void Bridge<G3D::CoordinateFrame>::registerClass (lua_State *L)
 	lua_pushstring(L, "__mul");
 	lua_pushcfunction(L, CoordinateFrameBridge::on_mul);
 	lua_settable(L, -3);
+	
+	/* Compound Operators */
+	lua_pushstring(L, "__add_eq");
+	lua_pushcfunction(L, CoordinateFrameBridge::on_add);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__sub_eq");
+	lua_pushcfunction(L, CoordinateFrameBridge::on_sub);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__mul_eq");
+	lua_pushcfunction(L, CoordinateFrameBridge::on_mul);
+	lua_settable(L, -3);
+	/* ------------------ */
 
 	lua_pushstring(L, "inverse");
 	lua_pushcfunction(L, CoordinateFrameBridge::on_inverse);
@@ -3082,9 +3304,19 @@ void Bridge<RBX::UDim>::registerClass (lua_State *L)
 	lua_pushcfunction(L, UDimBridge::on_add);
 	lua_settable(L, -3);
 
-	lua_pushstring(L, "__sub");
+	/* Compound Operators */
+	lua_pushstring(L, "__sub_eq");
 	lua_pushcfunction(L, UDimBridge::on_sub);
 	lua_settable(L, -3);
+
+	lua_pushstring(L, "__add_eq");
+	lua_pushcfunction(L, UDimBridge::on_add);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__sub_eq");
+	lua_pushcfunction(L, UDimBridge::on_sub);
+	lua_settable(L, -3);
+	/* ------------------ */
 
 	lua_pushstring(L, "__unm");
 	lua_pushcfunction(L, UDimBridge::on_unm);
@@ -3129,6 +3361,16 @@ void Bridge<RBX::UDim2>::registerClass (lua_State *L)
 	lua_pushstring(L, "__sub");
 	lua_pushcfunction(L, UDim2Bridge::on_sub);
 	lua_settable(L, -3);
+
+	/* Compound Operators */
+	lua_pushstring(L, "__add_eq");
+	lua_pushcfunction(L, UDim2Bridge::on_add);
+	lua_settable(L, -3);
+
+	lua_pushstring(L, "__sub_eq");
+	lua_pushcfunction(L, UDim2Bridge::on_sub);
+	lua_settable(L, -3);
+	/* ------------------ */
 
 	lua_pushstring(L, "__unm");
 	lua_pushcfunction(L, UDim2Bridge::on_unm);

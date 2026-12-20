@@ -13,7 +13,7 @@
 #include "util/BinaryString.h"
 #include "util/base64.hpp"
 #include "util/PhysicalProperties.h"
-//#include "util/TweenInfo.h"
+#include "util/TweenInfo.h"
 #include "v8tree/Instance.h"
 #include "script/ThreadRef.h"
 #include "rbx/make_shared.h"
@@ -1447,7 +1447,7 @@ void RBX::Reflection::TypedPropertyDescriptor<PhysicalProperties>::writeValue(co
 //
 // TweenInfo
 // convert, getSingleton, hasStringValue, getStringValue, setStringValue, readValue, writeValue
-/*
+
 template<>
 TweenInfo& RBX::Reflection::Variant::convert<TweenInfo>(void)
 {
@@ -1496,7 +1496,7 @@ template<>
 void RBX::Reflection::TypedPropertyDescriptor<TweenInfo>::writeValue(const DescribedBase* instance, XmlElement* element) const
 {
 	return;
-}*/
+}
 
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////

@@ -8,7 +8,7 @@
 #include "util/Region3int16.h"
 #include "util/CellID.h"
 #include "util/PhysicalProperties.h"
-//#include "util/TweenInfo.h"
+#include "util/TweenInfo.h"
 
 using namespace G3D;
 
@@ -152,7 +152,7 @@ bool StringConverter<PhysicalProperties>::convertToValue(const std::string& text
 	return false;
 }
 
-/*template<>
+template<>
 std::string StringConverter<TweenInfo>::convertToString(const TweenInfo& value)
 {
 	const Reflection::EnumDesc<TweenInfo::TweenEasingStyle>& eStyleDesc = Reflection::EnumDesc<TweenInfo::TweenEasingStyle>::singleton();
@@ -176,7 +176,7 @@ template<>
 bool StringConverter<TweenInfo>::convertToValue(const std::string& text, TweenInfo& value)
 {
 	return false;
-}*/
+}
 
 
 template<>

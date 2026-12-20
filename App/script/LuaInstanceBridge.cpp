@@ -1,33 +1,33 @@
 #include "stdafx.h"
 
-#include "Script/LuaInstanceBridge.h"
-#include "Script/ScriptContext.h"
-#include "Util/BrickColor.h"
-#include "V8DataModel/Decal.h"
-#include "V8DataModel/DataModel.h"
-#include "V8DataModel/Workspace.h"
-#include "V8DataModel/Folder.h"
-#include "script/Script.h"
-#include "Gui/Gui.h"
-#include "V8DataModel/Stats.h"
+#include "script/LuaInstanceBridge.h"
+#include "script/ScriptContext.h"
+#include "util/BrickColor.h"
+#include "v8datamodel/Decal.h"
+#include "v8datamodel/DataModel.h"
+#include "v8datamodel/Workspace.h"
+#include "v8datamodel/Folder.h"
+#include "script/script.h"
+#include "gui/GUI.h"
+#include "v8datamodel/Stats.h"
 #include "v8datamodel/PlayerGui.h"
 #include "script/LuaSignalBridge.h"
 #include "script/LuaArguments.h"
 #include "script/LuaEnum.h"
 #include "script/ThreadRef.h"
-#include "util/sound.h"
+#include "util/Sound.h"
 #include "util/MeshId.h"
 #include "util/AnimationId.h"
-#include "util/standardout.h"
-#include "Network/Players.h"
-#include "Network/Player.h"
-#include "V8DataModel/Camera.h"
-#include "V8Tree/Service.h"
-#include "V8DataModel/Hopper.h"
+#include "util/StandardOut.h"
+#include "network/Players.h"
+#include "network/Player.h"
+#include "v8datamodel/Camera.h"
+#include "v8tree/Service.h"
+#include "v8datamodel/Hopper.h"
 
-#include "v8datamodel/debugsettings.h"
+#include "v8datamodel/DebugSettings.h"
 #include "reflection/EnumConverter.h"
-#include "Reflection/Type.h"
+#include "reflection/Type.h"
 
 #include "script/DebuggerManager.h"
 
@@ -76,7 +76,7 @@ int ObjectBridge::newInstance(lua_State *thread)
 		shared_ptr<Instance> parent = ObjectBridge::getInstance(thread, 2);
 		if (parent)
 		{
-			// only allow parenting to roblox locked objects if we are in the right permission level 
+			// only allow parenting to anorrl locked objects if we are in the right permission level 
 			if (parent->getANORRLLocked())
 				RBX::Security::Context::current().requirePermission(RBX::Security::Plugin, "Parent in Instance.new()");
 
@@ -168,6 +168,12 @@ static void pushLuaValue(RBX::Reflection::ConstProperty p, lua_State *L, RBX::Se
 		return;
 	}
 
+	if (desc.type == Type::singleton<TweenInfo>())
+	{
+		TweenInfoBridge::pushTweenInfo(L, p.getValue<TweenInfo>());
+		return;
+	}
+	
 	if (desc.type==Type::singleton<G3D::Vector3>())
 	{
 		Vector3Bridge::pushVector3(L, p.getValue<G3D::Vector3>());
@@ -560,6 +566,12 @@ static void assignLuaValue(RBX::Reflection::Property p, lua_State *L, int index,
 		}
 	}
 
+	if (desc.type == Type::singleton<TweenInfo>())
+	{
+		p.setValue<TweenInfo>(TweenInfoBridge::getObject(L, index));
+		return;
+	}
+
 	if (desc.type==Type::singleton<RBX::RbxRay>())
 	{
 		p.setValue<RBX::RbxRay>(RbxRayBridge::getObject(L, index));
@@ -887,7 +899,7 @@ void callAsyncCallback(Lua::WeakFunctionRef function, shared_ptr<const Tuple> ar
             continuations.error = boost::bind(callAsyncCallbackError, errorFunction, _1);
 
             RBXASSERT(RobloxExtraSpace::get(callbackThread.get())->continuations.get() == NULL);
-            RobloxExtraSpace::get(callbackThread.get())->continuations.reset(new Lua::Continuations(continuations));
+			RobloxExtraSpace::get(callbackThread.get())->continuations.reset(new Lua::Continuations(continuations));
 
             break;
         }
@@ -1032,7 +1044,7 @@ int ObjectBridge::callMemberFunction(lua_State *L)
 
 	instance->securityCheck(securityContext);
 
-	// only don't call roblox locked objects if they are under core gui (this is a service we control, and roblox locked was designed for this class)
+	// only don't call anorrl locked objects if they are under core gui (this is a service we control, and anorrl locked was designed for this class)
 	if ( instance->getANORRLLocked() && instance->isDescendantOf(ServiceProvider::find<CoreGuiService>(instance.get())) )
 		securityContext.requirePermission(RBX::Security::Plugin, desc->name.c_str());
 

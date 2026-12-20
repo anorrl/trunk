@@ -1,20 +1,21 @@
 #pragma once
 
-#include "Lua/LuaBridge.h"
+#include "lua/LuaBridge.h"
 #include "util/G3DCore.h"
 #include "g3d/Color3.h"
 #include "g3d/CoordinateFrame.h"
 #include "g3d/Vector3.h"
 #include "g3d/Vector3int16.h"
 #include "RbxG3D/RbxRay.h"
-#include "Util/BrickColor.h"
-#include "Util/UDim.h"
-#include "Util/Region3.h"
-#include "Util/Region3int16.h"
-#include "Util/Faces.h"
-#include "Util/Axes.h"
-#include "Util/CellID.h"
+#include "util/BrickColor.h"
+#include "util/UDim.h"
+#include "util/Region3.h"
+#include "util/Region3int16.h"
+#include "util/Faces.h"
+#include "util/Axes.h"
+#include "util/CellID.h"
 #include "util/PhysicalProperties.h"
+#include "util/TweenInfo.h"
 #include "v8datamodel/NumberSequence.h"
 #include "v8datamodel/ColorSequence.h"
 #include "v8datamodel/NumberRange.h"
@@ -34,7 +35,9 @@ namespace RBX { namespace Lua {
 	private:
 		static int newCoordinateFrame(lua_State *L);
 		static int fromEulerAnglesXYZ(lua_State *L);
+		static int fromEulerAnglesYXZ(lua_State* L);
 		static int fromAxisAngle(lua_State *L);
+		static int fromLookAt(lua_State* L);
 		static int on_add(lua_State *L);
 		static int on_sub(lua_State *L);
 		static int on_mul(lua_State *L);
@@ -51,6 +54,23 @@ namespace RBX { namespace Lua {
 		static int on_toEulerAnglesXYZ(lua_State *L);
 		static int on_components(lua_State *L);
 
+		static const luaL_reg classLibrary[];
+	};
+
+	class TweenInfoBridge : public Bridge<TweenInfo>
+	{
+		friend class Bridge<TweenInfo>;
+
+	public:
+		static void registerClassLibrary(lua_State* L);
+
+		static void pushTweenInfo(lua_State* L, const TweenInfo& v)
+		{
+			pushNewObject(L, v);
+		}
+
+	private:
+		static int newTweenInfo(lua_State* L);
 		static const luaL_reg classLibrary[];
 	};
 
@@ -233,7 +253,7 @@ namespace RBX { namespace Lua {
 		static void pushColor3(lua_State *L, const G3D::Color3& color);
 
 	private:
-		static int newColor3(lua_State* L);
+		static int newColor3(lua_State *L);
 		static int newColor3FromRGB(lua_State* L);
 		static int color3ToHSV(lua_State* L);
 		static int newColor3FromHSV(lua_State* L);
@@ -390,7 +410,7 @@ template<>
 void Bridge<G3D::Vector3>::registerClass (lua_State *L);
 
 template<>
-void Bridge<RBX::Vector2>::registerClass (lua_State *L); 
+void Bridge<RBX::Vector2>::registerClass (lua_State *L);
 
 template<>
 void Bridge<G3D::CoordinateFrame>::registerClass (lua_State *L);

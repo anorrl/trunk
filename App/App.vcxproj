@@ -1101,6 +1101,7 @@ cmd /c "exit /b 0"</Command>
     <ClCompile Include="util\Region3int32.cpp" />
     <ClCompile Include="util\RobloxGoogleAnalytics.cpp" />
     <ClCompile Include="util\Analytics.cpp" />
+    <ClCompile Include="util\TweenInfo.cpp" />
     <ClCompile Include="util\URL.cpp" />
     <ClCompile Include="util\Shared\Http.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='ReleaseTest|Win32'">NotUsing</PrecompiledHeader>
@@ -1329,6 +1330,8 @@ cmd /c "exit /b 0"</Command>
     <ClCompile Include="v8datamodel\ServerStorage.cpp" />
     <ClCompile Include="v8datamodel\SleepingJob.cpp" />
     <ClCompile Include="v8datamodel\TouchInputService.cpp" />
+    <ClCompile Include="v8datamodel\Tween.cpp" />
+    <ClCompile Include="v8datamodel\TweenBase.cpp" />
     <ClCompile Include="V8Kernel\Body.cpp" />
     <ClCompile Include="v8kernel\BulletShapeConnectors.cpp" />
     <ClCompile Include="v8kernel\BuoyancyConnector.cpp" />
@@ -4113,6 +4116,7 @@ cmd /c "exit /b 0"</Command>
     <ClInclude Include="include\util\SoundService.h" />
     <ClInclude Include="include\util\SpatialRegion.h" />
     <ClInclude Include="include\util\StreamRegion.h" />
+    <ClInclude Include="include\util\TweenInfo.h" />
     <ClInclude Include="include\util\URL.h" />
     <ClInclude Include="include\util\xxhash.h" />
     <ClInclude Include="include\v8datamodel\AdService.h" />
@@ -4166,6 +4170,8 @@ cmd /c "exit /b 0"</Command>
     <ClInclude Include="include\v8datamodel\SleepingJob.h" />
     <ClInclude Include="include\v8datamodel\TeleportCallback.h" />
     <ClInclude Include="include\v8datamodel\TouchInputService.h" />
+    <ClInclude Include="include\v8datamodel\Tween.h" />
+    <ClInclude Include="include\v8datamodel\TweenBase.h" />
     <ClInclude Include="include\v8kernel\BulletShapeConnectors.h" />
     <ClInclude Include="include\v8world\BulletGeometryPoolObjects.h" />
     <ClInclude Include="include\v8world\BulletShapeCellContact.h" />

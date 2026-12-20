@@ -1,9 +1,9 @@
 #include "stdafx.h"
-#include "Lua/LuaBridge.h"
-#include "G3D/CoordinateFrame.h"
-#include "G3D/Color3.h"
-#include "G3D/Vector3.h"
-#include "G3D/Vector2.h"
+#include "lua/LuaBridge.h"
+#include "g3d/CoordinateFrame.h"
+#include "g3d/Color3.h"
+#include "g3d/Vector3.h"
+#include "g3d/Vector2.h"
 #include "RbxG3D/RbxRay.h"
 #include "util/BrickColor.h"
 #include "util/Region3.h"
@@ -13,6 +13,7 @@
 #include "util/CellID.h"
 #include "util/UDim.h"
 #include "util/PhysicalProperties.h"
+#include "util/TweenInfo.h"
 #include "script/ThreadRef.h"
 #include "script/ScriptEvent.h"
 #include "script/LuaSignalBridge.h"
@@ -50,7 +51,7 @@ namespace RBX
 		
 		/// For more details refer to http://www.parashift.com/c++-faq-lite/templates.html#faq-35.13
 		/// Also this case has been documented in the Porting Error Cases Document found at Roblox Documents
-		/// https://docs0.google.com/a/anorrl.com/document/d/100HFz6lRHJKP88UOshPrrnRoHavNZ5upT6ePIkgcYFc/edit?hl=en#
+		/// https://docs0.google.com/a/roblox.com/document/d/100HFz6lRHJKP88UOshPrrnRoHavNZ5upT6ePIkgcYFc/edit?hl=en#
 
 		template int Bridge <G3D::Color3>::on_tostring(const  G3D::Color3&, lua_State *);
 		template int Bridge <RBX::RbxRay>::on_tostring(const  RBX::RbxRay&, lua_State *);
@@ -60,6 +61,7 @@ namespace RBX
 		template int Bridge <RBX::Vector2>::on_tostring(const  RBX::Vector2&, lua_State *);
         template int Bridge <RBX::Rect2D>::on_tostring(const  RBX::Rect2D&, lua_State *);
 		template int Bridge <PhysicalProperties>::on_tostring(const RBX::PhysicalProperties&, lua_State *);
+		template int Bridge <RBX::TweenInfo>::on_tostring(const RBX::TweenInfo&, lua_State*);
 		template int Bridge <RBX::BrickColor>::on_tostring(const  RBX::BrickColor&, lua_State *);
 		template int Bridge <G3D::CoordinateFrame>::on_tostring(const  G3D::CoordinateFrame&, lua_State *);
 		template int Bridge <RBX::Faces>::on_tostring(const  RBX::Faces&, lua_State *);
@@ -118,7 +120,7 @@ namespace RBX
 		
 		/// For more details refer to http://www.parashift.com/c++-faq-lite/templates.html#faq-35.13
 		/// Also this case has been documented in the Porting Error Cases Document found at Roblox Documents
-		/// https://docs0.google.com/a/anorrl.com/document/d/100HFz6lRHJKP88UOshPrrnRoHavNZ5upT6ePIkgcYFc/edit?hl=en#
+		/// https://docs0.google.com/a/roblox.com/document/d/100HFz6lRHJKP88UOshPrrnRoHavNZ5upT6ePIkgcYFc/edit?hl=en#
 
         template void Bridge <RBX::Axes>::registerClass(lua_State *);
         template void Bridge <RBX::CellID>::registerClass(lua_State *);
@@ -143,5 +145,6 @@ namespace RBX
         template void Bridge <RBX::NumberSequence>::registerClass(lua_State *);
         template void Bridge <RBX::ColorSequence>::registerClass(lua_State *);
         template void Bridge <RBX::NumberRange>::registerClass(lua_State *);
+		template void Bridge <RBX::TweenInfo>::registerClass(lua_State *);
 	}
 }

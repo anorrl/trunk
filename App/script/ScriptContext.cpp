@@ -1,39 +1,39 @@
 #include "stdafx.h"
-#include "Script/ScriptContext.h"
-#include "Script/CoreScript.h"
-#include "Script/DebuggerManager.h"
-#include "Script/LuaArguments.h"
-#include "Script/LuaAtomicClasses.h"
-#include "Script/LuaCoreFunctions.h"
-#include "Script/LuaEnum.h"
-#include "Script/LuaInstanceBridge.h"
-#include "Script/LuaLibrary.h"
-#include "Script/LuaMemory.h"
-#include "Script/LuaSettings.h"
-#include "Script/LuaSignalBridge.h"
-#include "Script/ModuleScript.h"
-#include "Script/Script.h"
-#include "Script/ScriptEvent.h"
-#include "Script/ScriptStats.h"
+#include "script/ScriptContext.h"
+#include "script/CoreScript.h"
+#include "script/DebuggerManager.h"
+#include "script/LuaArguments.h"
+#include "script/LuaAtomicClasses.h"
+#include "script/LuaCoreFunctions.h"
+#include "script/LuaEnum.h"
+#include "script/LuaInstanceBridge.h"
+#include "script/LuaLibrary.h"
+#include "script/LuaMemory.h"
+#include "script/LuaSettings.h"
+#include "script/LuaSignalBridge.h"
+#include "script/ModuleScript.h"
+#include "script/script.h"
+#include "script/ScriptEvent.h"
+#include "script/ScriptStats.h"
 
-#include "Util/AsyncHttpQueue.h"
-#include "Util/RbxStringTable.h"
-#include "Util/standardout.h"	// TODO: This cross-reference of library code sucks
-#include "Util/ScopedAssign.h"
-#include "Util/xxhash.h"
+#include "util/AsyncHttpQueue.h"
+#include "util/RbxStringTable.h"
+#include "util/StandardOut.h"	// TODO: This cross-reference of library code sucks
+#include "util/ScopedAssign.h"
+#include "util/xxhash.h"
 
 #include "v8datamodel/Stats.h"
 #include "v8datamodel/Workspace.h"
 #include "v8datamodel/DebugSettings.h"
-#include "v8datamodel/contentprovider.h"
-#include "v8datamodel/hackdefines.h"
+#include "v8datamodel/ContentProvider.h"
+#include "v8datamodel/HackDefines.h"
 #include "v8datamodel/PluginManager.h"
 #include "v8datamodel/Stats.h"
 #include "v8datamodel/ServerScriptService.h"
-#include "reflection/type.h"
+#include "reflection/Type.h"
 
-#include "Network/Players.h"
-#include "Network/api.h"
+#include "network/Players.h"
+#include "network/api.h"
 #include "RobloxServicesTools.h"
 
 #include "rbx/Crypt.h"
@@ -42,8 +42,6 @@
 
 #include "RbxG3D/RbxTime.h"
 #include "rbx/rbxTime.h"
-
-#include "Util/RobloxGoogleAnalytics.h"
 
 #include <boost/lexical_cast.hpp>
 
@@ -69,9 +67,6 @@ DYNAMIC_FASTINTVARIABLE(LuaExceptionThrottlingPercentage, 0)
 
 DYNAMIC_FASTFLAGVARIABLE(BadTypeOnSpawnErrorEnabled, false)
 DYNAMIC_FASTFLAGVARIABLE(BadTypeOnDelayErrorEnabled, false)
-DYNAMIC_FASTFLAGVARIABLE(ScriptContextGuardAgainstCStackOverflow, false)
-
-FASTFLAGVARIABLE(CustomEmitterLuaTypesEnabled, false)
 
 DYNAMIC_FASTFLAGVARIABLE(LogPrivateModuleRequires, true)
 
@@ -353,7 +348,7 @@ LuaProfiler::StringCache LuaProfiler::stringCache;
 static rbx::atomic<int> contextCount;
 
 REFLECTION_BEGIN();
-//LocalUser permissions (including Studio.ashx execution)
+//LocalUser permissions (including Studio.slua execution)
 Reflection::BoundFuncDesc<ScriptContext, void(int)> func_AddStarterScript(&ScriptContext::addStarterScript, "AddStarterScript", "assetId", Security::LocalUser);
 
 //RobloxScript permissions
@@ -538,6 +533,7 @@ void RBX::registerScriptDescriptors()
 	RBX::Reflection::Type::singleton<RBX::RbxRay>();
 	RBX::Reflection::Type::singleton<G3D::CoordinateFrame>();
 	RBX::Reflection::Type::singleton<G3D::Color3>();
+	RBX::Reflection::Type::singleton<G3D::Color3uint8>();
 	RBX::Reflection::Type::singleton<BrickColor>();
 }
 
@@ -680,6 +676,7 @@ bool ScriptContext::openState(size_t idx)
 		Vector3int16Bridge::registerClass(globalState);
 		Vector2int16Bridge::registerClass(globalState);
         Rect2DBridge::registerClass(globalState);
+		TweenInfoBridge::registerClass(globalState);
 		PhysicalPropertiesBridge::registerClass(globalState);
 		Vector3Bridge::registerClass(globalState);
 		Vector2Bridge::registerClass(globalState);
@@ -694,14 +691,11 @@ bool ScriptContext::openState(size_t idx)
 		Bridge< boost::intrusive_ptr<WeakThreadRef::Node> >::registerClass(globalState);
 		Bridge< shared_ptr<GenericFunction> >::registerClass(globalState);
 		Bridge< shared_ptr<GenericAsyncFunction> >::registerClass(globalState);
-        if (FFlag::CustomEmitterLuaTypesEnabled)
-        {{{
-            NumberSequenceBridge::registerClass(globalState);
-            ColorSequenceBridge::registerClass(globalState);
-            NumberSequenceKeypointBridge::registerClass(globalState);
-            ColorSequenceKeypointBridge::registerClass(globalState);
-            NumberRangeBridge::registerClass(globalState);
-        }}}
+        NumberSequenceBridge::registerClass(globalState);
+        ColorSequenceBridge::registerClass(globalState);
+        NumberSequenceKeypointBridge::registerClass(globalState);
+        ColorSequenceKeypointBridge::registerClass(globalState);
+        NumberRangeBridge::registerClass(globalState);
     }
 
 	{
@@ -716,6 +710,7 @@ bool ScriptContext::openState(size_t idx)
 		Vector3int16Bridge::registerClassLibrary(globalState);
 		Vector2int16Bridge::registerClassLibrary(globalState);
         Rect2DBridge::registerClassLibrary(globalState);
+		TweenInfoBridge::registerClassLibrary(globalState);
 		PhysicalPropertiesBridge::registerClassLibrary(globalState);
 		Vector3Bridge::registerClassLibrary(globalState);
 		Vector2Bridge::registerClassLibrary(globalState);
@@ -729,15 +724,11 @@ bool ScriptContext::openState(size_t idx)
 		CellIDBridge::registerClassLibrary(globalState);
 		ObjectBridge::registerClassLibrary(globalState);
 		ObjectBridge::registerInstanceClassLibrary(globalState);
-
-        if (FFlag::CustomEmitterLuaTypesEnabled)
-        {{{
-            NumberSequenceBridge::registerClassLibrary(globalState);
-            ColorSequenceBridge::registerClassLibrary(globalState);
-            NumberSequenceKeypointBridge::registerClassLibrary(globalState);
-            ColorSequenceKeypointBridge::registerClassLibrary(globalState);
-            NumberRangeBridge::registerClassLibrary(globalState);
-        }}}
+        NumberSequenceBridge::registerClassLibrary(globalState);
+        ColorSequenceBridge::registerClassLibrary(globalState);
+        NumberSequenceKeypointBridge::registerClassLibrary(globalState);
+        ColorSequenceKeypointBridge::registerClassLibrary(globalState);
+        NumberRangeBridge::registerClassLibrary(globalState);
     }
 
 	{
@@ -845,8 +836,8 @@ bool ScriptContext::openState(size_t idx)
 		lua_setglobal(globalState, "loadfile");
 
         // Replace the definition of loadstring
-		lua_pushcfunction(globalState, loadstring);
-		lua_setglobal(globalState, "loadstring");
+		//lua_pushcfunction(globalState, loadstring);
+		//lua_setglobal(globalState, "loadstring");
 
 		// Replace the definition of load
 		// TODO: Security: Does this truly replace the Lua's version of the function?
@@ -933,13 +924,13 @@ void ScriptContext::setKeys(unsigned int scriptKey, unsigned int coreScriptModKe
     this->coreScriptModKey = coreScriptModKey;
 }
 
-void ScriptContext::setRobloxPlace(bool robloxPlace)
+void ScriptContext::setRobloxPlace(bool anorrlPlace)
 {
-	this->robloxPlace = robloxPlace;
+	this->robloxPlace = anorrlPlace;
 
 	// slightly obfuscated message info, since don't want users trying to change this bool
 
-	FASTLOG1(FLog::CoreScripts, "srp: %u", robloxPlace);
+	FASTLOG1(FLog::CoreScripts, "srp: %u", anorrlPlace);
 }
 void ScriptContext::closeStates(bool resettingSimulation)
 {
@@ -2456,49 +2447,6 @@ int ScriptContext::loadfile(lua_State *L)
 	return load_aux(L, LuaVM::load(L, verifiedSource, ("=" + contentId.toString()).c_str()));
 }
 
-static void sendLoadStringStats(int placeId)
-{
-	RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_GAME, "loadstring", format("%d", placeId).c_str());
-}
-
-int ScriptContext::loadstring(lua_State *L)
-{
-	ScriptContext& context = ScriptContext::getContext(L);
-
-    DataModel* dm = DataModel::get(&context);
-
-	if (dm)
-    {
-        if (Network::Players::serverIsPresent(dm))
-        {
-            ServerScriptService* sss = ServiceProvider::find<ServerScriptService>(dm);
-
-            if (sss && sss->getLoadStringEnabled())
-            {
-                static boost::once_flag flag = BOOST_ONCE_INIT;
-                boost::call_once(flag, boost::bind(sendLoadStringStats, dm->getPlaceID()));
-            }
-            else
-            {
-                throw std::runtime_error("loadstring() is not available");
-            }
-        }
-        else
-        {
-            if ((Network::Players::clientIsPresent(dm) && !Network::Players::isCloudEdit(dm)) || !LuaVM::canCompileScripts())
-            {
-                throw std::runtime_error("loadstring() is not available");
-            }
-        }
-    }
-
-    size_t l;
-    const char* s = luaL_checklstring(L, 1, &l);
-    const char* chunkname = luaL_optstring(L, 2, s);
-
-    return load_aux(L, LuaVM::load(L, ProtectedString::fromTrustedSource(std::string(s, l)), chunkname));
-}
-
 int ScriptContext::version(lua_State *L)
 {
 	lua_pushstring(L, DebugSettings::robloxVersion);
@@ -2790,7 +2738,7 @@ void ScriptContext::setAdminScriptPath(const std::string& newPath)
 
 void ScriptContext::addStarterScript(int assetId)
 {
-    // Hack required to have PBS work; we should change web code in gameserver.ashx...
+    // Hack required to have PBS work; we should change web code in gameserver.slua...
     if (assetId == 124885177)
         return addCoreScriptLocal("CoreScripts/BuildToolsScripts/PersonalServerScript", shared_from(this));
 
@@ -2814,7 +2762,7 @@ void ScriptContext::addCoreScriptLocal(std::string name, shared_ptr<Instance> pa
 
 void ScriptContext::addCoreScript(int assetId, shared_ptr<Instance> parent, std::string name)
 {
-    // Hack required to have build mode work; we should change web code in visit.ashx...
+    // Hack required to have build mode work; we should change web code in visit.slua...
     if (assetId == 59431535)
         return addCoreScriptLocal("CoreScripts/BuildToolsScripts/BuildToolsScript", shared_from(this));
 
@@ -2826,6 +2774,8 @@ void ScriptContext::addScript(weak_ptr<BaseScript> script, ScriptStartOptions st
 	if (shared_ptr<BaseScript> locked = script.lock())
 	{
 		bool ok = scripts.insert(locked.get()).second;
+		if (!ok)
+			return;
 		RBXASSERT(ok);
 
 		FASTLOGS(FLog::ScriptContextAdd, "ScriptContext::addScript -- %s", locked->getName().c_str());
@@ -3425,7 +3375,7 @@ void RuntimeScriptService::onRunState(RunState state)
 void RuntimeScriptService::runScript(BaseScript* script) 
 {
 	RBXASSERT(runningScripts.find(weak_from(script)) == runningScripts.end());
-
+	
 	ScriptContext* scriptContext = ServiceProvider::create<ScriptContext>(this);
 
 	RBXASSERT(!scriptContext->hasScript(script));
@@ -3505,21 +3455,12 @@ void ScriptContext::validateThreadAccess(lua_State* L)
 
 int ScriptContext::resumeImpl(lua_State* L, int nargs)
 {
-	if (DFFlag::ScriptContextGuardAgainstCStackOverflow)
-	{
-		if (!kCLuaResumeStackSize.get())
-			kCLuaResumeStackSize.reset(new int(0));
-		if ((*kCLuaResumeStackSize) > 200)
-			throw runtime_error("C stack overflow");
+	if (!kCLuaResumeStackSize.get())
+		kCLuaResumeStackSize.reset(new int(0));
+	if ((*kCLuaResumeStackSize) > 200)
+		throw runtime_error("C stack overflow");
 
-		{
-			ScopedAssign<int> stackSizeCounter(*kCLuaResumeStackSize, *kCLuaResumeStackSize + 1);
-			return lua_resume(L, nargs);
-		}
-	}
-	else
-	{
-		return lua_resume(L, nargs);
-	}
+	ScopedAssign<int> stackSizeCounter(*kCLuaResumeStackSize, *kCLuaResumeStackSize + 1);
+	return lua_resume(L, nargs);
 }
 
