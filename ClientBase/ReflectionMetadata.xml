@@ -1,4 +1,4 @@
-<anorrl xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.anorrl.com/roblox.xsd" version="4">
+<anorrl xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.anorrl.com/anorrl.xsd" version="4">
   <Item class="ReflectionMetadataClasses">
     <Properties></Properties>
     <Item class="ReflectionMetadataClass">
@@ -134,7 +134,7 @@
     <Item class="ReflectionMetadataClass">
       <Properties>
         <string name="Name">AssetService</string>
-        <string name="summary">A service used to set and get information about assets stored on the Roblox website.</string>
+        <string name="summary">A service used to set and get information about assets stored on the ANORRL website.</string>
       </Properties>
       <Item class="ReflectionMetadataYieldFunctions">
         <Item class="ReflectionMetadataMember">
@@ -194,7 +194,7 @@
         <Item class="ReflectionMetadataMember">
           <Properties>
             <string name="Name">GetCollection</string>
-            <string name="summary">Returns a table for the assets stored in the category.  A category is an setId from www.anorrl.com that links to a set.  &lt;a href="http://wiki.anorrl.com/index.php?title=API:Class/InsertService/GetCollection" target="_blank"&gt;More info on table format&lt;/a&gt;. &lt;a href="http://wiki.anorrl.com/index.php/Sets" target="_blank"&gt;More info on sets&lt;/a&gt;</string>
+            <string name="summary">Returns a table for the assets stored in the category.  A category is an setId from the website that links to a set.  &lt;a href="http://wiki.anorrl.com/index.php?title=API:Class/InsertService/GetCollection" target="_blank"&gt;More info on table format&lt;/a&gt;. &lt;a href="http://wiki.anorrl.com/index.php/Sets" target="_blank"&gt;More info on sets&lt;/a&gt;</string>
           </Properties>
         </Item>
         <Item class="ReflectionMetadataMember">
@@ -223,7 +223,7 @@
         <Item class="ReflectionMetadataMember">
           <Properties>
             <string name="Name">GetBaseSets</string>
-            <string name="summary">Returns a table containing a list of the various setIds that are ROBLOX approved. &lt;a href="http://wiki.anorrl.com/index.php/Sets" target="_blank"&gt;More info on sets&lt;/a&gt;</string>
+            <string name="summary">Returns a table containing a list of the various setIds that are ANORRL approved. &lt;a href="http://wiki.anorrl.com/index.php/Sets" target="_blank"&gt;More info on sets&lt;/a&gt;</string>
           </Properties>
         </Item>
         <Item class="ReflectionMetadataMember">
@@ -289,6 +289,14 @@
       <Properties>
         <string name="Name">MotorFeature</string>
         <bool name="Deprecated">true</bool>
+      </Properties>
+    </Item>
+    <Item class="ReflectionMetadataClass">
+      <Properties>
+        <string name="Name">Attachment</string>
+        <string name="ClassCategory">Physics</string>
+        <string name="ExplorerOrder">3</string>
+        <string name="ExplorerImageIndex">81</string>
       </Properties>
     </Item>
     <Item class="ReflectionMetadataClass">
@@ -775,14 +783,12 @@
         <string name="Name">Message</string>
         <string name="ExplorerOrder">11</string>
         <string name="ExplorerImageIndex">33</string>
-        <bool name="Deprecated">true</bool>
         <string name="PreferredParent">StarterGui</string>
       </Properties>
     </Item>
     <Item class="ReflectionMetadataClass">
       <Properties>
         <string name="Name">Hint</string>
-        <bool name="Deprecated">true</bool>
         <string name="ExplorerOrder">11</string>
         <string name="ExplorerImageIndex">33</string>
       </Properties>
@@ -1237,7 +1243,7 @@
     <Item class="ReflectionMetadataClass">
       <Properties>
         <string name="Name">PointsService</string>
-        <string name="summary">A service used to query and award points for Roblox users using the universal point system.</string>
+        <string name="summary">A service used to query and award points for ANORRL users using the universal point system.</string>
       </Properties>
 
       <Item class="ReflectionMetadataEvents">
@@ -1280,7 +1286,7 @@
     <Item class="ReflectionMetadataClass">
       <Properties>
         <string name="Name">Chat</string>
-      </Properties>
+	  </Properties>
       <Item class="ReflectionMetadataYieldFunctions">
         <Item class="ReflectionMetadataMember">
           <Properties>
@@ -1310,7 +1316,7 @@
         <Item class="ReflectionMetadataMember">
           <Properties>
             <string name="Name">GetProductInfo</string>
-            <string name="summary">Takes one argument "assetId" which should be a number of an asset on www.anorrl.com.  Returns a table containing the product information (if this process fails, returns an empty table).</string>
+            <string name="summary">Takes one argument "assetId" which should be a number of an asset on the website.  Returns a table containing the product information (if this process fails, returns an empty table).</string>
           </Properties>
         </Item>
         <Item class="ReflectionMetadataMember">
@@ -1803,7 +1809,7 @@
         <Item class="ReflectionMetadataMember">
           <Properties>
             <string name="Name">IsA</string>
-            <string name="summary">Returns a boolean if this Instance is of type 'className' or a is a subclass of type 'className'.  If 'className' is not a valid class type in ROBLOX, this function will always return false.  &lt;a href="http://wiki.anorrl.com/index.php/IsA" target="_blank"&gt;More info&lt;/a&gt;</string>
+            <string name="summary">Returns a boolean if this Instance is of type 'className' or a is a subclass of type 'className'.  If 'className' is not a valid class type in ANORRL, this function will always return false.  &lt;a href="http://wiki.anorrl.com/index.php/IsA" target="_blank"&gt;More info&lt;/a&gt;</string>
           </Properties>
         </Item>
         <Item class="ReflectionMetadataMember">
@@ -1838,6 +1844,12 @@
             <string name="summary">Returns a read-only table of this Object's children</string>
           </Properties>
         </Item>
+		<Item class="ReflectionMetadataMember">
+		    <Properties>
+			    <string name="Name">GetDescendants</string>
+			    <string name="summary">Returns an array containing all of the descendants of the instance. Returns in preorder traversal, or in other words, where the parents come before their children, depth first.</string>
+		    </Properties>
+		</Item>
         <Item class="ReflectionMetadataMember">
           <Properties>
             <string name="Name">Remove</string>
@@ -2511,9 +2523,23 @@
       <Item class="ReflectionMetadataProperties">
         <Item class="ReflectionMetadataMember">
           <Properties>
+            <string name="Name">ArbysChibkenEnabled</string>
+            <bool name="Browsable">true</bool>
+            <string name="summary">This decides whether or not destructive chat features can be allowed with in a game. If set to false, these features will not be enabled and the game will continue as normal.</string>
+          </Properties>
+        </Item>
+        <Item class="ReflectionMetadataMember">
+          <Properties>
             <string name="Name">CharacterAutoLoads</string>
             <bool name="Browsable">true</bool>
             <string name="summary">Set to true, when a player joins a game, they get a character automatically, as well as when they die.  When set to false, characters do not auto load and will only load in using Player:LoadCharacter().</string>
+          </Properties>
+        </Item>
+        <Item class="ReflectionMetadataMember">
+          <Properties>
+            <string name="Name">EmoteSoundsEnabled</string>
+            <bool name="Browsable">true</bool>
+            <string name="summary">This decides whether or not emotes can play music within a game. If set to false, it cannot be turned back on mid game, unless republished.</string>
           </Properties>
         </Item>
       </Item>
@@ -2539,7 +2565,7 @@
 
     <Item class="ReflectionMetadataClass">
       <Properties>
-        <string name="Name">RobloxReplicatedStorage</string>
+        <string name="Name">ANORRLReplicatedStorage</string>
         <bool name="Browsable">false</bool>
       </Properties>
     </Item>
@@ -2554,8 +2580,8 @@
       <Item class="ReflectionMetadataFunctions">
         <Item class="ReflectionMetadataMember">
           <Properties>
-            <string name="Name">RemoveRobloxLoadingScreen</string>
-            <string name="summary">Removes the default Roblox loading screen from view. Call this when you are ready to either show your own loading gui, or when the game is ready to play.</string>
+            <string name="Name">RemoveANORRLLoadingScreen</string>
+            <string name="summary">Removes the default ANORRL loading screen from view. Call this when you are ready to either show your own loading gui, or when the game is ready to play.</string>
           </Properties>
         </Item>
       </Item>
@@ -2578,6 +2604,75 @@
         <string name="summary">A container whose contents should be scripts. Scripts that are added to the container are run on the server.</string>
       </Properties>
     </Item>
+	
+	<Item class="ReflectionMetadataClass">
+      <Properties>
+        <string name="Name">PostEffect</string>
+        <string name="ExplorerImageIndex">82</string>
+        <string name="summary"></string>
+      </Properties>
+	</Item>
+
+    <Item class="ReflectionMetadataClass">
+      <Properties>
+        <string name="Name">BlurEffect</string>
+        <string name="ExplorerOrder">3</string>
+        <string name="ExplorerImageIndex">82</string>
+        <string name="summary">Ohhhh im blurring it !!!</string>
+      </Properties>
+      <Item class="ReflectionMetadataProperties">
+        <Item class="ReflectionMetadataMember">
+          <Properties>
+            <string name="Name">Size</string>
+            <string name="summary"></string>
+            <double name="UIMinimum">0</double>
+            <double name="UIMaximum">56</double>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    
+    <Item class="ReflectionMetadataClass">
+      <Properties>
+        <string name="Name">ColorCorrectionEffect</string>
+        <string name="ExplorerOrder">3</string>
+        <string name="ExplorerImageIndex">82</string>
+        <string name="summary">Ohhhh im colorcorrecting it !!!</string>
+      </Properties>
+      <Item class="ReflectionMetadataProperties">
+        <Item class="ReflectionMetadataMember">
+          <Properties>
+            <string name="Name">Brightness</string>
+            <string name="summary"></string>
+            <double name="UIMinimum">-1</double>
+            <double name="UIMaximum">1</double>
+          </Properties>
+        </Item>
+        <Item class="ReflectionMetadataMember">
+          <Properties>
+            <string name="Name">Contrast</string>
+            <string name="summary"></string>
+            <double name="UIMinimum">-1</double>
+            <double name="UIMaximum">1</double>
+          </Properties>
+        </Item>
+        <Item class="ReflectionMetadataMember">
+          <Properties>
+            <string name="Name">Saturation</string>
+            <string name="summary"></string>
+            <double name="UIMinimum">-1</double>
+            <double name="UIMaximum">1</double>
+          </Properties>
+        </Item>
+        <Item class="ReflectionMetadataMember">
+          <Properties>
+            <string name="Name">TintColor</string>
+            <string name="summary"></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+
 
     <Item class="ReflectionMetadataClass">
       <Properties>
@@ -2812,7 +2907,7 @@
         <Item class="ReflectionMetadataMember">
           <Properties>
             <string name="Name">DataReady</string>
-            <string name="summary">Read-only. If true, this Player's persistent data can be loaded, false otherwise. &lt;a href="http://wiki.anorrl.com/index.php/ROBLOX_Scripting_How_To:_Data_Persistence" target="_blank"&gt;Info on Data Persistence&lt;/a&gt;.</string>
+            <string name="summary">Read-only. If true, this Player's persistent data can be loaded, false otherwise. &lt;a href="http://wiki.anorrl.com/index.php/ANORRL_Scripting_How_To:_Data_Persistence" target="_blank"&gt;Info on Data Persistence&lt;/a&gt;.</string>
           </Properties>
         </Item>
       </Item>
@@ -2845,7 +2940,7 @@
           <Properties>
             <string name="Name">WaitForDataReady</string>
             <bool name="Browsable">true</bool>
-            <string name="summary">Yields until the persistent data for this Player is ready to be loaded. &lt;a href="http://wiki.anorrl.com/index.php/ROBLOX_Scripting_How_To:_Data_Persistence" target="_blank"&gt;Info on Data Persistence&lt;/a&gt;.</string>
+            <string name="summary">Yields until the persistent data for this Player is ready to be loaded. &lt;a href="http://wiki.anorrl.com/index.php/ANORRL_Scripting_How_To:_Data_Persistence" target="_blank"&gt;Info on Data Persistence&lt;/a&gt;.</string>
           </Properties>
         </Item>
         <Item class="ReflectionMetadataMember">
@@ -2929,6 +3024,13 @@
             <string name="Name">Color</string>
             <bool name="Deprecated">true</bool>
             <string name="summary">Deprecated. Use BrickColor instead</string>
+          </Properties>
+        </Item>
+         <Item class="ReflectionMetadataMember">
+          <Properties>
+            <string name="Name">Color3uint8</string>
+            <bool name="Deprecated">false</bool>
+			<string name="summary"></string>
           </Properties>
         </Item>
         <Item class="ReflectionMetadataMember">
@@ -3045,6 +3147,12 @@
             <string name="summary">Resizes a Part in the direction of the face defined by 'NormalId', by the amount specified by 'deltaAmount'. If the operation will expand the part to intersect another Instance, the part will not resize at all.  Return true if the call is successful, false otherwise.</string>
           </Properties>
         </Item>
+		<Item class="ReflectionMetadataMember">
+			<Properties>
+				<string name="Name">ApplyToAllSurfaces</string>
+				<string name="summary">Apply 'surfaceType' to all surfaces of the BasePart at once.</string>
+			</Properties>
+		</Item>
         <Item class="ReflectionMetadataMember">
           <Properties>
             <string name="Name">getMass</string>
@@ -3085,7 +3193,7 @@
     <Item class="ReflectionMetadataClass">
       <Properties>
         <string name="Name">Part</string>
-        <string name="summary">A plastic building block - the fundamental component of ROBLOX</string>
+        <string name="summary">A plastic building block - the fundamental component of ANORRL</string>
         <string name="ExplorerOrder">11</string>
         <string name="ExplorerImageIndex">1</string>
       </Properties>
@@ -3213,6 +3321,14 @@
         <string name="ExplorerImageIndex">47</string>
         <string name="PreferredParent">StarterGui</string>
       </Properties>
+      <Item class="ReflectionMetadataProperties">
+        <Item class="ReflectionMetadataMember">
+          <Properties>
+            <string name="Name">IgnoreGuiInset</string>
+            <string name="summary">Ignores the global gui inset from GuiService if enabled.</string>
+          </Properties>
+        </Item>
+      </Item>
     </Item>
     <Item class="ReflectionMetadataClass">
       <Properties>
@@ -3388,7 +3504,6 @@
         </Item>
       </Item>
     </Item>
-    
     <Item class="ReflectionMetadataClass">
       <Properties>
         <string name="Name">GuiObject</string>
@@ -3503,6 +3618,12 @@
           <Properties>
             <string name="Name">SelectionImageObject</string>
             <string name="summary">Overrides the default selection adornment (used for gamepads). For best results, this should point to a GuiObject.</string>
+          </Properties>
+        </Item>
+        <Item class="ReflectionMetadataMember">
+          <Properties>
+            <string name="Name">AnchorPoint</string>
+            <string name="summary">Anchors the position a given point. Yeah, very simple...</string>
           </Properties>
         </Item>
       </Item>
@@ -3719,6 +3840,14 @@
             <string name="summary">Deprecated. Use TextColor3 instead</string>
           </Properties>
         </Item>
+		<Item class="ReflectionMetadataMember">
+		  <Properties>
+            <string name="Name">TextSize</string>
+            <string name="summary">poop out of a butt</string>
+            <double name="UIMinimum">1</double>
+            <double name="UIMaximum">100</double>
+          </Properties>
+        </Item>
       </Item>
     </Item>
     <Item class="ReflectionMetadataClass">
@@ -3737,6 +3866,14 @@
             <string name="summary">Deprecated. Use TextColor3 instead</string>
           </Properties>
         </Item>
+		<Item class="ReflectionMetadataMember">
+		  <Properties>
+            <string name="Name">TextSize</string>
+            <string name="summary">poop out of a butt</string>
+            <double name="UIMinimum">1</double>
+            <double name="UIMaximum">100</double>
+          </Properties>
+        </Item>
       </Item>
     </Item>
     <Item class="ReflectionMetadataClass">
@@ -3753,6 +3890,14 @@
             <string name="Name">TextColor</string>
             <bool name="Deprecated">true</bool>
             <string name="summary">Deprecated. Use TextColor3 instead</string>
+          </Properties>
+        </Item>
+		<Item class="ReflectionMetadataMember">
+		  <Properties>
+            <string name="Name">TextSize</string>
+            <string name="summary">poop out of a butt</string>
+            <double name="UIMinimum">1</double>
+            <double name="UIMaximum">100</double>
           </Properties>
         </Item>
       </Item>
@@ -4047,6 +4192,17 @@
         </Item>
       </Item>
     </Item>
+	<Item class="ReflectionMetadataClass">
+      <Properties>
+        <string name="Name">MeshPart</string>
+        <string name="ClassCategory">Parts</string>
+        <bool name="Browsable">true</bool>
+        <bool name="Insertable">true</bool>
+        <string name="ExplorerOrder">105</string>
+        <string name="ExplorerImageIndex">73</string>
+        <string name="PreferredParent">Model</string>
+      </Properties>
+    </Item>
     <Item class="ReflectionMetadataClass">
       <Properties>
         <string name="Name">Terrain</string>
@@ -4168,7 +4324,7 @@
       <Item class="ReflectionMetadataEnumItem">
 	    <Properties>
 		  <string name="Name">Snow</string>
-          <bool name="Browsable">false</bool>
+          <bool name="Browsable">true</bool>
 	    </Properties>
 	  </Item>
       <Item class="ReflectionMetadataEnumItem">
