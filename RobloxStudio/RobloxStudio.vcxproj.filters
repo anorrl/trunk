@@ -645,6 +645,12 @@
     <ClCompile Include="moc_RobloxTeamCreateWidget.cpp">
       <Filter>Generated Files</Filter>
     </ClCompile>
+    <ClCompile Include="moc_RobloxAuthModal.cpp">
+      <Filter>Generated Files</Filter>
+    </ClCompile>
+    <ClCompile Include="RobloxAuthModal.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AuthoringSettings.h">
@@ -860,9 +866,6 @@
       <Filter>Libraries\Qt\Release</Filter>
     </PublishDLLDependency>
     <PublishDLLDependency Include="$(CONTRIB_PATH)\openssl\ssleay32.dll">
-      <Filter>Libraries\openssl</Filter>
-    </PublishDLLDependency>
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\openssl\libssl32.dll">
       <Filter>Libraries\openssl</Filter>
     </PublishDLLDependency>
     <PublishDLLDependency Include="$(CONTRIB_PATH)\openssl\libeay32.dll">
@@ -1103,6 +1106,9 @@
     </Moc>
     <Moc Include="RobloxTeamCreateWidget.h">
       <Filter>Header Files\CloudEdit</Filter>
+    </Moc>
+    <Moc Include="RobloxAuthModal.h">
+      <Filter>Header Files</Filter>
     </Moc>
   </ItemGroup>
   <ItemGroup>
