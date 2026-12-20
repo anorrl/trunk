@@ -1734,8 +1734,10 @@ static RBX::ViewBase* createGameWindow(QOgreWidget *pQtWrapperWindow)
 		modes.push_back(graphicsMode);
 		break;
     case RBX::CRenderSettings::Direct3D11:
-        graphicsModeName = "gfx_d3d11";
-        modes.push_back(graphicsMode);
+		if(FFlag::DirectX11Enable) {
+			graphicsModeName = "gfx_d3d11";
+			modes.push_back(graphicsMode);
+		}
         break;
 #endif
 	default:

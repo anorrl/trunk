@@ -170,8 +170,11 @@ void View::initializeView()
         break;
     case CRenderSettings::OpenGL:
     case CRenderSettings::Direct3D9:
+		modes.push_back(graphicsMode);
+		break;
     case CRenderSettings::Direct3D11:
-        modes.push_back(graphicsMode);
+		if(FFlag::DirectX11Enable)
+			modes.push_back(graphicsMode);
         break;
     default:
         if (FFlag::DirectX11Enable)
