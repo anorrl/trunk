@@ -73,7 +73,7 @@ void AuthLoginModal::loginThread()
 	QString errorMessage;
 	QString name = nameEdit->text();
 	QString password = passwordEdit->text();
-	std::string loginUrl = RBX::format("%s/login/v1", GetBaseURL().c_str());
+	std::string loginUrl = RBX::format("%s/login/v1", RobloxSettings::getApiBaseURL().toStdString().c_str());
 	std::string postData = RBX::format("{\"username\":\"%s\", \"password\":\"%s\"}", Http::urlEncode(name.toStdString()).c_str(), Http::urlEncode(password.toStdString()).c_str());
 	
 	boost::replace_all(loginUrl, "http:", "https:");
@@ -102,7 +102,7 @@ void AuthLoginModal::loginThread()
 	}
 	else {
 		std::string ticket = v->at("ticket").cast<std::string>();
-		AuthenticationHelper::Instance().authenticateUserAsync(RobloxSettings::getBaseURL() + "/Login/Negotiate.ashx", QString::fromStdString(ticket));
+		AuthenticationHelper::Instance().authenticateUserAsync(RobloxSettings::getApiBaseURL() + "/Login/Negotiate.ashx", QString::fromStdString(ticket));
 	}
 	
 	*successful = success;
