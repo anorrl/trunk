@@ -1,8 +1,8 @@
 /* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #pragma once
 
-#include "V8Tree/Instance.h"
-#include "V8DataModel/KeyframeSequence.h"
+#include "v8tree/Instance.h"
+#include "v8datamodel/KeyframeSequence.h"
 
 namespace RBX {
 	class Animator;
@@ -30,6 +30,7 @@ namespace RBX {
 		void forwardStopped();
 
 		double getGameTime() const;
+		bool looped;
 
 	public:
 		AnimationTrack(shared_ptr<AnimationTrackState> animationTrackState, weak_ptr<Animator> animator, shared_ptr<Animation> anim);
@@ -57,6 +58,9 @@ namespace RBX {
 		void setPriority(KeyframeSequence::Priority priority);
 
         const std::string getAnimationName() const;
+
+		bool getLooped() const { return looped;  }
+		void setLooped(bool value);
 
 		rbx::signal<void(std::string)> keyframeReachedSignal;
 		rbx::signal<void()> stoppedSignal;

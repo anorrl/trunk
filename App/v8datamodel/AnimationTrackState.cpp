@@ -1,14 +1,14 @@
 /* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
-#include "V8DataModel/AnimationTrackState.h"
-#include "V8DataModel/Animation.h"
-#include "V8DataModel/Animator.h"
-#include "V8DataModel/KeyframeSequence.h"
-#include "V8Tree/Service.h"
-#include "Util/RunStateOwner.h"
-#include "V8DataModel/Animation.h"
-#include "V8datamodel/KeyframeSequenceProvider.h"
+#include "v8datamodel/AnimationTrackState.h"
+#include "v8datamodel/Animation.h"
+#include "v8datamodel/Animator.h"
+#include "v8datamodel/KeyframeSequence.h"
+#include "v8tree/Service.h"
+#include "util/RunStateOwner.h"
+#include "v8datamodel/Animation.h"
+#include "v8datamodel/KeyframeSequenceProvider.h"
 
 namespace RBX {
 
@@ -280,7 +280,8 @@ void AnimationTrackState::step(std::vector<PoseAccumulator>& jointposes, double 
 
 	kfs->apply(jointposes, lastKeyframeTime, keyframetime, trackweight);
 
-	if(!kfs->getLoop()) // play one time. give stop command after trigger of last keyframe.
+	//!kfs->getLoop() && 
+	if(!isLooped) // play one time. give stop command after trigger of last keyframe.
 	{
 		//determine if we are finished with the animation
 		bool doneWithAnimation;
@@ -328,7 +329,8 @@ void AnimationTrackState::detectKeyframeReached(double animationTime, double las
         return;
 
 	//did we just loop? if so, fire the keyframes relevant. of course, only if the animation does loop
-	if (kfs->getLoop())
+	// kfs->getLoop() || 
+	if (isLooped)
 	{
 		if (!inReverse())
 		{
@@ -369,7 +371,14 @@ void AnimationTrackState::detectKeyframeReached(double animationTime, double las
 			preKeyframe = index;
 			break;
 		}
+	}	
+}
+
+void AnimationTrackState::setLooped(bool value) {
+	if (isLooped != value) {
+		isLooped = value;
 	}
 }
+
 
 }

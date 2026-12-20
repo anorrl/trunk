@@ -1,11 +1,11 @@
 /* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
-#include "V8DataModel/AnimationTrack.h"
-#include "V8DataModel/Animator.h"
-#include "V8DataModel/AnimationTrackState.h"
+#include "v8datamodel/AnimationTrack.h"
+#include "v8datamodel/Animator.h"
+#include "v8datamodel/AnimationTrackState.h"
 #include "v8datamodel/Animation.h"
-#include "V8DataModel/Workspace.h"
+#include "v8datamodel/Workspace.h"
 
 namespace RBX {
 
@@ -31,6 +31,8 @@ static Reflection::BoundFuncDesc<AnimationTrack, double(std::string)> desc_GetTi
 static Reflection::PropDescriptor<AnimationTrack, float> prop_Length("Length", category_Data, &AnimationTrack::getLength, NULL, Reflection::PropertyDescriptor::SCRIPTING);
 static Reflection::PropDescriptor<AnimationTrack, bool> prop_IsPlaying("IsPlaying", category_Data, &AnimationTrack::getIsPlaying, NULL, Reflection::PropertyDescriptor::SCRIPTING);
 static Reflection::PropDescriptor<AnimationTrack, float> prop_TimePosition("TimePosition", category_Data, &AnimationTrack::getTimePosition, &AnimationTrack::setTimePosition, Reflection::PropertyDescriptor::UI);
+
+static Reflection::PropDescriptor<AnimationTrack, bool> prop_Looped("Looped", category_Data, &AnimationTrack::getLooped, &AnimationTrack::setLooped, Reflection::PropertyDescriptor::SCRIPTING);
 
 static Reflection::RefPropDescriptor<AnimationTrack, Animation> prop_Animation("Animation", category_Data, &AnimationTrack::getAnimation, NULL, Reflection::PropertyDescriptor::SCRIPTING);
 
@@ -231,6 +233,14 @@ double AnimationTrack::getTimeOfKeyframe(std::string keyframeName)
 		}
 	}
 	throw RBX::runtime_error("Could not find a keyframe by that name!");
+}
+
+void AnimationTrack::setLooped(bool value) {
+	if (looped != value) {
+		looped = value;
+		animationTrackState->setLooped(looped);
+		raisePropertyChanged(prop_Looped);
+	}
 }
 
 }
