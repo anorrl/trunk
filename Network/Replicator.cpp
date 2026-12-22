@@ -1732,9 +1732,12 @@ bool Replicator::deserializeValue(RakNet::BitStream& inBitStream, const Reflecti
 	else if (type==Reflection::Type::singleton<shared_ptr<const RBX::Reflection::Tuple> >())
 	{
         shared_ptr<RBX::Reflection::Tuple> data(new RBX::Reflection::Tuple());
-
-        int size;
-        inBitStream >> size;
+		
+		int size = 0;
+		inBitStream >> size;
+		
+		if (size < 0 || size > 4096)
+		    throw RBX::network_stream_exception();
 
         for (int i = 0; i < size; ++i)
         {
@@ -1843,9 +1846,12 @@ void Replicator::deserializeVariant(RakNet::BitStream& inBitStream, Reflection::
 {
     const Reflection::Type* type;
     typeDictionary.receive(inBitStream, type, false); // type is primitive description, never get outdated
+	
+    if (type == NULL)
+        throw RBX::network_stream_exception();
 
-    RBXASSERT(type);
-    deserializeValue(inBitStream, *type, value);
+    if (!deserializeValue(inBitStream, *type, value))
+        throw RBX::network_stream_exception();
 }
 
 void Replicator::RemoteCheatHelper2(weak_ptr<RBX::DataModel> weakDataModel)
