@@ -5,7 +5,7 @@
 #include "SimpleJSON.h"
 #include "util/Statistics.h"
 
-#define CLIENT_APP_SETTINGS_STRING  "ClientAppSettings"
+#define CLIENT_APP_SETTINGS_STRING  "ClientSettings"
 #define CLIENT_SETTINGS_API_KEY     "D6925E56-BFB9-4908-AAA2-A5B1EC4B2D79"
 
 namespace RBX
