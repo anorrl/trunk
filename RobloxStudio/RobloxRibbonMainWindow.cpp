@@ -1997,6 +1997,8 @@ void RobloxRibbonMainWindow::createAuthenticatedMenu()
 
 
 void RobloxRibbonMainWindow::onAuthenticationChanged(bool authenticated) {
+	if (!m_authenticatedMenu)
+		return;
 	m_bAuthenticated = authenticated;
 	std::string username = "";
 
@@ -2012,6 +2014,8 @@ void RobloxRibbonMainWindow::onAuthenticationChanged(bool authenticated) {
 }
 
 void RobloxRibbonMainWindow::updateUser(std::string name) {
+	if (!m_authenticatedMenu)
+		return;
 	std::string username = name;
 	if (username == "")
 		username = "LOGGED OUT";
@@ -2019,6 +2023,8 @@ void RobloxRibbonMainWindow::updateUser(std::string name) {
 }
 
 void RobloxRibbonMainWindow::handleLogOut() {
+	if (!m_authenticatedMenu)
+		return;
 	if (RobloxUser::singleton().getUserName().length() == 0)
 		UpdateUIManager::Instance().getMainWindow().doLoginModal();
 	else
