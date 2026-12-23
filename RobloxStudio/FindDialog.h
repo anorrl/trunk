@@ -202,6 +202,7 @@ private Q_SLOTS:
 	void onCloseDialog();
 
 	void toggleReplaceVisible();
+	void setVisible(bool t);
 
 private:
 	bool			m_replaceVisible;

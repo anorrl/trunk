@@ -493,6 +493,7 @@ bool ReplaceDialog::isSelectionValid()
 	QString selectedText = m_pFindListener->getSelectedText();
 	if ( !selectedText.isEmpty() )
 	{
+		
 		QString toSearch = m_pFindEdit->text();
 		if ( !toSearch.isEmpty() )
 		{
@@ -898,6 +899,23 @@ QRegExp EmbeddedFindReplaceWidget::getSearchString()
 
 	return rx;
 }
+
+void EmbeddedFindReplaceWidget::setVisible(bool visible)
+{
+	QDialog::setVisible(visible);
+	if (visible)
+	{
+		if (m_pFindListener)
+		{
+			QString searchStr = m_pFindListener->hasSelection() ? m_pFindListener->getSelectedText() : FindReplaceProvider::instance().getSearchStr();
+
+			if (m_pFindComboBox->findText(searchStr) == -1)
+				m_pFindComboBox->addItem(searchStr);
+		}
+		m_pFindComboBox->setFocus();
+	}
+}
+
 
 void EmbeddedFindReplaceWidget::toggleReplaceVisible()
 {
