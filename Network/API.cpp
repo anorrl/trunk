@@ -110,20 +110,8 @@ static void initVersion1()
 {
 
 	// security key: generated externally (version+platform+product+salt), modify per release, send from client to server
-
-#if (defined(_WIN32) && (defined(LOVE_ALL_ACCESS) || defined(_NOOPT) || defined(_DEBUG) || defined(RBX_TEST_BUILD))) || (defined(__APPLE__) && defined(__arm__)) || defined(__ANDROID__) || (defined(__APPLE__) && defined(__aarch64__)) || defined(RBX_PLATFORM_DURANGO)
-	// If we are Apple iOS, Android, or if we are Windows noopt/debug/test, use this fixed key:
-	// INTERNALiosapp, 2e427f51c4dab762fe9e3471c6cfa1650841723b
-	RBX::Network::securityKey = RBX::rot13("2r427s51p4qno762sr9r3471p6psn1650841723o");
-#elif defined(_WIN32)
-	//0.235.0pcplayeraskljfLUZF, sha1: 2d83a36443889941b170fe68cfe3cc6d718b1abb, then rot13 and put below
-	RBX::Network::securityKey = RBX::rot13("2q83n36443889941o170sr68psr3pp6q718o1noo");
-#elif defined(__APPLE__) && defined(__i386)
-	//0.235.0macplayeraskljfLUZF, sha1: a7377e56dedd0d8e0fecafbec93cf00f0b2edca1, then rot13 and put below
-	RBX::Network::securityKey = RBX::rot13("n7377r56qrqq0q8r0srpnsorp93ps00s0o2rqpn1");
-#else
-    #error "Unsupported platform"
-#endif
+	//0.1.0pcplayeraskljfLUZF, sha1: 47a6bdde2e0de37caf1126d36bf67100d0cb1414, then rot13 and put below
+	RBX::Network::securityKey = RBX::rot13("47n6oqqr2r0qr37pns1126q36os67100q0po1414");
 
 	RBX::Network::versionB += '7';
 	RBX::Network::versionB += (char)79;
