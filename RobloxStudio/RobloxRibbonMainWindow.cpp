@@ -1990,7 +1990,7 @@ void RobloxRibbonMainWindow::createAuthenticatedMenu()
 		return;
 
 	m_authenticatedMenu = ribbonBar()->addMenu(tr("Logged out"));
-	m_actionLogOut = m_authenticatedMenu->addAction(tr("Log out"));
+	m_actionLogOut = m_authenticatedMenu->addAction(tr("Log in"));
 
 	connect(m_actionLogOut, SIGNAL(triggered()), this, SLOT(handleLogOut()));
 }
@@ -2002,6 +2002,10 @@ void RobloxRibbonMainWindow::onAuthenticationChanged(bool authenticated) {
 
 	if (authenticated) {
 		username = RobloxUser::singleton().getUserName();
+		m_actionLogOut->setText("Log out");
+	}
+	else {
+		m_actionLogOut->setText("Log In");
 	}
 
 	updateUser(username);
@@ -2015,7 +2019,10 @@ void RobloxRibbonMainWindow::updateUser(std::string name) {
 }
 
 void RobloxRibbonMainWindow::handleLogOut() {
-	AuthenticationHelper::Instance().logOut();
+	if (RobloxUser::singleton().getUserName().length() == 0)
+		UpdateUIManager::Instance().getMainWindow().doLoginModal();
+	else
+		AuthenticationHelper::Instance().logOut();
 }
 
 void RobloxRibbonMainWindow::setTheme(Qtitan::RibbonStyle::Theme themeId)
