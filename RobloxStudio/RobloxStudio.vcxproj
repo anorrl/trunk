@@ -79,7 +79,7 @@
     <_ProjectFileVersion>11.0.50727.1</_ProjectFileVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>bin\$(Configuration)\</OutDir>
+    <OutDir>$(BUILD_PATH)\Studio\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Configuration)\</IntDir>
     <CustomBuildAfterTargets>_Moc</CustomBuildAfterTargets>
     <LinkIncremental>false</LinkIncremental>
@@ -99,7 +99,7 @@
     <TargetName>$(ProjectName)Beta</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>bin\$(Configuration)\</OutDir>
+    <OutDir>$(BUILD_PATH)\Studio\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <TargetName>$(ProjectName)Beta</TargetName>
@@ -145,32 +145,34 @@
     </Link>
     <PostBuildEvent>
       <Message>Copy Plugins</Message>
-      <Command>rmdir "$(ProjectDir)$(OutDir)imageformats"
-mkdir "$(ProjectDir)$(OutDir)imageformats"
-mkdir "$(ProjectDir)$(OutDir)imageformats\imageformats"
-copy /Y $(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\plugins\imageformats\qgif4.dll $(ProjectDir)$(OutDir)imageformats\imageformats
-copy /Y $(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\plugins\imageformats\qgif4.pdb $(ProjectDir)$(OutDir)imageformats\imageformats
-copy /Y $(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\plugins\imageformats\qjpeg4.dll $(ProjectDir)$(OutDir)imageformats\imageformats
-copy /Y $(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\plugins\imageformats\qjpeg4.pdb $(ProjectDir)$(OutDir)imageformats\imageformats
-copy /Y "$(SolutionDir)CSG\sgCore\sgCore.dll" $(ProjectDir)$(OutDir)
-copy /Y "$(SolutionDir)CSG\sgCore\sgCore.pdb" $(ProjectDir)$(OutDir)
-copy /Y "$(SolutionDir)QTitanRibbon\roblox_build\qtnribbon3.dll" $(ProjectDir)$(OutDir)
-copy /Y "$(SolutionDir)QTitanRibbon\roblox_build\qtnribbon3.pdb" $(ProjectDir)$(OutDir)
+      <Command>rmdir "$(OutDir)imageformats"
+mkdir "$(OutDir)imageformats"
+mkdir "$(OutDir)imageformats\imageformats"
 
-rmdir "$(ProjectDir)$(OutDir)BuiltInPlugins"
-mkdir "$(ProjectDir)$(OutDir)BuiltInPlugins"
-xcopy /E /Y "$(SolutionDir)BuiltInPlugins" "$(ProjectDir)$(OutDir)BuiltInPlugins\"
+copy /Y $(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\plugins\imageformats\qgif4.dll $(OutDir)imageformats\imageformats
+copy /Y $(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\plugins\imageformats\qjpeg4.dll $(OutDir)imageformats\imageformats
+copy /Y $(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\plugins\imageformats\qico4.dll $(OutDir)imageformats\imageformats
+copy /Y $(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\plugins\imageformats\qsvg4.dll $(OutDir)imageformats\imageformats
 
-if not exist "$(ProjectDir)$(OutDir)Log.dll" (
-echo placeholder &gt; "$(ProjectDir)$(OutDir)Log.dll"
+copy /Y "$(SolutionDir)CSG\sgCore\sgCore.dll" $(OutDir)
+copy /Y "$(SolutionDir)CSG\sgCore\sgCore.pdb" $(OutDir)
+copy /Y "$(SolutionDir)QTitanRibbon\roblox_build\qtnribbon3.dll"  $(OutDir)
+copy /Y "$(SolutionDir)QTitanRibbon\roblox_build\qtnribbon3.pdb" $(OutDir)
+
+rmdir "$(OutDir)BuiltInPlugins"
+mkdir "$(OutDir)BuiltInPlugins"
+xcopy /E /Y "$(SolutionDir)BuiltInPlugins" "$(OutDir)BuiltInPlugins\"
+
+if not exist "$(OutDir)Log.dll" (
+echo placeholder &gt; "$(OutDir)Log.dll"
 )
 
-if not exist "$(ProjectDir)$(OutDir)boost.dll" (
-echo placeholder &gt; "$(ProjectDir)$(OutDir)boost.dll"
+if not exist "$(OutDir)boost.dll" (
+echo placeholder &gt; "$(OutDir)boost.dll"
 )
 
-if not exist "$(ProjectDir)$(OutDir)boost.pdb" (
-echo placeholder &gt; "$(ProjectDir)$(OutDir)boost.pdb"
+if not exist "$(OutDir)boost.pdb" (
+echo placeholder &gt; "$(OutDir)boost.pdb"
 )
 
 "$(SolutionDir)buildshaders.bat"</Command>

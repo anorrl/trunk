@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--  DO NOT CHANGE THIS FILE, AS IT GETS DEPLOYED -->
 <Settings>
-  <BaseUrl>http://www.anorrl.com</BaseUrl>
-  <ContentFolder>..\..\..\content</ContentFolder>
+	<BaseUrl>https://www.anorrl.com</BaseUrl>
+	<ContentFolder>..\..\..\..\NewTrunk\content</ContentFolder>
 </Settings>
