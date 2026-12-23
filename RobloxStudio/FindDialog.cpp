@@ -908,9 +908,11 @@ void EmbeddedFindReplaceWidget::setVisible(bool visible)
 		if (m_pFindListener)
 		{
 			QString searchStr = m_pFindListener->hasSelection() ? m_pFindListener->getSelectedText() : FindReplaceProvider::instance().getSearchStr();
-
-			if (m_pFindComboBox->findText(searchStr) == -1)
+			int index = m_pFindComboBox->findText(searchStr);
+			if (index == -1)
 				m_pFindComboBox->addItem(searchStr);
+			else
+				m_pFindComboBox->setCurrentIndex(index);
 		}
 		m_pFindComboBox->setFocus();
 	}
