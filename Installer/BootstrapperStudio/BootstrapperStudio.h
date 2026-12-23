@@ -4,7 +4,7 @@
 #include "WindowsStudioInstallerSettings.h"
 #include "SharedLauncher.h"
 
-class BootstrapperQTStudio:
+class BootstrapperStudio:
 	public Bootstrapper
 {
 private:
@@ -25,10 +25,7 @@ private:
 	void unregisterFileTypes();
 	void unregisterFileTypes(HKEY ckey);
 
-	void deleteLegacyShortcuts();
-	bool hasLegacyStudioDesktopShortcut();
-
-	virtual std::string Type() { return "QTStudio"; };
+	virtual std::string Type() { return "Studio"; };
 	virtual std::string BinaryType() { return "WindowsStudio"; }
 	virtual void initialize();
 	virtual void createDialog();
@@ -41,7 +38,7 @@ private:
 	virtual const wchar_t *GetVersionFileName() const;
 	virtual const wchar_t *GetGuidName() const;
 	virtual std::wstring GetBootstrapperFileName() const;
-	virtual std::wstring GetRobloxAppFileName() const;
+	virtual std::wstring GetANORRLAppFileName() const;
 	virtual std::wstring GetProductCodeKey() const;
 	virtual const wchar_t* GetStartAppMutexName() const;
 	virtual const wchar_t* GetBootstrapperMutexName() const;
@@ -66,11 +63,11 @@ protected:
 	virtual bool DeleteEdgeRegistry() { return settings.GetValueDeleteEdgeRegistry(); }
 
 public:
-	BootstrapperQTStudio(HINSTANCE hInstance);
+	BootstrapperStudio(HINSTANCE hInstance);
 
 	virtual void RegisterEvent(const TCHAR *eventName);
 	virtual void FlushEvents();
 	virtual bool PerModeLoggingEnabled();
 
-	virtual void StartRobloxApp(bool fromInstall);
+	virtual void StartANORRLApp(bool fromInstall);
 };

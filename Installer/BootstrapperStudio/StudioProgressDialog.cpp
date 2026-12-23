@@ -1,6 +1,6 @@
 #include "StdAfx.h"
 #include "StudioProgressDialog.h"
-#include "BootstrapperQTStudio.h"
+#include "BootstrapperStudio.h"
 #include "shellapi.h"
 
 #include <commctrl.h>
@@ -198,8 +198,8 @@ HBITMAP CStudioProgressDialog::getDevLinkBitmap(bool hover)
 
 void CStudioProgressDialog::LaunchStudio()
 {
-	if (BootstrapperQTStudio* studio_bs = dynamic_cast<BootstrapperQTStudio*>(bs))
-		studio_bs->StartRobloxApp(false);
+	if (BootstrapperStudio* studio_bs = dynamic_cast<BootstrapperStudio*>(bs))
+		studio_bs->StartANORRLApp(false);
 }
 
 void CStudioProgressDialog::OpenDevelopPage()
@@ -207,8 +207,8 @@ void CStudioProgressDialog::OpenDevelopPage()
 	if (!bs)
 		return;
 
-	std::wstring url = format_string(_T("%S%s"), bs->BaseHost().c_str(), _T("/develop"));
-	if (url.find(_T("www.")) != 0 && url.find(_T("http:")) != 0) 
+	std::wstring url = format_string(_T("%S%s"), bs->BaseHost().c_str(), _T("/create"));
+	if (url.find(_T("anorrl.")) != 0 && url.find(_T("http:")) != 0) 
 	{
 		url = format_string(_T("http://%s"), url.c_str());
 	}
