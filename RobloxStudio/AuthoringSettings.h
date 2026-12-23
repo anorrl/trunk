@@ -9,7 +9,7 @@
 #include <QFont>
 #include <QDir>
 
-// Roblox Headers
+// ANORRL Headers
 #include "v8datamodel/GlobalSettings.h"
 #include "v8datamodel/ChangeHistory.h"
 #include "ReflectionMetadata.h"
@@ -31,7 +31,6 @@ public:
 	
     AuthoringSettings(void);
     void configureBasedOnFastFlags();
-	void setDoSettingsChangedGAEvents(bool);
 	
 	typedef enum { 
 		Game, 
@@ -91,6 +90,7 @@ public:
     int     maximumOutputLines;
     int     renderThrottlePercentage;
 	bool    clearOutputOnStart;
+	bool    showScriptsWarningFromToolbox;
     
     // Device Deployment
     int deploymentPairingCode;
@@ -227,12 +227,14 @@ public:
 	bool getDragMutliplePartsAsSinglePart() const;
 	void setDragMutliplePartsAsSinglePart(bool state);
 
+	bool getShowScriptsWarningFromToolbox() const { return showScriptsWarningFromToolbox; }
+	void setShowScriptsWarningFromToolbox(bool value);
+
 private:
 	void persistPluginsDir();
 	UIStyle uiStyle;
 	TestServerAudioBehavior testServerAudioBehavior;
 	bool dragMultiPartsAsSinglePart;
-	bool doSettingsChangedGAEvents;
 
 protected:
 	void onPropertyChanged(const RBX::Reflection::PropertyDescriptor& pDescriptor);

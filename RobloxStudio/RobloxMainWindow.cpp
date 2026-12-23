@@ -470,7 +470,6 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 				++iter;
 			}
 
-			AuthoringSettings::singleton().setDoSettingsChangedGAEvents(true);
 		}
 
 		//check for crash
@@ -1798,9 +1797,6 @@ void RobloxMainWindow::closeEvent(QCloseEvent* evt)
         evt->ignore();
         return;
     }
-
-	if (FFlag::StudioSettingsGAEnabled)
-		AuthoringSettings::singleton().setDoSettingsChangedGAEvents(false);
 
     Studio::Intellesense::singleton().deactivate();
 

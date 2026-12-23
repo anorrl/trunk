@@ -26,26 +26,26 @@
 #include "v8datamodel/Decal.h"
 #include "v8datamodel/Visit.h"
 #include "v8datamodel/GameBasicSettings.h"
-#include "V8DataModel/PartOperationAsset.h"
+#include "v8datamodel/PartOperationAsset.h"
 #include "v8datamodel/PlayerGui.h"
 #include "v8datamodel/VehicleSeat.h"
 #include "v8datamodel/KeyframeSequence.h"
 #include "v8datamodel/KeyframeSequenceProvider.h"
-#include "V8DataModel/NonReplicatedCSGDictionaryService.h"
+#include "v8datamodel/NonReplicatedCSGDictionaryService.h"
 #include "v8tree/Instance.h"
 #include "v8tree/Service.h"
 #include "v8xml/XmlSerializer.h"
 #include "v8xml/Serializer.h"
 #include "v8xml/SerializerBinary.h"
 #include "v8xml/WebParser.h"
-#include "Network/Players.h"
-#include "Network/api.h"
+#include "network/Players.h"
+#include "network/api.h"
 #include "script/script.h"
 #include "util/FileSystem.h"
 #include "util/HttpAsync.h"
 
 // Roblox Studio Headers
-#include "RbxContent.h"
+#include "RBXContent.h"
 #include "RobloxMainWindow.h"
 #include "RobloxPluginHost.h"
 #include "RobloxToolBox.h"
@@ -62,8 +62,8 @@
 #include "WebDialog.h"
 #include "CommonInsertWidget.h"
 #include "RobloxView.h"
+#include "AuthoringSettings.h"
 
-#include "Util/RobloxGoogleAnalytics.h"
 #include "QtUtilities.h"
 
 // Publish Selection to Roblox
@@ -71,10 +71,10 @@ bool RbxWorkspace::isScriptAssetUploadEnabled = true;
 bool RbxWorkspace::isAnimationAssetUploadEnabled = true;
 bool RbxWorkspace::isImageModelAssetUploadEnabled = false;
 
-FASTFLAG(GoogleAnalyticsTrackingEnabled)
 FASTFLAG(StudioCSGAssets)
+FASTFLAG(StudioCSGAssetsUploadOnPublish)
 
-FASTFLAGVARIABLE(StudioEnableGameAnimationsTab, false)
+FASTFLAGVARIABLE(StudioEnableGameAnimationsTab, true)
 FASTFLAGVARIABLE(StudioRecordToolboxInsert, true)
 FASTFLAGVARIABLE(StudioRemoveInsertEvent, false)
 FASTFLAGVARIABLE(StudioExposeSessionID, true)
@@ -124,7 +124,7 @@ bool RbxWorkspace::SaveUrl(const QString &saveUrl)
 			RBX::Visit* visit = RBX::ServiceProvider::create<RBX::Visit>(m_pDataModel);
 			visit->setUploadUrl(urlStr);  // Set the upload URL so that future publishes go to here as well.
 
-			if (FFlag::StudioCSGAssets)
+			if (FFlag::StudioCSGAssets && FFlag::StudioCSGAssetsUploadOnPublish)
 				RBX::PartOperationAsset::publishAll(m_pDataModel);
 
 			m_pDataModel->save(RBX::ContentId(urlStr));
@@ -166,12 +166,6 @@ bool RbxWorkspace::SaveUrl(const QString &saveUrl)
 	catch (std::exception&)
 	{
 		RobloxMainWindow::sendCounterEvent("QTStudioPublishSaveUrlFailure", false);
-
-        if (FFlag::GoogleAnalyticsTrackingEnabled)
-		{
-			RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ERROR, "StudioPushSaveUrlFailure");
-		}
-
 		return false;
 	}
 }
@@ -201,12 +195,6 @@ bool RbxWorkspace::Save()
 	catch (std::exception&)
 	{
 		RobloxMainWindow::sendCounterEvent("QTStudioPublishSaveFailure", false);
-
-        if (FFlag::GoogleAnalyticsTrackingEnabled)
-		{
-			RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ERROR, "StudioPublishSaveFailure");
-		}
-
 		return false;
 	}
 }
@@ -340,12 +328,6 @@ QObject* RbxWorkspace::WriteSelection()
 	catch (std::exception &e) 
 	{
 		RobloxMainWindow::sendCounterEvent("QTStudioPublishSelectionFailure", false);
-
-        if (FFlag::GoogleAnalyticsTrackingEnabled)
-		{
-			RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ERROR, "StudioPublishSelectionFailure");
-		}
-
 		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, e.what());
 		return NULL;
 	}	
@@ -380,11 +362,6 @@ std::auto_ptr<XmlElement> RbxWorkspace::writeSelectionToXml()
 	return root;
 }
 
-QString RbxWorkspace::GetStudioSessionID()
-{
-	return QString(FFlag::StudioExposeSessionID ? RBX::RobloxGoogleAnalytics::getSessionId().c_str() : "");
-}
-
 bool RbxWorkspace::Insert(const QString& urlQStr)
 {	
 	try
@@ -397,20 +374,6 @@ bool RbxWorkspace::Insert(const QString& urlQStr)
 		
 		bool success = RBX::Http::trustCheck(url);
 		std::string urlString = urlQStr.toStdString();
-				
-        if (FFlag::GoogleAnalyticsTrackingEnabled)
-        {
-            // Get the assetID from the url and use it as the event label.
-            QString url(urlString.c_str());
-            QStringList urlSplit = url.split("?id=");
-            if (!urlSplit.empty())
-            {
-                QString assetID = urlSplit.last();
-				if (!FFlag::StudioRemoveInsertEvent)
-					RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "Insert", assetID.toStdString().c_str());
-				RobloxMainWindow::get(this)->m_inserts.increment();
-            }
-        }
 
 		insert(RBX::ContentId(urlString), false);
 
@@ -422,6 +385,17 @@ bool RbxWorkspace::Insert(const QString& urlQStr)
 		return false;
 	}
 	return true;
+}
+
+static void findScripts(RBX::Instance* instance, std::vector<weak_ptr<RBX::BaseScript> >& scripts)
+{
+	if (RBX::BaseScript* part = RBX::Instance::fastDynamicCast<RBX::BaseScript>(instance)) {
+		scripts.push_back(shared_from(part));
+	}
+
+	for (size_t i = 0; i < instance->numChildren(); i++) {
+		findScripts(instance->getChild(i), scripts);
+	}
 }
 
 // InsertInto:	TREE_VIEW, SUPPRESS_PROMPTS
@@ -468,6 +442,38 @@ void RbxWorkspace::insert(RBX::Instances& instances, bool insertInto)
 					promptMode = RBX::PUT_TOOL_IN_STARTERPACK;
 			}
 		}
+
+		if (AuthoringSettings::singleton().showScriptsWarningFromToolbox) {
+			std::vector<weak_ptr<RBX::BaseScript>> scripts;
+			for (size_t i = 0; i < instances.size(); ++i)
+				findScripts(instances[i].get(), scripts);
+
+			if (scripts.size() > 0) {
+				QMessageBox msgBox;
+				msgBox.setWindowTitle("Toolbox");
+				msgBox.setText(QString::fromStdString(RBX::format("This model includes %i script(s).", scripts.size())));
+				msgBox.setInformativeText("Please review the scripts to prevent unwanted changes to your game. You can disable scripts by toggling in Properties.\n\nYou can turn this off in settings.");
+				msgBox.setIcon(QMessageBox::Question);
+				msgBox.setStandardButtons(QMessageBox::Cancel | QMessageBox::Ok);
+
+				/*QCheckBox* checkBox = new QCheckBox("Don't show this again.");
+				QGridLayout* layout = qobject_cast<QGridLayout*>(msgBox.layout());
+				if (layout)
+					layout->addWidget(checkBox, 2, 1);
+				msgBox.layout()->activate();
+				msgBox.adjustSize();
+
+				int result = msgBox.exec();
+				bool isChecked = checkBox->isChecked();*/
+
+				if (msgBox.exec() == QMessageBox::Cancel)
+					return;
+
+				//AuthoringSettings::singleton().setShowScriptsWarningFromToolbox(!isChecked);
+			}
+		}
+
+
 	}
 	
 	// Now lock the datamodel (after MessageBox)
@@ -609,7 +615,7 @@ bool RbxWorkspace::StartDrag(const QString& urlQStr)
 			QPixmap pixMap(1, 1);
 			pDrag->setPixmap(pixMap);
 			
-#ifdef Q_WS_MAC
+#ifdef Q_OS_MAC
 			pDrag->exec();	
 #else
 			pDrag->exec(Qt::CopyAction);

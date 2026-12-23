@@ -13,7 +13,7 @@
 #include "v8datamodel/Camera.h"
 #include "tool/ToolsArrow.h"
 #include "tool/AdvRunDragger.h"
-#include "AppDraw/Draw.h"
+#include "appdraw/Draw.h"
 #include "script/script.h"
 
 // Roblox Studio Headers
@@ -23,12 +23,9 @@
 #include "QDirBoundProp.h"
 #include "MobileDevelopmentDeployer.h"
 
-#include "util/RobloxGoogleAnalytics.h"
-
 FASTFLAG(LuaDebugger)
 FASTFLAG(LuaDebuggerBreakOnError)
 
-FASTFLAG(StudioSettingsGAEnabled)
 FASTFLAG(StudioUseDraggerGrid)
 
 RBX_REGISTER_CLASS(AuthoringSettings);
@@ -81,6 +78,7 @@ RBX::Reflection::EnumPropDescriptor<AuthoringSettings,AuthoringSettings::OutputL
 RBX::Reflection::BoundProp<int> prop_RenderThrottlePercentage("Render Throttle Percentage", "General", &AuthoringSettings::renderThrottlePercentage);
 RBX::Reflection::EnumPropDescriptor<AuthoringSettings, AuthoringSettings::UIStyle> prop_UIStyle("UI Style", "General", &AuthoringSettings::getUIStyle, &AuthoringSettings::setUIStyle);
 RBX::Reflection::BoundProp<bool> prop_ClearOuputOnStart("Clear Output On Start", "General", &AuthoringSettings::clearOutputOnStart);
+RBX::Reflection::PropDescriptor<AuthoringSettings, bool> prop_showScriptWarning("Show Script Warning from Toolbox", "General", &AuthoringSettings::getShowScriptsWarningFromToolbox, &AuthoringSettings::setShowScriptsWarningFromToolbox);
 
 // Directories
 RBX::Reflection::BoundProp<QDir> prop_DefaultScriptFileDir("DefaultScriptFileDir", "Directories", &AuthoringSettings::defaultScriptFileDir);
@@ -200,11 +198,19 @@ namespace RBX {
 AuthoringSettings::AuthoringSettings()
 	:showDeprecated(false)
 	,permissionLevelShown(Game)
-	,defaultScriptFileDir(QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation) + "/ANORRL/Scripts")
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 0, 0))
+	,defaultScriptFileDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + "/ANORRL/Scripts")
     ,pluginsDir(AppSettings::instance().tempLocation() + "/Plugins")
 	,modelPluginsDir(AppSettings::instance().tempLocation() + "/InstalledPlugins")
 	,coreScriptsDir(AppSettings::instance().tempLocation() + "/CoreScriptOverrides")
-	,recentSavesDir(QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation) + "/ANORRL/RecentSaves")
+	,recentSavesDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + "/ANORRL/RecentSaves")
+#else
+	, defaultScriptFileDir(QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation) + "/ANORRL/Scripts")
+	, pluginsDir(AppSettings::instance().tempLocation() + "/Plugins")
+	, modelPluginsDir(AppSettings::instance().tempLocation() + "/InstalledPlugins")
+	, coreScriptsDir(AppSettings::instance().tempLocation() + "/CoreScriptOverrides")
+	, recentSavesDir(QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation) + "/ANORRL/RecentSaves")
+#endif
 	,overrideCoreScripts(false)
     ,basicObjectsDisplayMode(Vertical)
     ,maximumOutputLines(5000)
@@ -212,9 +218,9 @@ AuthoringSettings::AuthoringSettings()
     ,renderThrottlePercentage(75)
 	,alwaysSaveScriptChangesWhileRunning(false)
 	,clearOutputOnStart(true)
-	,doSettingsChangedGAEvents(false)
-    // Script Editor
-#ifdef Q_WS_WIN32
+	,showScriptsWarningFromToolbox(true)
+	// Script Editor
+#ifdef Q_OS_WIN32
     ,editorFont("Courier New",10)
 #else
     ,editorFont("Courier New",14)
@@ -245,7 +251,11 @@ AuthoringSettings::AuthoringSettings()
     // AutoSave
     , autoSaveEnabled(true)
     , autoSaveMinutesInterval(5)
-    , autoSaveDir(QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation) + "/ANORRL/AutoSaves")
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 0, 0))
+    , autoSaveDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + "/ANORRL/AutoSaves")
+#else
+	, autoSaveDir(QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation) + "/ANORRL/AutoSaves")
+#endif
     // Advanced
     , diagnosticsBarEnabled(false)
 	, intellisenseEnabled(true)
@@ -281,20 +291,7 @@ void AuthoringSettings::configureBasedOnFastFlags()
 
 void AuthoringSettings::onPropertyChanged(const RBX::Reflection::PropertyDescriptor& pDescriptor)
 {
-	if (FFlag::StudioSettingsGAEnabled && doSettingsChangedGAEvents)
-	{
-		std::string description = pDescriptor.name.str;
-		description += " On Edit";
-		std::string valueString = pDescriptor.getStringValue(this);
-		RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_STUDIO_SETTINGS, description.c_str(), valueString.c_str());
-	}
-
 	Instance::onPropertyChanged(pDescriptor);
-}
-
-void AuthoringSettings::setDoSettingsChangedGAEvents(bool value)
-{
-	doSettingsChangedGAEvents = value;
 }
 
 void AuthoringSettings::setRuntimeUndoBehavior( RBX::ChangeHistoryService::RuntimeUndoBehavior value )
@@ -520,4 +517,10 @@ void AuthoringSettings::setDragMutliplePartsAsSinglePart(bool state)
 { 
 	dragMultiPartsAsSinglePart = state;
 	RBX::AdvRunDragger::dragMultiPartsAsSinglePart = state; 
+}
+
+void AuthoringSettings::setShowScriptsWarningFromToolbox(bool state)
+{
+	showScriptsWarningFromToolbox = state;
+	raiseChanged(prop_showScriptWarning);
 }
