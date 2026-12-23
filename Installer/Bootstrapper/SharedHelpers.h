@@ -67,32 +67,22 @@ private:
 #define LLOG_ENTRY3(logger, msg, a1, a2, a3) logger.write_logentry(msg, reinterpret_cast<const void*>(a1), reinterpret_cast<const void*>(a2), reinterpret_cast<const void*>(a3))
 #define LLOG_ENTRY4(logger, msg, a1, a2, a3, a4) logger.write_logentry(msg, reinterpret_cast<const void*>(a1), reinterpret_cast<const void*>(a2), reinterpret_cast<const void*>(a3), reinterpret_cast<const void*>(a4))
 
-#define FIREFOXREGKEY               "@nsroblox.roblox.com/launcher"
-#define FIREFOXREGKEY64             "@nsroblox.roblox.com/launcher64"
+#define FIREFOXREGKEY               "@nsanorrl.anorrl.com/launcher"
+#define FIREFOXREGKEY64             "@nsanorrl.anorrl.com/launcher64"
 
-#define PLAYERLINKNAME_CUR          "ROBLOX Player"
-#define PLAYERLINKNAMELEGACY        "Play Roblox"
+#define PLAYERLINKNAME_CUR          "ANORRL Player"
 
-// MFC Studio names
-#define STUDIOEXENAME               "RobloxStudio.exe"
-#define STUDIOBOOTSTAPPERNAME       "RobloxStudioLauncher.exe"
-#define STUDIOLINKNAMELEGACY        "Roblox Studio"    // wrong case
-
-// QT Studio names
-#define STUDIOQTEXENAME             "RobloxStudioBeta.exe"
-#define STUDIOBOOTSTAPPERNAMEBETA   "RobloxStudioLauncherBeta.exe"
-#define STUDIOQTLINKNAME_CUR        "ROBLOX Studio"
-#define STUDIOQTLINKNAME            "ROBLOX Studio Beta"
-#define STUDIOQTLINKNAME20          "ROBLOX Studio 2.0"
-#define STUDIOQTLINKNAME20BETA      "ROBLOX Studio 2.0 Beta"
-#define STUDIOQTLINKNAME2013        "ROBLOX Studio 2013"
+// Studio names
+#define STUDIOEXENAME             "ANORRLStudioBeta.exe"
+#define STUDIOBOOTSTAPPERNAMEBETA "ANORRLStudioLauncherBeta.exe"
+#define STUDIOLINKNAME_CUR        "ANORRL Studio"
 
 // Player names
-#define  PLAYEREXENAME				"RobloxPlayerBeta.exe"
+#define  PLAYEREXENAME				"ANORRLPlayerBeta.exe"
 
-// Version URL string names (setup.roblox.com/XXX) - replace XXX with these values to get the most recent version
+// Version URL string names (setup.anorrl.com/XXX) - replace XXX with these values to get the most recent version
 // Unfortunately these have to be defined globally so Player knows how to find the latest version of Studio to download
-#define VERSIONGUIDNAMESTUDIO       "versionQTStudio"
+#define VERSIONGUIDNAMESTUDIO       "versionStudio"
 #define VERSIONGUIDNAMERCC			"NOVERSION"
 #define VERSIONGUIDNAMEPLAYER		"version"
 
@@ -114,25 +104,21 @@ void copyFile(simple_logger<wchar_t> &logger, const TCHAR* srcFile, const TCHAR*
 void setCurrentVersion(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR* componentCode, const TCHAR* version, const TCHAR* baseUrl);
 void getCurrentVersion(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR* componentCode, TCHAR* version, int vBufSize, TCHAR* baseUrl, int uBaseSize);
 void deleteCurVersionKeys(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR *component);
+
 std::wstring getPlayerCode();
 std::wstring getStudioCode();
-std::wstring getQTStudioCode();
 std::wstring getPlayerInstallKey();
 std::wstring getStudioInstallKey();
-std::wstring getQTStudioInstallKey();
 
 std::wstring getPlayerProtocolScheme(const std::string& baseUrl);
-std::wstring getQTStudioProtocolScheme(const std::string& baseUrl);
-	
+std::wstring getStudioProtocolScheme(const std::string& baseUrl);
+
 std::wstring getStudioRegistrySubPath();
 std::wstring getStudioRegistryPath();
-std::wstring getQTStudioRegistrySubPath();
-std::wstring getQTStudioRegistryPath();
 
-
-void createRobloxShortcut(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR *linkFileName, const TCHAR *exePath, const TCHAR *args, bool desktop, bool forceCreate);
-void updateExistingRobloxShortcuts(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR *folder, const TCHAR *exeName, const TCHAR *exeFolderPath, const TCHAR *baseFolderPath);
-std::wstring getRobloxProgramsFolder(simple_logger<wchar_t> &logger, bool isPerUser);
+void createANORRLShortcut(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR *linkFileName, const TCHAR *exePath, const TCHAR *args, bool desktop, bool forceCreate);
+void updateExistingANORRLShortcuts(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR *folder, const TCHAR *exeName, const TCHAR *exeFolderPath, const TCHAR *baseFolderPath);
+std::wstring getANORRLProgramsFolder(simple_logger<wchar_t> &logger, bool isPerUser);
 std::wstring getDektopShortcutPath(simple_logger<wchar_t> &logger, const TCHAR *shortcutName);
 bool hasDesktopShortcut(simple_logger<wchar_t> &logger, const TCHAR *shortcutName);
 bool hasProgramShortcut(simple_logger<wchar_t> &logger,  bool isPerUser, const TCHAR *shortcutName);

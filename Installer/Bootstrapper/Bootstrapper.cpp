@@ -12,7 +12,7 @@
 #include "atlpath.h"
 #include "atlsync.h"
 #include "format_string.h"
-#include "ShutdownRobloxApp.h"
+#include "ShutdownANORRLApp.h"
 #include "shellapi.h"
 #include "ShutdownDialog.h"
 #include "MD5Hasher.h"
@@ -38,7 +38,6 @@
 #include "CookiesEngine.h"
 #include "SharedHelpers.h"
 #include "HttpTools.h"
-#include "GoogleAnalyticsHelper.h"
 
 #include <rapidjson/document.h>
 #include <rapidjson/writer.h>
@@ -106,7 +105,7 @@ public:
 					{
 						LLOG_ENTRY(bootstrapper->logger, "CSimpleModule::WinMain Waiting for bootstrapper to finish in silent mode");
 						bool result = bootstrapper->WaitForCompletion();
-						LLOG_ENTRY1(bootstrapper->logger, "CSimpleModule::WinMain - robloxReady, wait timeout = %d", result);
+						LLOG_ENTRY1(bootstrapper->logger, "CSimpleModule::WinMain - anorrlReady, wait timeout = %d", result);
 					}
 					else
 					{
@@ -180,7 +179,7 @@ public:
 				else
 				{
 					CString message;
-					message.Format(_T("An error occured and Roblox cannot continue.\n\n%S"), e.what());
+					message.Format(_T("An error occured and ANORRL cannot continue.\n\n%S"), e.what());
 					::MessageBox(NULL, message, _T("Error"), MB_OK | MB_ICONEXCLAMATION);
 				}
 				result = -1;
@@ -299,7 +298,7 @@ Bootstrapper::Bootstrapper(HINSTANCE hInstance)
 :hInstance(hInstance),
 dialog(CMainDialog::Create(hInstance)),
 mainThreadId(::GetCurrentThreadId()),
-robloxAppArgs(_T("-browser")),	// By default start RobloxApp.exe as a web browser
+anorrlAppArgs(_T("-browser")),	// By default start ANORRLApp.exe as a web browser
 force(false),
 isUninstall(false),
 isNop(false),
@@ -320,7 +319,7 @@ exitCode(0),
 fullCheck(false),
 silentMode(false),
 dontStartApp(false),
-robloxReady(FALSE, FALSE, NULL, NULL),
+anorrlReady(FALSE, FALSE, NULL, NULL),
 noRun(false),
 waitOnStart(true),
 launchedAppHwnd(NULL),
@@ -502,20 +501,6 @@ void Bootstrapper::reportFinishingHelper(const char* category, const char* resul
 	influxDb.addPoint("Result", result);
 	influxDb.addPoint("Duration", GetElapsedTime() / 1000.0f); // report duration in seconds
 	ReportToInfluxDb(InfluxDbReportHundredthsPercentage(), influxDb.getJsonStringForPosting("BootstrapperDuration"), true);
-
-	// log client failure by cdn
-	if (result != "Success" && Type() == "Client")
-	{
-		std::string installUrl;
-		if (UseNewCdn())
-			installUrl = HttpTools::getCdnHost(this);
-		if (installUrl.empty())
-			installUrl = HttpTools::getPrimaryCdnHost(this);
-
-		std::string action(category);
-		action += result;
-		GoogleAnalyticsHelper::trackEvent(logger, GA_CATEGORY_NAME, action.c_str(), installUrl.empty() ? installHost.c_str() : installUrl.c_str());
-	}
 }
 
 void Bootstrapper::ReportFinishing(const char* result) {
@@ -712,8 +697,8 @@ void Bootstrapper::initialize()
 
 		if (CookiesEngine::getCookiesFilePath().empty())
 		{
-			std::wstring dir = FileSystem::getSpecialFolder(FileSystem::RobloxUserApplicationDataLow, true, NULL, NULL);
-			// lets make sure that we have roblox dir at this point
+			std::wstring dir = FileSystem::getSpecialFolder(FileSystem::ANORRLUserApplicationDataLow, true, NULL, NULL);
+			// lets make sure that we have anorrl dir at this point
 			try 
 			{
 				createDirectory(dir.c_str());
@@ -755,7 +740,7 @@ void Bootstrapper::postData(std::fstream &data)
 	std::string v = vi.GetFileVersionAsDotString();
 
 	std::string url = format_string("/Error/InstallLog.ashx?version=%s&stage=%02d&guid=%d", v.c_str(), stage, reportStatGuid);
-	HttpTools::httpPost(this, GetUseDataDomain() ? ReplaceTopSubdomain(baseHost, "data") : baseHost, url, data, "text/plain", result, true, boost::bind(&Bootstrapper::dummyProgress, _1, _2));
+	HttpTools::httpPost(this, baseHost, url, data, "text/plain", result, true, boost::bind(&Bootstrapper::dummyProgress, _1, _2));
 	result << (char)0;
 	LOG_ENTRY1("Uploading log file result: %s", result.str());
 }
@@ -807,7 +792,7 @@ void Bootstrapper::postLogFile(bool uploadApp)
 					std::wstring file = simple_logger<wchar_t>::get_tmp_path() + std::wstring(files[0].cFileName);
 					{
 						std::fstream data(file.c_str(), std::ios_base::app);
-						data << "Info: RobloxAppLog" << "\n";
+						data << "Info: ANORRLAppLog" << "\n";
 						data << corrID << ": " << reportStatGuid << "\n";
 						data.flush();
 					}
@@ -859,13 +844,13 @@ void Bootstrapper::parseCmdLine()
 				std::wstring argName = argList[i].substr(0, separatorPos);
 				std::transform(argName.begin(), argName.end(), argName.begin(), tolower);
 				std::wstring argValue = argList[i].substr(separatorPos + 1, std::wstring::npos);
-				argMap.insert(std::make_pair<std::wstring, std::wstring>(argName, argValue));
+				argMap.insert(std::make_pair(argName, argValue));
 			}
 			else
 			{
 				std::wstring argName = argList[i];
 				std::transform(argName.begin(), argName.end(), argName.begin(), tolower);
-				argMap.insert(std::make_pair<std::wstring, std::wstring>(argName, _T("")));
+				argMap.insert(std::make_pair(argName, _T("")));
 			}
 		}
 
@@ -912,7 +897,7 @@ void Bootstrapper::parseCmdLine()
 		{
 			LOG_ENTRY("option: ide");
 			windowDelay = 1;
-            robloxAppArgs = convert_s2w(SharedLauncher::IDEArgument);
+            anorrlAppArgs = convert_s2w(SharedLauncher::IDEArgument);
 			if (i+1 < __argc && __targv[i+1][0]!='-')
 			{
 				++i;
@@ -922,11 +907,11 @@ void Bootstrapper::parseCmdLine()
 				HANDLE hFile = ::FindFirstFile(__targv[i], &FileInformation);
 				if (hFile != INVALID_HANDLE_VALUE)
 				{
-					robloxAppArgs += _T(" ");
-					robloxAppArgs += convert_s2w(SharedLauncher::FileLocationArgument);
-					robloxAppArgs += _T(" \"");
-					robloxAppArgs += __targv[i];
-					robloxAppArgs += _T("\"");
+					anorrlAppArgs += _T(" ");
+					anorrlAppArgs += convert_s2w(SharedLauncher::FileLocationArgument);
+					anorrlAppArgs += _T(" \"");
+					anorrlAppArgs += __targv[i];
+					anorrlAppArgs += _T("\"");
 				}
 			}
 		}
@@ -957,28 +942,28 @@ void Bootstrapper::parseCmdLine()
 		{
 			LOG_ENTRY("option: browser");
 			windowDelay = 1;
-			robloxAppArgs = _T("-browser");
+			anorrlAppArgs = _T("-browser");
 		}
 		else if (CAtlModule::WordCmpI(arg1, _T("-uninstall"))==0)
 		{
 			LOG_ENTRY("option: Uninstall");
 			isUninstall = true;
-			robloxAppArgs = _T("");
+			anorrlAppArgs = _T("");
 		}
 		else if (CAtlModule::WordCmpI(arg1, _T("-install"))==0)
 		{
 			LOG_ENTRY("option: Install");
 			requestedInstall = true;
-			// Just update/install roblox, but don't run it
-			robloxAppArgs = _T("");
+			// Just update/install anorrl, but don't run it
+			anorrlAppArgs = _T("");
 			windowDelay = 10;
 		}
 		else if(CAtlModule::WordCmpI(arg1, _T("-failIfNotUpToDate"))==0)
 		{
 			LOG_ENTRY("option: FailIfNotUpToDate");
-			//Just check roblox version number, and return "success (0)" if it is up to date
+			//Just check anorrl version number, and return "success (0)" if it is up to date
 			isFailIfNotUpToDate = true;
-			robloxAppArgs = _T("");
+			anorrlAppArgs = _T("");
 			windowDelay = 10;
 		}
 		else if (CAtlModule::WordCmpI(arg1, _T("-force"))==0)
@@ -994,14 +979,14 @@ void Bootstrapper::parseCmdLine()
 		else if (CAtlModule::WordCmpI(arg1, _T("-prePlay"))==0)
 		{
 			LOG_ENTRY("option: prePlay");
-			robloxAppArgs = _T("-nop");
+			anorrlAppArgs = _T("-nop");
 			isNop = true;
 		}
 		else if (!ProcessArg(__targv, i, __argc))
         {
-            if ( !robloxAppArgs.empty() )
-			    robloxAppArgs += _T(" ");
-            robloxAppArgs += arg1;
+            if ( !anorrlAppArgs.empty() )
+			    anorrlAppArgs += _T(" ");
+            anorrlAppArgs += arg1;
 		}
 	}
 }
@@ -1062,7 +1047,7 @@ boost::shared_ptr<Bootstrapper> Bootstrapper::Create(HINSTANCE hInstance, Bootst
 			CTimedMutexLock l1(m1);
 			if (l1.Lock(1) == WAIT_TIMEOUT)
 			{
-				LLOG_ENTRY(result->logger, "No bg update, Roblox App is running");
+				LLOG_ENTRY(result->logger, "No bg update, ANORRL App is running");
 				return result;
 			}
 
@@ -1080,7 +1065,6 @@ boost::shared_ptr<Bootstrapper> Bootstrapper::Create(HINSTANCE hInstance, Bootst
 		else 
 		{
 			result->LoadSettings();
-			result->SetupGoogleAnalytics();
 			result->SetupInfluxDb();
 
 		}
@@ -1188,8 +1172,8 @@ void Bootstrapper::RegisterUninstall(const TCHAR *productName)
 
 	std::wstring uninstallString = format_string(_T("\"%s%s\" -uninstall%s"), programDirectory().c_str(), GetBootstrapperFileName().c_str(), perUser ? _T("") : _T(" -alluser"));
 	throwHRESULT (keyProductCode.SetStringValue(_T("UninstallString"), uninstallString.c_str(), REG_EXPAND_SZ), "Failed to set UninstallString key");
-	throwHRESULT (keyProductCode.SetStringValue(_T("Publisher"), _T("ROBLOX Corporation")), "Failed to set Publisher key");
-	throwHRESULT (keyProductCode.SetStringValue(_T("URLInfoAbout"), _T("http://www.roblox.com")), "Failed to set URLInfoAbout key");
+	throwHRESULT (keyProductCode.SetStringValue(_T("Publisher"), _T("kuro.remover")), "Failed to set Publisher key");
+	throwHRESULT (keyProductCode.SetStringValue(_T("URLInfoAbout"), _T("http://www.anorrl.com")), "Failed to set URLInfoAbout key");
 	throwHRESULT (keyProductCode.SetStringValue(_T("Comments"), convert_s2w(installVersion).c_str()), "Failed to set Comments key");
 	throwHRESULT (keyProductCode.SetStringValue(_T("InstallLocation"), programDirectory().c_str()), "Failed to set InstallLocation key");
 	throwHRESULT (keyProductCode.SetDWORDValue(_T("NoModify"), 1), "Failed to set NoModify key");
@@ -1235,7 +1219,7 @@ void Bootstrapper::RegisterProtocolHandler(const std::wstring& protocolScheme, c
 
 	// register the protocol handler scheme
 	CRegKey key = CreateKey(isPerUser() ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE, (_T("SOFTWARE\\Classes\\") + protocolScheme).c_str());
-	throwHRESULT(key.SetStringValue(_T(""), _T("URL: Roblox Protocol")), format_string("failed to set value for protocol"));
+	throwHRESULT(key.SetStringValue(_T(""), _T("URL: ANORRL Protocol")), format_string("failed to set value for protocol"));
 	throwHRESULT(key.SetStringValue(_T("URL Protocol"), _T("")), format_string("failed to set value for protocol"));
 
 	CreateKey(key, _T("DefaultIcon"), exePath.c_str());
@@ -1295,7 +1279,7 @@ void Bootstrapper::validateAndFixChromeState()
 		if (iter->name.IsString())
 		{
 			std::string name = iter->name.GetString();
-			if (name.find("roblox") != std::string::npos)
+			if (name.find("anorrl") != std::string::npos)
 			{
 				if (iter->value.GetBool())
 					found = true;
@@ -1304,10 +1288,6 @@ void Bootstrapper::validateAndFixChromeState()
 			}
 		}
 	}
-
-
-	if (found && GetLogChromeProtocolFix())
-		GoogleAnalyticsHelper::trackEvent(logger, GA_CATEGORY_NAME, "ChromeProtocolHandler", "Blocked");
 
 	// try detect chrome and prompt shutdown if detected
 	bool terminate = false;
@@ -1359,15 +1339,12 @@ void Bootstrapper::validateAndFixChromeState()
 			if (retried)
 			{
 				int res = dialog->MessageBox(
-					_T("Roblox might not launch correctly if Chrome is open or running in the background during installation.\n\n")
+					_T("ANORRL might not launch correctly if Chrome is open or running in the background during installation.\n\n")
 					_T("Automatically shutdown all instances of Chrome and continue?"), _T("Warning"), MB_YESNOCANCEL);
 
 				if (res == IDYES)
 				{
 					terminate = true;
-
-					if (GetLogChromeProtocolFix())
-						GoogleAnalyticsHelper::trackEvent(logger, GA_CATEGORY_NAME, "ChromeProtocolHandler", "AutoTerminate");
 				}
 				else if (res == IDNO)
 				{
@@ -1376,8 +1353,6 @@ void Bootstrapper::validateAndFixChromeState()
 				}
 				else if (res == IDCANCEL)
 				{
-					if (GetLogChromeProtocolFix())
-						GoogleAnalyticsHelper::trackEvent(logger, GA_CATEGORY_NAME, "ChromeProtocolHandler", "BlockedAndCanceled");
 					break;
 				}
 			}
@@ -1552,9 +1527,6 @@ void Bootstrapper::DoDeployComponents(const std::vector<std::pair<std::wstring, 
 
 		if (Type() == "Client")
 		{
-			GoogleAnalyticsHelper::trackUserTiming(logger, GA_CATEGORY_NAME, "ClientInstallTime", elapsedMillis, installUrl.empty() ? installHost.c_str() : installUrl.c_str());
-			GoogleAnalyticsHelper::trackEvent(logger, GA_CATEGORY_NAME, "ClientInstallThroughput bytes/sec", installUrl.empty() ? installHost.c_str() : installUrl.c_str(), deployer->GetBytesDownloaded() / (elapsedMillis / 1000.0f));
-
 			// also log new installs to influxdb
 			if (!isUpdating)
 			{
@@ -1579,7 +1551,7 @@ std::wstring Bootstrapper::programDirectory() const
 
 std::wstring Bootstrapper::baseProgramDirectory(bool isPerUser) const
 {
-	return FileSystem::getSpecialFolder(isPerUser ? FileSystem::RobloxUserApplicationData : FileSystem::RobloxProgramFiles, true, "Versions");
+	return FileSystem::getSpecialFolder(isPerUser ? FileSystem::ANORRLUserApplicationData : FileSystem::ANORRLProgramFiles, true, "Versions");
 }
 
 std::wstring Bootstrapper::programDirectory(bool isPerUser) const
@@ -1660,7 +1632,7 @@ bool Bootstrapper::checkBootstrapperVersion()
 	moduleVersionNumber = vi.GetFileVersionAsString();
 	LOG_ENTRY1("module file version: %s", moduleVersionNumber.c_str());
 
-	message("Connecting to ROBLOX...");
+	message("Connecting to ANORRL...");
 	try
 	{
 		installVersion = fetchVersionGuid(); // TODO: Why is this setting the installVersion?
@@ -1709,7 +1681,7 @@ bool Bootstrapper::checkBootstrapperVersion()
 		std::wstring newBootstrapper;
 
 		// Lets kill task before updating and installing
-		UninstallRobloxUpdater();
+		UninstallANORRLUpdater();
 
 		try
 		{
@@ -1742,7 +1714,7 @@ bool Bootstrapper::checkBootstrapperVersion()
 
 			try
 			{
-				message("Getting the latest Roblox...");
+				message("Getting the latest ANORRL...");
 
 				// We could use an "exe" extension, but hiding the type isn't a bad idea?
 				newBootstrapper = simple_logger<wchar_t>::get_temp_filename(_T("tmp"));
@@ -1759,7 +1731,7 @@ bool Bootstrapper::checkBootstrapperVersion()
 				{
 					std::ofstream bootstrapperFile(newBootstrapper.c_str(), std::ios::binary);
 					// this we might need during rollback, lets be on safe side
-					HttpTools::httpGetCdn(this, installHost, format_string("/%s-Roblox.exe", installVersion.c_str()), std::string(), bootstrapperFile, false, boost::bind(&Bootstrapper::dummyProgress, _1, _2));
+					HttpTools::httpGetCdn(this, installHost, format_string("/%s-ANORRL.exe", installVersion.c_str()), std::string(), bootstrapperFile, false, boost::bind(&Bootstrapper::dummyProgress, _1, _2));
 				}
 			}
 
@@ -1788,7 +1760,7 @@ bool Bootstrapper::checkBootstrapperVersion()
 
 void Bootstrapper::writeAppSettings()
 {
-	message("Configuring ROBLOX...");
+	message("Configuring ANORRL...");
 
 	std::wstring appSettings(programDirectory() + _T("AppSettings.xml"));
 	std::ofstream file(appSettings.c_str());
@@ -1796,7 +1768,7 @@ void Bootstrapper::writeAppSettings()
 	file << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
 	file << "<Settings>\n";
 	file << "\t<ContentFolder>content</ContentFolder>\n";
-	file << "\t<BaseUrl>http://" << (const char *) baseHost.c_str() << "</BaseUrl>\n";
+	file << "\t<BaseUrl>https://" << (const char *) baseHost.c_str() << "</BaseUrl>\n";
 	file << "</Settings>\n";
 }
 
@@ -1808,14 +1780,14 @@ void Bootstrapper::CreateShortcuts(bool forceDesktopIconCreation, const TCHAR *l
 	{
 		LOG_ENTRY4("Bootstrapper::CreateShortcuts force = %d, link = '%S', exeName = '%S', params = '%S'", forceDesktopIconCreation, linkName, exeName, params);
 		std::wstring exePath = GetSelfName();
-		createRobloxShortcut(logger, isPerUser(), linkName, exePath.c_str(), params, false, true);
-		createRobloxShortcut(logger, isPerUser(), linkName, exePath.c_str(), params, true, forceDesktopIconCreation);
+		createANORRLShortcut(logger, isPerUser(), linkName, exePath.c_str(), params, false, true);
+		createANORRLShortcut(logger, isPerUser(), linkName, exePath.c_str(), params, true, forceDesktopIconCreation);
 
 		long start = GetTickCount();
 		std::wstring desktop = FileSystem::getSpecialFolder(FileSystem::Desktop, false, NULL, NULL);
 		std::wstring versionedPath = programDirectory();
 		std::wstring unversionedPath = baseProgramDirectory(isPerUser());
-		updateExistingRobloxShortcuts(logger, isPerUser(), desktop.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
+		updateExistingANORRLShortcuts(logger, isPerUser(), desktop.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
 
 		// if user pinned our R link to task bar or start menu we want update that link as well
 		if (IsWin7())
@@ -1823,22 +1795,22 @@ void Bootstrapper::CreateShortcuts(bool forceDesktopIconCreation, const TCHAR *l
 			std::wstring folder = FileSystem::getSpecialFolder(FileSystem::RoamingAppData, false, NULL, NULL);
 		
 			std::wstring taskBar = folder + _T("Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar\\");
-			updateExistingRobloxShortcuts(logger, isPerUser(), taskBar.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
+			updateExistingANORRLShortcuts(logger, isPerUser(), taskBar.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
 
 			std::wstring startMenu = folder + _T("Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\StartMenu\\");
-			updateExistingRobloxShortcuts(logger, isPerUser(), startMenu.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
+			updateExistingANORRLShortcuts(logger, isPerUser(), startMenu.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
 		}
 		else if (IsWinXP()) //WinXP
 		{
 			std::wstring folder = FileSystem::getSpecialFolder(FileSystem::AppData, false, NULL, NULL);
 			folder += _T("Microsoft\\Internet Explorer\\Quick Launch\\");
-			updateExistingRobloxShortcuts(logger, isPerUser(), folder.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
+			updateExistingANORRLShortcuts(logger, isPerUser(), folder.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
 		}
 		else // Win Vista case
 		{
 			std::wstring folder = FileSystem::getSpecialFolder(FileSystem::RoamingAppData, false, NULL, NULL);
 			folder += _T("Microsoft\\Internet Explorer\\Quick Launch\\");
-			updateExistingRobloxShortcuts(logger, isPerUser(), folder.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
+			updateExistingANORRLShortcuts(logger, isPerUser(), folder.c_str(), exeName, versionedPath.c_str(), unversionedPath.c_str());
 		}
 		
 		long end = GetTickCount();
@@ -1864,7 +1836,7 @@ void Bootstrapper::CreateShortcuts(bool forceDesktopIconCreation, const TCHAR *l
 LPCWSTR LOW_INTEGRITY_SDDL_SACL_W = L"S:(ML;;NW;;;LW)";
  
 // http://www.codeproject.com/KB/vista-security/PMSurvivalGuide.aspx#creatingipc
-// This function lets RobloxProxy.dll access the mutex
+// This function lets ANORRLProxy.dll access the mutex
 
 bool SetObjectToLowIntegrity(HANDLE hObject, SE_OBJECT_TYPE type = SE_KERNEL_OBJECT)
 {
@@ -1917,7 +1889,7 @@ void Bootstrapper::checkOSPrerequisit()
 	osvi.dwOSVersionInfoSize = sizeof(OSVERSIONINFOEX);
 	osvi.dwMajorVersion = 5;
 	osvi.dwMinorVersion = 1;
-	osvi.wServicePackMajor = 1;	// Roblox requires WinXP SP1 because it links to WinHttp
+	osvi.wServicePackMajor = 1;	// ANORRL requires WinXP SP1 because it links to WinHttp
 	osvi.wServicePackMinor = 0;
 
 	DWORDLONG dwlConditionMask = 0;
@@ -1932,7 +1904,7 @@ void Bootstrapper::checkOSPrerequisit()
 
 	LOG_ENTRY("checkOSPrerequisit failed");
 	if (windowed)
-		dialog->DisplayError("Roblox requires Microsoft Windows XP SP1 or greater", NULL);
+		dialog->DisplayError("ANORRL requires Microsoft Windows XP SP1 or greater", NULL);
 	throw installer_error_exception(installer_error_exception::OsPrerequisite);
 }
 
@@ -1942,7 +1914,7 @@ void Bootstrapper::checkCPUPrerequisit()
 	{
 		LOG_ENTRY("checkCPUPrerequisit failed");
 	    if (windowed)
-		    dialog->DisplayError("Roblox requires SSE2 support", NULL);
+		    dialog->DisplayError("ANORRL requires SSE2 support", NULL);
 		throw installer_error_exception(installer_error_exception::CpuPrerequisite);
 	}
 }
@@ -1955,7 +1927,7 @@ void Bootstrapper::checkDirectXPrerequisit()
 	{
 		log << "checkDirectXPrerequisit failed\n"; log.flush();
 		if (windowed)
-			dialog->DisplayError("Roblox requires DirectX 9.0 or greater", NULL);
+			dialog->DisplayError("ANORRL requires DirectX 9.0 or greater", NULL);
 		throw installer_error_exception(installer_error_exception::DirectxPrerequisite);
 	}
 #endif
@@ -1967,7 +1939,7 @@ void Bootstrapper::checkIEPrerequisit()
 	{
 		LOG_ENTRY("checkIEPrerequisit failed");
 		if (windowed)
-			dialog->DisplayError("Roblox requires Microsoft Internet Explorer 6.0 or greater", NULL);
+			dialog->DisplayError("ANORRL requires Microsoft Internet Explorer 6.0 or greater", NULL);
 		throw installer_error_exception(installer_error_exception::IePrerequisite);
 	}
 }
@@ -2014,12 +1986,12 @@ bool Bootstrapper::isDirectXUpToDate()
 	return true;
 }
 
-void Bootstrapper::shutdownRobloxApp(std::wstring appExeName)
+void Bootstrapper::shutdownANORRLApp(std::wstring appExeName)
 {
 	int time = 0;
-	ShutdownRobloxApp s(hInstance, appExeName, boost::bind(&CMainDialog::GetHWnd, dialog.get()), 15, boost::bind(&Bootstrapper::shutdownProgress, this, boost::ref(time), _1, _2));
+	ShutdownANORRLApp s(hInstance, appExeName, boost::bind(&CMainDialog::GetHWnd, dialog.get()), 15, boost::bind(&Bootstrapper::shutdownProgress, this, boost::ref(time), _1, _2));
 	if(s.run()){
-		//If we have to close Roblox, show the "updating" dialog right away
+		//If we have to close ANORRL, show the "updating" dialog right away
 		dialog->ShowWindow(CMainDialog::WindowSomethingInterestingShow);
 	}
 	dialog->SetMarquee(true);
@@ -2137,7 +2109,7 @@ void Bootstrapper::checkDiskSpace()
 	::GetDiskFreeSpaceEx(programDirectory().c_str(), &freeBytesAvailableToCaller, NULL, NULL);
 	if (freeBytesAvailableToCaller.QuadPart < 40*1e6)
 	{
-		dialog->DisplayError("There is not enough room on your disk to install Roblox. Please free up some space and try again.", NULL);
+		dialog->DisplayError("There is not enough room on your disk to install ANORRL. Please free up some space and try again.", NULL);
 		throw installer_error_exception(installer_error_exception::DiskSpacePrerequisite);
 	}
 }
@@ -2146,7 +2118,7 @@ void Bootstrapper::run()
 {
 	srand(GetTickCount());
 	
-	if (!robloxAppArgs.empty())
+	if (!anorrlAppArgs.empty())
 		setLatestProcess();
 
 	if (isNop)
@@ -2155,17 +2127,7 @@ void Bootstrapper::run()
 	::CoInitialize(NULL);
 
 	// TODO remove this code next iteration
-	UninstallRobloxUpdater();
-
-    try
-    {
-        forceUninstallMFCStudio();
-    }
-    catch (...)
-	{
-		LOG_ENTRY("Bootstrapper::run - forceUninstallMFCStudio failed");
-	}
-
+	UninstallANORRLUpdater();
 
 	startTime = time(NULL);
 
@@ -2202,15 +2164,15 @@ void Bootstrapper::run()
 			LOG_ENTRY("Error: IsNetworkAlive failed");
 			if (windowed && isLatestProcess())
 			{
-				CString message = _T("Roblox cannot connect to the Internet\n\nDoes your computer have a working network connection?  Is antivirus software preventing Roblox from accessing the Internet?");
-				if (!robloxAppArgs.empty())
+				CString message = _T("ANORRL cannot connect to the Internet\n\nDoes your computer have a working network connection?  Is antivirus software preventing ANORRL from accessing the Internet?");
+				if (!anorrlAppArgs.empty())
 				{
-					message += _T("\n\nIf you continue Roblox may not work properly.");
+					message += _T("\n\nIf you continue ANORRL may not work properly.");
 					// TODO: CTaskDialog should use nice command buttons
 					if (dialog->MessageBox(message, _T("Error"), MB_OKCANCEL | MB_ICONEXCLAMATION)==IDOK)
 					{
 						installVersion = queryInstalledVersion();
-						StartRobloxApp(false);
+						StartANORRLApp(false);
 					}
 				}
 				else
@@ -2225,7 +2187,6 @@ void Bootstrapper::run()
 
 		influxDb.addPoint("SettingsLoaded", GetElapsedTime() / 1000.0f); // adding points does not need setup
 
-		SetupGoogleAnalytics();
 		SetupInfluxDb();
 
 #ifdef LOCAL_TESTING
@@ -2238,14 +2199,14 @@ void Bootstrapper::run()
 
 			if (windowed && isLatestProcess())
 			{
-				CString message = _T("Cannot connect to the Roblox website.\n\nIs antivirus software preventing Roblox from accessing the Internet?");
-				if (!robloxAppArgs.empty())
+				CString message = _T("Cannot connect to the ANORRL website.\n\nIs antivirus software preventing ANORRL from accessing the Internet?");
+				if (!anorrlAppArgs.empty())
 				{
-					message += _T("\n\nIf you continue Roblox may not work properly.");
+					message += _T("\n\nIf you continue ANORRL may not work properly.");
 					if (dialog->MessageBox(message, _T("Error"), MB_OKCANCEL | MB_ICONEXCLAMATION)==IDOK)
 					{
 						installVersion = queryInstalledVersion();
-						StartRobloxApp(false);
+						StartANORRLApp(false);
 					}
 				}
 				else
@@ -2262,7 +2223,7 @@ void Bootstrapper::run()
 			if(queryInstalledVersion() != installVersion) 
 				throw non_zero_exit_exception();
 
-			LOG_ENTRY("Roblox is up to date, returning success");
+			LOG_ENTRY("ANORRL is up to date, returning success");
 			goto done;
 		}
 
@@ -2281,7 +2242,7 @@ void Bootstrapper::run()
 					std::ofstream ofs(manifestFileName.c_str());
 
 					// This version of the downloader doesn't show progress
-					status_code = HttpTools::httpGetCdn(this, installHost, format_string("/%s-rbxManifest.txt", installVersion.c_str()), std::string(), ofs, false, boost::bind(&Bootstrapper::dummyProgress, _1, _2));
+					status_code = HttpTools::httpGetCdn(this, installHost, format_string("/%s-arlManifest.txt", installVersion.c_str()), std::string(), ofs, false, boost::bind(&Bootstrapper::dummyProgress, _1, _2));
 				}
 
 				if (status_code == 200 || status_code == 304)
@@ -2343,37 +2304,30 @@ void Bootstrapper::run()
 			}
 			else
 			{
-				// if the system is indicating we have roblox installed, try and find the exe
-				HANDLE robloxAppFile;
-				WIN32_FIND_DATA robloxAppFileData;
-				robloxAppFile = FindFirstFile((programDirectory() + GetRobloxAppFileName()).c_str(), &robloxAppFileData);
+				// if the system is indicating we have anorrl installed, try and find the exe
+				HANDLE anorrlAppFile;
+				WIN32_FIND_DATA anorrlAppFileData;
+				anorrlAppFile = FindFirstFile((programDirectory() + GetANORRLAppFileName()).c_str(), &anorrlAppFileData);
 
-				LOG_ENTRY1("RobloxAppFileName = %S", GetRobloxAppFileName().c_str());
+				LOG_ENTRY1("ANORRLAppFileName = %S", GetANORRLAppFileName().c_str());
 				LOG_ENTRY1("programDirectory = %S", programDirectory().c_str());
 
-				// if RobloxApp.exe is not found in the indicated install folder, force uninstall/install
-				if ((robloxAppFile == INVALID_HANDLE_VALUE))
+				// if ANORRLApp.exe is not found in the indicated install folder, force uninstall/install
+				if ((anorrlAppFile == INVALID_HANDLE_VALUE))
 				{
-					LOG_ENTRY1("%S not found, forcing reinstall.", GetRobloxAppFileName().c_str());
+					LOG_ENTRY1("%S not found, forcing reinstall.", GetANORRLAppFileName().c_str());
 					force = true;
 				}
 				else
 				{
-					if (!IsInstalledVersionUptodate())
+					if (!IsInstalledVersionUptodate() && ValidateInstalledExeVersion())
 					{
-						// track version mismatch
-						if (!GoogleAnalyticsHelper::trackEvent(logger, GA_CATEGORY_NAME, "VersionMismatch"))
-							LOG_ENTRY("WARNING: failed to log version mismatch");
-
-						if (ValidateInstalledExeVersion())
-						{
-							LOG_ENTRY("RobloxApp version mismatch, forcing reinstall.");
-							force = true;
-						}
+						LOG_ENTRY("ANORRLApp version mismatch, forcing reinstall.");
+						force = true;
 					}
 				}
 
-				::FindClose(robloxAppFile);
+				::FindClose(anorrlAppFile);
 			}
 		}
 	
@@ -2405,7 +2359,7 @@ void Bootstrapper::run()
 
 			if (!perUser)
 			{
-				uninstall(true);	// first uninstall per-user Roblox
+				uninstall(true);	// first uninstall per-user ANORRL
 			}
 
 			if (isUninstall)
@@ -2440,18 +2394,6 @@ void Bootstrapper::run()
 					installVersion = queryInstalledVersion();
 					if (!IsInstalledVersionUptodate())
 					{
-						std::string label;
-						if (!isNewInstall)
-							label += "Update";
-						else
-							label += "Install";
-						if (force)
-							label += "Force";
-
-						// track version mismatch
-						if (!GoogleAnalyticsHelper::trackEvent(logger, GA_CATEGORY_NAME, "VersionMismatchPostInstall", label.c_str()))
-							LOG_ENTRY("WARNING: failed to log version mismatch post install");
-
 						LOG_ENTRY("WARNING: client version not up to date after install.");
 						postLogFile(false);
 					}
@@ -2470,7 +2412,7 @@ void Bootstrapper::run()
 				}
 			}
 			else{
-				//Roblox is already installed
+				//ANORRL is already installed
 				//If it is installed for all users
 				if(adminInstallDetected)
 				{
@@ -2499,15 +2441,15 @@ void Bootstrapper::run()
 		}
 
 		checkCancel();
-		if (!robloxAppArgs.empty() && isLatestProcess())
-			StartRobloxApp(isNewInstall);
+		if (!anorrlAppArgs.empty() && isLatestProcess())
+			StartANORRLApp(isNewInstall);
 
 		LOG_ENTRY("Done!");
 	}
 	catch (non_zero_exit_exception&)
 	{
 		exitCode = 1;
-		LOG_ENTRY("Roblox is not up to date, returning failure");
+		LOG_ENTRY("ANORRL is not up to date, returning failure");
 	}
 	catch (silent_exception&)
 	{
@@ -2542,7 +2484,7 @@ done:
 	else
 	{
 		LOG_ENTRY("Setting up finish event in silent mode");
-		robloxReady.Set();
+		anorrlReady.Set();
 	}
 
 	LOG_ENTRY("Fully Done!");
@@ -2678,7 +2620,7 @@ void Bootstrapper::uninstall(bool isPerUser)
 
 	LOG_ENTRY1("Uninstall %s", (isPerUser ? "per user" : "all users"));
 
-	shutdownRobloxApp(GetRobloxAppFileName());
+	shutdownANORRLApp(GetANORRLAppFileName());
 
 	LOG_ENTRY1("Deleting HKCU\\Software\\%S", GetRegistryPath().c_str());
 
@@ -2701,15 +2643,14 @@ void Bootstrapper::uninstall(bool isPerUser)
 	}
 
 	deleteVersionFolder(version);
-    deleteLegacyShortcuts();
-
+    
     // check for components still installed
 
 	std::vector<std::wstring> components;
 	components.push_back(getStudioInstallKey());
 	components.push_back(getPlayerInstallKey());
-	components.push_back(getQTStudioInstallKey());
-
+	components.push_back(getStudioInstallKey());
+	
 	bool finalCleanup = true;
 	for (size_t i = 0;i < components.size();i ++) 
 	{
@@ -2724,10 +2665,10 @@ void Bootstrapper::uninstall(bool isPerUser)
 	// final cleanup when we have no more components installed -- nuke all shortcuts
 	if (finalCleanup) 
 	{
-		std::wstring folder = getRobloxProgramsFolder(logger, isPerUser);
+		std::wstring folder = getANORRLProgramsFolder(logger, isPerUser);
 		if (!folder.empty())
 		{
-			LOG_ENTRY1("Deleting roblox shortcuts folder = %S", folder.c_str());
+			LOG_ENTRY1("Deleting anorrl shortcuts folder = %S", folder.c_str());
 			deleteDirectory(folder, false);
 		}
 
@@ -2735,17 +2676,17 @@ void Bootstrapper::uninstall(bool isPerUser)
 
         LOG_ENTRY("Bootstrapper::uninstall - deleteDesktopShortcut");
         deleteDesktopShortcut(logger, _T(PLAYERLINKNAME_CUR));
-		deleteDesktopShortcut(logger, _T(STUDIOQTLINKNAME_CUR));
+		deleteDesktopShortcut(logger, _T(STUDIOLINKNAME_CUR));
 
         LOG_ENTRY("Bootstrapper::uninstall - deleteProgramsShortcut");
         deleteProgramsShortcut(logger, isPerUser, _T(PLAYERLINKNAME_CUR));
-        deleteProgramsShortcut(logger, isPerUser, _T(STUDIOQTLINKNAME_CUR));
+        deleteProgramsShortcut(logger, isPerUser, _T(STUDIOLINKNAME_CUR));
 
 		// explicitly delete the Qt key since Client deletes its key
 		// the Qt key stays around since it's needed by the shared launcher to install Studio for 
 		//  Build and Edit modes
-        DeleteKey(logger,key,getQTStudioRegistrySubPath().c_str());
-		UnregisterProtocolHandler(getQTStudioProtocolScheme(BaseHost()));
+        DeleteKey(logger,key,getStudioRegistrySubPath().c_str());
+		UnregisterProtocolHandler(getStudioProtocolScheme(BaseHost()));
 	}
 
 	LOG_ENTRY1("Uninstall %s", (isPerUser ? "per user done" : "all users done"));
@@ -2756,7 +2697,7 @@ void Bootstrapper::deleteVersionsDirectoryContents()
 	try
 	{
 		// Clear out old versions as much as possible
-		std::wstring dir = FileSystem::getSpecialFolder(perUser ? FileSystem::RobloxUserApplicationData : FileSystem::RobloxProgramFiles, true, "Versions");
+		std::wstring dir = FileSystem::getSpecialFolder(perUser ? FileSystem::ANORRLUserApplicationData : FileSystem::ANORRLProgramFiles, true, "Versions");
 		deleteDirectory(dir, true);
 	}
 	catch (cancel_exception&)
@@ -2788,7 +2729,7 @@ void Bootstrapper::deleteVersionFolder(std::string version)
 		return;
 	}
 
-	std::wstring dir = FileSystem::getSpecialFolder(perUser ? FileSystem::RobloxUserApplicationData : FileSystem::RobloxProgramFiles, false, "Versions");
+	std::wstring dir = FileSystem::getSpecialFolder(perUser ? FileSystem::ANORRLUserApplicationData : FileSystem::ANORRLProgramFiles, false, "Versions");
 	if (dir.empty())
 	{
 		return;
@@ -2818,7 +2759,7 @@ void Bootstrapper::DeleteOldVersionsDirectories()
 	try
 	{
 		// Clear out old versions as much as possible
-		std::wstring dir = FileSystem::getSpecialFolder(perUser ? FileSystem::RobloxUserApplicationData : FileSystem::RobloxProgramFiles, false, "Versions");
+		std::wstring dir = FileSystem::getSpecialFolder(perUser ? FileSystem::ANORRLUserApplicationData : FileSystem::ANORRLProgramFiles, false, "Versions");
 		if (dir.empty())
 			return;
 		WIN32_FIND_DATA FileInformation;             // File information
@@ -2996,12 +2937,12 @@ void Bootstrapper::install()
 			if (!perUser && !IsAdminRunning())
 			{
 				if (windowed)
-					dialog->DisplayError("On this machine you must install Roblox using an Administrator account", NULL);
+					dialog->DisplayError("On this machine you must install ANORRL using an Administrator account", NULL);
 				throw installer_error_exception(installer_error_exception::AdminAccountRequired);
 			}
 		}
 
-		shutdownRobloxApp(GetRobloxAppFileName());
+		shutdownANORRLApp(GetANORRLAppFileName());
 		checkCancel();
 
         std::string text = "Configuring " + convert_w2s(GetFriendlyName());
@@ -3146,7 +3087,7 @@ void Bootstrapper::setLatestProcess()
 {
 	int pid = _getpid();
 
-	const std::string latestProcessName = format_string("www.roblox.com/%s/%s/latestProcess", installHost.c_str(), Type().c_str());
+	const std::string latestProcessName = format_string("www.anorrl.com/%s/%s/latestProcess", installHost.c_str(), Type().c_str());
 
 	latestProcess.Attach(CreateFileMapping(
 			 INVALID_HANDLE_VALUE,    // use paging file
@@ -3198,107 +3139,6 @@ void Bootstrapper::progressBar(int pos, int max)
 {
 	int progress = (int)((__int64)max ? 100 * (__int64)pos / (__int64)max : 0);
 	dialog->SetProgress(progress);
-}
-
-void Bootstrapper::forceUninstallMFCStudio()
-{
-    LOG_ENTRY("Bootstrapper::forceUninstallMFCStudio");
-
-    // check if Studio is installed
-    if ( !isInstalled(getStudioInstallKey()) )
-    {
-        forceMFCStudioCleanup();
-        LOG_ENTRY("Bootstrapper::forceUninstallMFCStudio - not installed");
-        return;
-    }
-
-    // find the uninstall registry key
-    CRegKey key;
-    if ( key.Open(
-            perUser ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE,
-            getStudioInstallKey().c_str(), 
-            KEY_READ ) != ERROR_SUCCESS )
-    {
-        LOG_ENTRY("Bootstrapper::forceUninstallMFCStudio - failed to find install key");
-        return;
-    }
-
-    // get the uninstall command
-    TCHAR value[512];
-	ULONG length = sizeof(value) / sizeof(TCHAR);
-    if ( key.QueryStringValue(_T("UninstallString"),value,&length) != ERROR_SUCCESS )
-    {
-        LOG_ENTRY("Bootstrapper::forceUninstallMFCStudio - failed to find uninstall string");
-        return;
-    }
-
-    // run the command
-    std::wstring uninstall_path = value;
-    if ( !uninstall_path.empty() )
-    {
-        LOG_ENTRY1(
-            "Bootstrapper::forceUninstallMFCStudio - path: %S",
-            uninstall_path.c_str() );
-
-        // do this before you execute the uninstall or you'll lose the keys
-        std::string version = queryInstalledVersion(getStudioRegistryPath());
-        std::wstring filePath = getInstalledBootstrapperPath(getStudioRegistryPath());
-
-        // execute command
-        CProcessInformation pi;
-	    CreateProcess(uninstall_path.c_str(),_T(""),pi); // Launch the uninstaller RobloxStudio.exe -uninstall
-
-        // make sure the stub is deleted
-        LOG_ENTRY1("Bootstrapper::forceUninstallMFCStudio - deleting studio stub: %S",filePath.c_str());
-	    ::DeleteFile(filePath.c_str());
-
-        // delete empty directory
-        std::wstring basePath = baseProgramDirectory(isPerUser());
-        std::wstring path = basePath + convert_s2w(version);
-        LOG_ENTRY1("Bootstrapper::forceUninstallMFCStudio - deleting studio directory: %S",path.c_str());
-        deleteVersionFolder(convert_w2s(path));
-    }
-
-    forceMFCStudioCleanup();
-}
-
-void Bootstrapper::forceMFCStudioCleanup()
-{
-    LOG_ENTRY("Bootstrapper::forceMFCStudioCleanup - deleteCurVersionKeys");
-	deleteCurVersionKeys(logger, isPerUser(), getStudioCode().c_str());
-
-	deleteLegacyShortcuts();
-
-    std::wstring basePath = baseProgramDirectory(isPerUser());
-    std::wstring fileName = _T(STUDIOBOOTSTAPPERNAME);
-    std::wstring filePath = basePath + fileName;
-
-    LOG_ENTRY1("Bootstrapper::forceMFCStudioCleanup - deleting studio stub: %S",filePath.c_str());
-	if (FileSystem::IsFileExists(filePath.c_str())) 
-		::DeleteFile(filePath.c_str());
-}
-
-bool Bootstrapper::hasLegacyStudioDesktopShortcut()
-{
-	return hasDesktopShortcut(logger, _T(STUDIOQTLINKNAME))
-		|| hasDesktopShortcut(logger, _T(STUDIOQTLINKNAME20))
-		|| hasDesktopShortcut(logger, _T(STUDIOQTLINKNAME20BETA))
-		|| hasDesktopShortcut(logger, _T(STUDIOLINKNAMELEGACY));
-}
-
-void Bootstrapper::deleteLegacyShortcuts()
-{
-    LOG_ENTRY("Bootstrapper::deleteLegacyShortcuts - deleteDesktopShortcut");
-	deleteDesktopShortcut(logger, _T(PLAYERLINKNAMELEGACY));
-    deleteDesktopShortcut(logger, _T(STUDIOQTLINKNAME));
-    deleteDesktopShortcut(logger, _T(STUDIOQTLINKNAME20));
-    deleteDesktopShortcut(logger, _T(STUDIOQTLINKNAME20BETA));
-
-    LOG_ENTRY("Bootstrapper::deleteLegacyShortcuts - deleteProgramsShortcut");
-    deleteProgramsShortcut(logger, isPerUser(), _T(PLAYERLINKNAMELEGACY));
-    deleteProgramsShortcut(logger, isPerUser(), _T(STUDIOQTLINKNAME));
-    deleteProgramsShortcut(logger, isPerUser(), _T(STUDIOQTLINKNAME20));
-    deleteProgramsShortcut(logger, isPerUser(), _T(STUDIOQTLINKNAME20BETA));
 }
 
 struct HandleInfo

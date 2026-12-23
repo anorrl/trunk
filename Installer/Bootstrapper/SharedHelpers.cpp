@@ -193,7 +193,7 @@ void deleteCurVersionKeys(simple_logger<wchar_t> &logger, bool isPerUser, const 
 {
 	CRegKey key;
 	LOG_ENTRY("deleteCurVersionKeys");
-	if(!FAILED(key.Open(isPerUser ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE, _T("Software\\ROBLOX Corporation\\Roblox"), KEY_WRITE)))
+	if(!FAILED(key.Open(isPerUser ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE, _T("Software\\kuro.remover\\ANORRL"), KEY_WRITE)))
 	{
 		LOG_ENTRY("deleteCurVersionKeys - key Opened");
 		key.DeleteValue(buildVersionKey(component).c_str());
@@ -205,7 +205,7 @@ void setCurrentVersion(simple_logger<wchar_t> &logger, bool isPerUser, const TCH
 {
 	CRegKey key;
 	LOG_ENTRY3("setCurrentVersion - opening write registry key component=%S, version=%S, url=%S", componentCode, version, baseUrl);
-	if (ERROR_SUCCESS == key.Create(isPerUser ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE, _T("Software\\ROBLOX Corporation\\Roblox")))
+	if (ERROR_SUCCESS == key.Create(isPerUser ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE, _T("Software\\kuro.remover\\ANORRL")))
 	{
 		std::wstring vKey = buildVersionKey(componentCode);
 		std::wstring uKey = buildUrlKey(componentCode);
@@ -226,7 +226,7 @@ void getCurrentVersion(simple_logger<wchar_t> &logger, bool isPerUser, const TCH
 	LOG_ENTRY1("getCurrentVersion - opening read registry key component=%S", componentCode);
 	version[0] = 0;
 	baseUrl[0] = 0;
-	if (ERROR_SUCCESS == key.Open(isPerUser ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE, _T("Software\\ROBLOX Corporation\\Roblox"), KEY_READ))
+	if (ERROR_SUCCESS == key.Open(isPerUser ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE, _T("Software\\kuro.remover\\ANORRL"), KEY_READ))
 	{
 		std::wstring vKey = buildVersionKey(componentCode);
 		std::wstring uKey = buildUrlKey(componentCode);
@@ -245,17 +245,12 @@ void getCurrentVersion(simple_logger<wchar_t> &logger, bool isPerUser, const TCH
 
 std::wstring getPlayerInstallKey()
 {
-	return std::wstring(_T("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{373B1718-8CC5-4567-8EE2-9033AD08A680}"));
+	return std::wstring(_T("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{AE118380-B030-455C-A5C3-4D369E445426}"));
 }
 
 std::wstring getStudioInstallKey()
 {
-	return std::wstring(_T("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{B805FF17-92FE-4757-8142-F0A2850DFE03}"));
-}
-
-std::wstring getQTStudioInstallKey()
-{
-	return std::wstring(_T("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{2922D6F1-2865-4EFA-97A9-94EEAB3AFA14}"));
+	return std::wstring(_T("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{7DF65DE5-4183-49F6-9F92-724AF8ED2D90}"));
 }
 
 std::wstring getPlayerCode()
@@ -268,15 +263,10 @@ std::wstring getStudioCode()
 	return std::wstring(_T("Studio"));
 }
 
-std::wstring getQTStudioCode()
-{
-	return std::wstring(_T("QTStudio"));
-}
-
 void appendEnvironmentToProtocolScheme(std::wstring& scheme, const std::string baseUrl)
 {
 	std::vector<std::string> baseHostUrlParts = splitOn(baseUrl, '.');
-	if (baseHostUrlParts[1] != "roblox")
+	if (baseHostUrlParts[1] != "anorrl")
 	{
 		scheme += convert_s2w("-" + baseHostUrlParts[1]);
 	}
@@ -284,16 +274,16 @@ void appendEnvironmentToProtocolScheme(std::wstring& scheme, const std::string b
 
 std::wstring getPlayerProtocolScheme(const std::string& baseUrl)
 {
-	std::wstring scheme = _T("roblox-player");
+	std::wstring scheme = _T("anorrl-player");
 
 	appendEnvironmentToProtocolScheme(scheme, baseUrl);
 
 	return scheme;
 }
 
-std::wstring getQTStudioProtocolScheme(const std::string& baseUrl)
+std::wstring getStudioProtocolScheme(const std::string& baseUrl)
 {
-	std::wstring scheme = _T("roblox-studio");
+	std::wstring scheme = _T("anorrl-studio");
 
 	appendEnvironmentToProtocolScheme(scheme, baseUrl);
 
@@ -302,22 +292,12 @@ std::wstring getQTStudioProtocolScheme(const std::string& baseUrl)
 
 std::wstring getStudioRegistrySubPath()
 {
-	return _T("StudioRobloxReg");
+	return _T("StudioANORRLReg");
 }
 
 std::wstring getStudioRegistryPath()
 {
 	return _T("SOFTWARE\\") + getStudioRegistrySubPath();
-}
-
-std::wstring getQTStudioRegistrySubPath()
-{
-	return _T("StudioQTRobloxReg");
-}
-
-std::wstring getQTStudioRegistryPath()
-{
-	return _T("SOFTWARE\\") + getQTStudioRegistrySubPath();
 }
 
 static void createShortcut(const TCHAR *linkFileName, const TCHAR *exePath, const TCHAR *args)
@@ -344,12 +324,12 @@ static void createShortcut(const TCHAR *linkFileName, const TCHAR *exePath, cons
 	throwHRESULT(ppf->Save(linkFileName, TRUE), "IPersistFile Save failed");
 }
 
-void createRobloxShortcut(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR *linkFileName, const TCHAR *exePath, const TCHAR *args, bool desktop, bool forceCreate)
+void createANORRLShortcut(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR *linkFileName, const TCHAR *exePath, const TCHAR *args, bool desktop, bool forceCreate)
 {
 	std::wstring shortcutsDirectory;
 	if (!desktop)
 	{
-		shortcutsDirectory = FileSystem::getSpecialFolder(isPerUser ? FileSystem::RobloxUserPrograms : FileSystem::RobloxCommonPrograms, true);
+		shortcutsDirectory = FileSystem::getSpecialFolder(isPerUser ? FileSystem::ANORRLUserPrograms : FileSystem::ANORRLCommonPrograms, true);
 	}
 	else
 	{
@@ -381,7 +361,7 @@ void createRobloxShortcut(simple_logger<wchar_t> &logger, bool isPerUser, const 
 // exeName: name of executable to which shortcut points
 // exeFolderPath: path to exeName
 // baseFolderPath: path to unversioned programs
-void updateExistingRobloxShortcuts(
+void updateExistingANORRLShortcuts(
     simple_logger<wchar_t>& logger, 
     bool                    isPerUser, 
     const TCHAR*            folder, 
@@ -433,56 +413,6 @@ void updateExistingRobloxShortcuts(
 				LOG_ENTRY2("Updating link: %S with path: %S", fullName.c_str(), newLink.c_str());
 				throwHRESULT(ppf->Save(fullName.c_str(), TRUE), "IPersistFile Save failed");
 			}
-			else
-			{
-				// even if we don't match, we might have to do some magic with old shortcuts that pointed to the player when
-				// they wanted to launch studio (approx 04/2012 we only had one executable for player/studio)
-
-				bool isMFCStudio = (StrCmp(exeName, _T(STUDIOBOOTSTAPPERNAME)) == 0); // true if we're updating for MFC studio
-				LOG_ENTRY1("updateExistingRobloxShortcuts isStudio = %d", isMFCStudio);
-
-				if (StrStr(foundFilePath, _T("Roblox.exe")))
-				{
-					// this shortcut points to the player
-					TCHAR args[MAX_PATH];
-					// detect if this shortcut is really a studio shortcut by looking at its arguments
-					throwHRESULT(psl->GetArguments(args, MAX_PATH), "updateExistingRobloxShortcuts - GetArgument Failed");
-					bool isIdeLink = (StrStr(args, _T("ide")) != 0);
-					if (isIdeLink && isMFCStudio)
-					{
-						throwHRESULT(psl->SetPath(newLink.c_str()), "psl->SetPath failed");
-						LOG_ENTRY2("Old studio link - updating link: %S with path: %S", fullName.c_str(), newLink.c_str());
-						throwHRESULT(ppf->Save(fullName.c_str(), TRUE), "IPersistFile Save failed");
-					}
-					else if (!isIdeLink)
-					{
-						throwHRESULT(psl->SetPath(newLink.c_str()), "psl->SetPath failed");
-						LOG_ENTRY2("Old player link - updating link: %S with path: %S", fullName.c_str(), newLink.c_str());
-						throwHRESULT(ppf->Save(fullName.c_str(), TRUE), "IPersistFile Save failed");
-					}
-				} 
-				else
-				{
-					// shortcut does not point to the player
-					// rewrite studio shortcuts to point to the base folder instead of the versioned folder
-					// in case the user pointed it directly to the exe instead of the bootstrapper
-					std::vector<std::wstring> sbss;
-					sbss.push_back(_T(STUDIOBOOTSTAPPERNAME));
-					sbss.push_back(_T(STUDIOBOOTSTAPPERNAMEBETA));
-					for (size_t i = 0;i < sbss.size();i ++)
-					{
-						if (StrStr(foundFilePath, sbss[i].c_str()))
-						{
-							LOG_ENTRY1("Studio bootstrapper found name = %S", sbss[i].c_str());
-							std::wstring studioLink = std::wstring(baseFolderPath) + _T(STUDIOBOOTSTAPPERNAMEBETA); // All studios point to QT launcher
-							throwHRESULT(psl->SetPath(studioLink.c_str()), "psl->SetPath failed");
-							LOG_ENTRY2("Old studio link - updating link: %S with path: %S", fullName.c_str(), studioLink.c_str());
-							throwHRESULT(ppf->Save(fullName.c_str(), TRUE), "IPersistFile Save failed");
-							break;
-						}
-					}
-				}
-			}
 		} while (FindNextFile(handle, &findFileData));
 
 		FindClose(handle); 
@@ -521,16 +451,16 @@ bool hasDesktopShortcut(simple_logger<wchar_t> &logger, const TCHAR *shortcutNam
 	return false;
 }
 
-std::wstring getRobloxProgramsFolder(simple_logger<wchar_t> &logger, bool isPerUser)
+std::wstring getANORRLProgramsFolder(simple_logger<wchar_t> &logger, bool isPerUser)
 {
-	return FileSystem::getSpecialFolder(isPerUser ? FileSystem::RobloxUserPrograms : FileSystem::RobloxCommonPrograms, false);
+	return FileSystem::getSpecialFolder(isPerUser ? FileSystem::ANORRLUserPrograms : FileSystem::ANORRLCommonPrograms, false);
 }
 
 bool hasProgramShortcut(simple_logger<wchar_t> &logger, bool isPerUser, const TCHAR *shortcutName)
 {
 	LOG_ENTRY1("hasProgramShortcut - %S", shortcutName);
 
-	std::wstring shortcutsDirectory = getRobloxProgramsFolder(logger, isPerUser);
+	std::wstring shortcutsDirectory = getANORRLProgramsFolder(logger, isPerUser);
 	if (!shortcutsDirectory.empty())
 	{
 		CString szLinkName;
@@ -565,7 +495,7 @@ void deleteProgramsShortcut(simple_logger<wchar_t> &logger, bool isPerUser, cons
 {
 	LOG_ENTRY1("deleteProgramsShortcut - %S", shortcutName);
 
-	std::wstring shortcutsDirectory = FileSystem::getSpecialFolder(isPerUser ? FileSystem::RobloxUserPrograms : FileSystem::RobloxCommonPrograms, false);
+	std::wstring shortcutsDirectory = FileSystem::getSpecialFolder(isPerUser ? FileSystem::ANORRLUserPrograms : FileSystem::ANORRLCommonPrograms, false);
 	if (!shortcutsDirectory.empty())
 	{
 		CString szLinkName;

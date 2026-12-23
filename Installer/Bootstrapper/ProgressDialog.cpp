@@ -265,6 +265,7 @@ void CProgressDialog::OnCreate(HWND hWnd)
 		24, 242, 452, 20,
 		hWnd, (HMENU)IDC_PROGRESS, GetModuleHandle(NULL), NULL);
 	SendMessage(hWndProgressBar, PBM_SETRANGE, 0, MAKELPARAM(0, 100));
+	//SendMessage(hWndProgressBar, PBM_SETSTATE, PBST_ERROR, 0);
 
 	// set up button, start hidden
 	int bntWidth = 130;
@@ -296,7 +297,7 @@ VOID CALLBACK TimerProc(HWND hwnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
 			image_name[1023] = 0;
 			std::wstring s = image_name;
 			if (s.find(_T(PLAYEREXENAME)) != std::wstring::npos || 
-				s.find(_T(STUDIOQTEXENAME)) != std::wstring::npos)
+				s.find(_T(STUDIOEXENAME)) != std::wstring::npos)
 			{
 				// close the dialog via WM_COMMAND handler in WindowProc
 				SendMessage(hwnd, WM_CLOSE, 0, 0);
@@ -369,12 +370,12 @@ void CProgressDialog::DisplayError(const char* message, const char* exceptionTex
 		text += "\n\nDetails: ";
 		text += exceptionText;
 	}
-	MessageBox(convert_s2w(text).c_str(), _T("Roblox"), MB_OK | MB_ICONERROR);
+	MessageBox(convert_s2w(text).c_str(), _T("ANORRL"), MB_OK | MB_ICONERROR);
 }
 
 void CProgressDialog::FinalMessage(const char* message)
 {
-	MessageBox(convert_s2w(message).c_str(), _T("Roblox"), MB_OK);
+	MessageBox(convert_s2w(message).c_str(), _T("ANORRL"), MB_OK);
 }
 
 void CProgressDialog::SetCancelEnabled(bool state)
