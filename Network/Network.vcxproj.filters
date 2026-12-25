@@ -1096,6 +1096,9 @@
     <ClInclude Include="include\network\NetPmc.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\ClientShared\private.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="raknet\Source\CMakeLists.txt">

@@ -4,10 +4,10 @@
 #define STRINGIFY(x) #x
 #define TOSTRING(x) STRINGIFY(x)
 
-#define VER_FILEVERSION             0,1,0,3
+#define VER_FILEVERSION             0,2,0,0
 #define VER_FILEVERSION_STR         TOSTRING(VER_FILEVERSION)
 
-#define VER_PRODUCTVERSION          0,1,0,0
+#define VER_PRODUCTVERSION          0,2,0,0
 #define VER_PRODUCTVERSION_STR      TOSTRING(VER_PRODUCTVERSION)
 
 #define VER_COMPANYNAME_STR         "kuro.remover"

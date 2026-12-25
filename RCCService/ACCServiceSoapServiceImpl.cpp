@@ -12,6 +12,7 @@
 #include "boost/thread/xtime.hpp"
 #include "boost/property_tree/json_parser.hpp"
 #include "boost/foreach.hpp"
+#include "private.h"
 
 #pragma comment(lib, "opengl32.lib")
 #pragma comment(lib, "glu32.lib")
@@ -274,7 +275,7 @@ protected:
 		{
 			// version = data + salt
 			std::string value = it->get<std::string>();
-			std::string version = RBX::sha1(value + "askljfLUZF");
+			std::string version = RBX::sha1(value + RBX::privNetSalt);
 			versions.push_back(version);
 		}
 
@@ -1430,7 +1431,7 @@ std::vector<std::string> CWebService::fetchAllowedSecurityVersions()
 		BOOST_FOREACH(const boost::property_tree::ptree::value_type & child, pt.get_child("data"))
 		{
 			// version = data + salt
-			std::string version = RBX::sha1(child.second.data() + "askljfLUZF");
+			std::string version = RBX::sha1(child.second.data() + RBX::privNetSalt);
 			versions.push_back(version);
 		}
 

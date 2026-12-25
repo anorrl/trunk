@@ -10,6 +10,7 @@
 #include "Players.h"
 #include "Player.h"
 #include "Marker.h"
+#include "private.h"
 
 #include "NetworkSettings.h"
 #include "V8DataModel/DataModel.h"
@@ -108,11 +109,7 @@ static shared_ptr<RBX::Network::ServerReplicator> createSecureReplicator(RakNet:
 
 static void initVersion1()
 {
-
-	// security key: generated externally (version+platform+product+salt), modify per release, send from client to server
-	//0.1.0pcplayeraskljfLUZF, sha1: 47a6bdde2e0de37caf1126d36bf67100d0cb1414, then rot13 and put below
-	RBX::Network::securityKey = RBX::rot13("47n6oqqr2r0qr37pns1126q36os67100q0po1414");
-
+	RBX::Network::securityKey = RBX::rot13(RBX::privSecurityKey);
 	RBX::Network::versionB += '7';
 	RBX::Network::versionB += (char)79;
 }

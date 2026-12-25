@@ -77,22 +77,22 @@
     <_ProjectFileVersion>11.0.50727.1</_ProjectFileVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(RCCServiceRootBin)$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(BUILD_PATH)\ACCService\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>$(RCCServiceRootBin)$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(BUILD_PATH)\ACCService\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseTest|Win32'">
-    <OutDir>$(RCCServiceRootBin)$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(BUILD_PATH)\ACCService\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NoOpt|Win32'">
-    <OutDir>$(RCCServiceRootBin)$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(BUILD_PATH)\ACCService\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
@@ -259,6 +259,7 @@ echo placeholder &gt; "$(ProjectDir)$(OutDir)boost.pdb"
     <ClCompile Include="gSOAP\generated\soapACCServiceSoapService.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\ClientShared\private.h" />
     <ClInclude Include="DummyWindow.h" />
     <ClInclude Include="..\Win\DumpErrorUploader.h" />
     <ClInclude Include="..\Win\ErrorUploader.h" />

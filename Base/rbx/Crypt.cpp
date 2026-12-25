@@ -8,12 +8,13 @@
 
 #include "rbx/Debug.h"
 
+#include "private.h"
+
 namespace RBX {
 
 Crypt::Crypt()
 {
-	//static const char* keyB64 = "BgIAAACkAABSU0ExAAQAAAEAAQCjbUyx9OXTBcWEAonZOfAoT7YhMS+L21WwAZlsEjvzHXQpulpasNFhC1U6tBX6c8Qey2fiRBXHpqbh7vAC7u2niT6dMLLqY9UzII0jyxKD/EUODcQHTKpbM18FRobqLcvK0DNdIaHwypr7NRnSWk4NXhtM0v40W7/mr35PxbJ8rQ==";
-	static const char* keyB64 = "BgIAAACkAABSU0ExAAQAAAEAAQDpZxVXfzRLZYd4pk5DwNUiKVKYwUyz0P5tiJX8506KaQlyznJufhTFf5tqnpMem08AoMbK3uKkPB46qTkRf+kyn/CLCW2wjfEbeTJnENKqmz4oHQu3CSJI2Wy4AT/6NtW8TF4F9Q67/dYsyiQgrhnYnTRdMHy1+5+e+O1l7nPUuA==";
+	static const char* keyB64 = RBX::privCryptKey.c_str();
 	char pbKeyBlob[256];
 	int dwBlobLen = 256;
 
@@ -73,7 +74,8 @@ void Crypt::verifySignatureBase64(std::string message, std::string signatureBase
 			CryptVerifySignature function to verify the signature.
 		*/
 		BYTE signatureRev[10240];
-		for (int i=0; i<signatureLen; ++i)
+		// FUCK YOU ROBLOX!!!
+		for (int i = 0; i < signatureLen && i <= 10240; ++i)
 			signatureRev[i] = signature[signatureLen - i - 1];
 
 #pragma warning(push)

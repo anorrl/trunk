@@ -227,6 +227,9 @@
     <ClInclude Include="OperationalSecurity.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\ClientShared\private.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="gSOAP\generate.bat">

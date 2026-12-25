@@ -311,5 +311,8 @@
     <ClInclude Include="include\XStudioBuild.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\ClientShared\private.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
