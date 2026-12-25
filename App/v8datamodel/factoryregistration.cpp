@@ -12,7 +12,7 @@
 #include "v8datamodel/Backpack.h"
 #include "v8datamodel/BadgeService.h"
 #include "v8datamodel/BasicPartInstance.h"
-//#include "v8datamodel/MeshPartInstance.h"
+#include "v8datamodel/MeshPartInstance.h"
 #include "v8datamodel/BevelMesh.h"
 #include "v8datamodel/BlockMesh.h"
 #include "v8datamodel/CacheableContentProvider.h"
@@ -475,7 +475,7 @@ RBX_REGISTER_CLASS(PartInstance);
 RBX_REGISTER_CLASS(FormFactorPart);
 RBX_REGISTER_CLASS(BasicPartInstance);
 RBX_REGISTER_CLASS(ExtrudedPartInstance);
-//RBX_REGISTER_CLASS(MeshPartInstance);
+RBX_REGISTER_CLASS(MeshPartInstance);
 RBX_REGISTER_CLASS(PART::Wedge);
 RBX_REGISTER_CLASS(Decal);
 RBX_REGISTER_CLASS(DecalTexture);

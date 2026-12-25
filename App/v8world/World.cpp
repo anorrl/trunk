@@ -2,6 +2,7 @@
 #include "stdafx.h"
 
 #include "V8DataModel/PartOperation.h"
+#include "V8DataModel/MeshPartInstance.h"
 #include "V8World/World.h"
 #include "V8World/Contact.h"
 #include "V8World/Joint.h"
@@ -1162,13 +1163,17 @@ void World::joinAll()
 	{
 		// CSG PHYSICS LOADING HACK
 		PartInstance* part = PartInstance::fromPrimitive(primitives[i]);
-		if(PartOperation* partOp = RBX::Instance::fastDynamicCast<PartOperation>(part))
+		if (PartOperation* partOp = RBX::Instance::fastDynamicCast<PartOperation>(part))
 		{
-				partOp->trySetPhysicsData();
+			partOp->trySetPhysicsData();
 		}
-		// CSG PHYSICS LOADING HACK
+		if (MeshPartInstance* meshPart = RBX::Instance::fastDynamicCast<MeshPartInstance>(part))
+		{
+			meshPart->trySetPhysicsData();
+		}
 
-			if (!canSkipJoinAllForPrimitive(primitives[i])) 
+		// CSG PHYSICS LOADING HACK
+		if (!canSkipJoinAllForPrimitive(primitives[i]))
 		{
 			createAutoJoints(primitives[i]);
 		}

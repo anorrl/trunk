@@ -17,7 +17,7 @@
 #include "v8datamodel/BlockMesh.h"
 #include "v8datamodel/CylinderMesh.h"
 #include "v8datamodel/PartCookie.h"
-//#include "v8datamodel/MeshPartInstance.h"
+#include "v8datamodel/MeshPartInstance.h"
 
 
 #include "Material.h"
@@ -1003,7 +1003,7 @@ MaterialGenerator::Result MaterialGenerator::createMaterialForPart(PartInstance*
             : createDefaultMaterial(part, flags, SMOOTH_PLASTIC_MATERIAL);
     }
 
-    /*if (MeshPartInstance* meshPart = part->fastDynamicCast<MeshPartInstance>())
+    if (MeshPartInstance* meshPart = part->fastDynamicCast<MeshPartInstance>())
     {
         TextureId textureId = TextureId("arlasset://textures/meshPartFallback.png");
         unsigned int flag = Flag_ForceDecalTexture;
@@ -1020,7 +1020,7 @@ MaterialGenerator::Result MaterialGenerator::createMaterialForPart(PartInstance*
 
         return texture.getTexture() ? Result(createTexturedMaterial(texture, textureId.toString(), flags), Result_UsesTexture)
             : createDefaultMaterial(part, flags, SMOOTH_PLASTIC_MATERIAL);
-    }*/
+    }
     
     if ((flags & Flag_DisableMaterialsAndStuds) != 0 || (specialShape != NULL && forceFlatPlastic(specialShape)))
         return createDefaultMaterial(part, flags, SMOOTH_PLASTIC_MATERIAL);

@@ -28,7 +28,7 @@
 #include "v8datamodel/PartOperation.h"
 #include "v8datamodel/PartOperationAsset.h"
 #include "v8datamodel/SolidModelContentProvider.h"
-//#include "v8datamodel/MeshPartInstance.h"
+#include "v8datamodel/MeshPartInstance.h"
 
 #include "g3d/g3dmath.h"
 
@@ -598,10 +598,10 @@ namespace Graphics
 
 		// Check if this is a double-sided mesh part
 		bool isDoubleSided = false;
-		/*if (MeshPartInstance* meshPart = part->fastDynamicCast<MeshPartInstance>())
+		if (MeshPartInstance* meshPart = part->fastDynamicCast<MeshPartInstance>())
 		{
 			isDoubleSided = meshPart->getDoubleSided();
-		}*/
+		}
 
 		size_t vertexOffset = mVertexCount;
 		size_t indexOffset = mIndexCount;
@@ -617,7 +617,7 @@ namespace Graphics
 		Color4uint8 extra = getExtra(part, options);
 		Vector3 scale = getMeshScale(part, specialShape, humanoidIdentifier);
 
-		/*if (MeshPartInstance* meshPart = part->fastDynamicCast<MeshPartInstance>())
+		if (MeshPartInstance* meshPart = part->fastDynamicCast<MeshPartInstance>())
 		{
 			if (boost::shared_ptr<FileMeshData> fileMeshData = meshPart->getMeshData())
 			{
@@ -631,7 +631,7 @@ namespace Graphics
 			{
 				return;
 			}
-		}*/
+		}
 
 		const CoordinateFrame& cframe = options.cframe;
 		Vertex* vertices = mVertices;
@@ -2347,7 +2347,7 @@ namespace Graphics
 		DataModelMesh* specialShape = getSpecialShape(part);
 		
 		// meshpartinstance
-		/*if (MeshPartInstance* meshPart = part->fastDynamicCast<MeshPartInstance>())
+		if (MeshPartInstance* meshPart = part->fastDynamicCast<MeshPartInstance>())
 		{
 			// If we have meshparts, this is most likely a R15 character
 			// Should probably add a check just to make sure down the line
@@ -2371,7 +2371,7 @@ namespace Graphics
 			boost::shared_ptr<FileMeshData> fileMeshData = fetchMesh<MeshContentProvider, FileMeshData, MeshId>(meshPart->getMeshId(), part, asyncResult);
 			meshPart->setMeshData(fileMeshData);
 			return Resources(fileMeshData ? fileMeshData : kDummyMeshData);
-		}*/
+		}
 
 		// handle parts with file mesh
 		if (FileMesh* shape = getFileMesh(specialShape))

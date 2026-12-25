@@ -31,7 +31,7 @@
 #include "v8datamodel/ModelInstance.h"
 #include "v8datamodel/Selection.h"
 #include "v8datamodel/PartInstance.h"
-//#include "v8datamodel/MeshPartInstance.h"
+#include "v8datamodel/MeshPartInstance.h"
 #include "v8datamodel/PartOperation.h"
 #include "v8datamodel/Workspace.h"
 #include "util/ScopedAssign.h"
@@ -3364,7 +3364,7 @@ PropertyItem* PropertyItem::createItem(const RBX::Reflection::PropertyDescriptor
         return new ColorSequencePropertyItem(pPropertyDescriptor);
 
 	const RBX::Reflection::TypedPropertyDescriptor<RBX::ContentId>* pContentProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::ContentId>*>(pPropertyDescriptor);
-	if (pContentProp) //&& !(*pPropertyDescriptor == RBX::MeshPartInstance::prop_meshPartTextureId || *pPropertyDescriptor == RBX::MeshPartInstance::prop_meshPartId))
+	if (pContentProp && !(*pPropertyDescriptor == RBX::MeshPartInstance::prop_meshPartTextureId || *pPropertyDescriptor == RBX::MeshPartInstance::prop_meshPartId))
 		return new ScriptAssetPropertyItem(pPropertyDescriptor);
 
 	const RBX::Reflection::TypedPropertyDescriptor<RBX::Rect2D>* pRectProp = dynamic_cast< const RBX::Reflection::TypedPropertyDescriptor<RBX::Rect2D>*>(pPropertyDescriptor);

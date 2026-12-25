@@ -1775,6 +1775,9 @@
     <ClCompile Include="v8datamodel\TweenBase.cpp">
       <Filter>Source Files\V8DataModel Source</Filter>
     </ClCompile>
+    <ClCompile Include="v8datamodel\MeshPartInstance.cpp">
+      <Filter>Source Files\V8DataModel Source</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Lua-5.1.4\src\lapi.h">
@@ -3650,6 +3653,9 @@
       <Filter>Header Files\V8DataModel Header</Filter>
     </ClInclude>
     <ClInclude Include="include\v8datamodel\TweenBase.h">
+      <Filter>Header Files\V8DataModel Header</Filter>
+    </ClInclude>
+    <ClInclude Include="include\v8datamodel\MeshPartInstance.h">
       <Filter>Header Files\V8DataModel Header</Filter>
     </ClInclude>
   </ItemGroup>

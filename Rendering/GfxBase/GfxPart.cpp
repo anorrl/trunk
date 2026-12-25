@@ -4,6 +4,7 @@
 #include "v8datamodel/Decal.h"
 #include "v8datamodel/Workspace.h"
 #include "v8datamodel/PartInstance.h"
+#include "v8datamodel/MeshPartInstance.h"
 #include "v8datamodel/BasicPartInstance.h"
 #include "v8datamodel/ExtrudedPartInstance.h"
 #include "v8datamodel/PrismInstance.h"
@@ -201,6 +202,14 @@ namespace RBX
 			invalidateEntity();
 		}
 		else if (*descriptor == PartOperation::desc_FormFactor)
+		{
+			invalidateEntity();
+		}
+		else if (*descriptor == MeshPartInstance::prop_meshPartId)
+		{
+			invalidateEntity();
+		}
+		else if (*descriptor == MeshPartInstance::prop_meshPartTextureId)
 		{
 			invalidateEntity();
 		}
