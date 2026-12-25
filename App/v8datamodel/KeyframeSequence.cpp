@@ -7,7 +7,7 @@
 #include "V8DataModel/JointInstance.h"
 #include "V8DataModel/Workspace.h"
 
-DYNAMIC_FASTFLAGVARIABLE(AnimationEasingStylesEnabled, false)
+DYNAMIC_FASTFLAGVARIABLE(AnimationEasingStylesEnabled, true)
 DYNAMIC_FASTFLAGVARIABLE(CachedPoseInitialized, false)
 
 namespace RBX {
