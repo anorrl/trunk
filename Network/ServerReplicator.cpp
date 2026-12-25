@@ -2229,6 +2229,12 @@ void ServerReplicator::onPlaceAuthenticationComplete(PlaceAuthenticationState pl
 }
 
 #if defined(RBX_RCC_SECURITY)
+static inline bool ends_with(std::string const& value, std::string const& ending)
+{
+	if (ending.size() > value.size()) return false;
+	return std::equal(ending.rbegin(), ending.rend(), value.rbegin());
+}
+
 void CheatHandlingServerReplicator::PlaceAuthenticationThreadImpl(int previousPlaceId, int requestedPlaceId)
 {
     placeAuthenticationState = PlaceAuthenticationState_Requesting;
@@ -2241,9 +2247,9 @@ void CheatHandlingServerReplicator::PlaceAuthenticationThreadImpl(int previousPl
 #endif
 
     std::string baseUrl = ServiceProvider::create<ContentProvider>(this)->getApiBaseUrl();
-    char urlBuf[2048] = {0};
+	char urlBuf[2048] = { 0 };
 
-	sprintf_s(urlBuf, 2048, "%suniverses/validate-place-join?originPlaceId=%d&destinationPlaceId=%d", baseUrl.c_str(), previousPlaceId, requestedPlaceId);
+	sprintf_s(urlBuf, 2048, "%s%suniverses/validate-place-join?originPlaceId=%d&destinationPlaceId=%d", baseUrl.c_str(), ends_with(baseUrl, "/") ? "" : "/", previousPlaceId, requestedPlaceId);
 
     std::string url = urlBuf;
     try
@@ -2449,9 +2455,7 @@ FilterResult ServerReplicator::filterReceivedChangedProperty(Instance* instance,
 		return Reject;
 
 	if (isCloudEdit())
-	{
 		return Accept;
-	}
 
 	if (strictFilter)
 	{
@@ -2490,9 +2494,7 @@ FilterResult ServerReplicator::filterReceivedParent( Instance* instance, Instanc
 	RBXASSERT(instance);
 
 	if (isCloudEdit())
-	{
 		return Accept;
-	}
 
 	if (Super::filterReceivedParent(instance, parent) == Reject)
 		return Reject;
