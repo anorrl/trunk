@@ -5,12 +5,7 @@
 #include <boost/algorithm/string/predicate.hpp>
 #include <sstream>
 
-
-#ifdef RBX_PLATFORM_DURANGO
 #define DEFAULT_URL_SCHEMA "https"
-#else
-#define DEFAULT_URL_SCHEMA "https"
-#endif
 
 std::string trim_trailing_slashes(const std::string &path) 
 {
@@ -23,12 +18,6 @@ static std::string BuildGenericApiUrl(const std::string &baseUrl, const std::str
     std::string serviceName(serviceNameIn);
     std::string rbxUrl = ".anorrl.com";
 	size_t pos = baseUrl.find(rbxUrl);
-	if (pos == std::string::npos)
-	{
-		rbxUrl = ".robloxlabs.com";
-		pos =  baseUrl.find(rbxUrl);
-	}
-
 	std::string subUrl = baseUrl.substr(0, pos);
     
 	if (subUrl == "www" || subUrl == "http://www" || subUrl == "https://www" || subUrl == "m" || subUrl == "http://m" || subUrl == "https://m") //prod
@@ -64,7 +53,7 @@ static std::string BuildGenericApiUrl(const std::string &baseUrl, const std::str
             subUrl = subUrl.replace(0, 2, "");
 			url = format_string("%s://%sapi.%s%s/%s/?apiKey=%s", scheme, serviceName.c_str(), subUrl.c_str(), rbxUrl.c_str(), path.c_str(), key.c_str());
         }
-		else if (subUrl.find(".sitetest3") != -1) // Special case for URLs like alberto.sitetest3, navin.sitetest3, etc..
+		else if (subUrl.find("sitetest") != -1) // Special case for URLs like sitetest3, sitetest1, etc..
 		{
 			url = format_string("%s://%sapi.sitetest3%s/%s/?apiKey=%s", scheme, serviceName.c_str(), rbxUrl.c_str(), path.c_str(), key.c_str());
 		}

@@ -695,6 +695,8 @@ bool Server::securityKeyMatches(const std::string& key)
 		return true;
 	}
 
+	RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, "security key match: %s", key.c_str());
+
 	boost::mutex::scoped_lock lock(securityVersionsMutex);
 	if (allowedSecurityVersions.empty())
 		return true;

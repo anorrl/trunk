@@ -322,7 +322,7 @@ echo placeholder &gt; "$(ProjectDir)$(OutDir)boost.pdb"
     <Image Include="icon1.ico" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="RCCService.rc" />
+    <ResourceCompile Include="ACCService.rc" />
   </ItemGroup>
   <ItemGroup>
     <PublishDLLDependency Include="gameserver.txt" />

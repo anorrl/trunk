@@ -269,7 +269,7 @@
     </Image>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="RCCService.rc">
+    <ResourceCompile Include="ACCService.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
   </ItemGroup>

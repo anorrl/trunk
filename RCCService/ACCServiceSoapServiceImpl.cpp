@@ -118,7 +118,7 @@ DYNAMIC_FASTINTVARIABLE(TaskSchedulerThreadCountEnum, 1)
 
 DYNAMIC_FASTFLAGVARIABLE(DebugCrashOnFailToLoadClientSettings, false)
 
-DYNAMIC_FASTFLAGVARIABLE(UseNewSecurityKeyApi, false);
+DYNAMIC_FASTFLAGVARIABLE(UseNewSecurityKeyApi, true);
 DYNAMIC_FASTFLAGVARIABLE(UseNewMemHashApi, false);
 DYNAMIC_FASTSTRINGVARIABLE(MemHashConfig, "");
 FASTINTVARIABLE(ACCServiceThreadCount, RBX::TaskScheduler::Threads1)
@@ -1268,9 +1268,9 @@ CWebService::CWebService(bool crashUploadOnly) :
 	fetchClientSettingsThread.reset(new boost::thread(RBX::thread_wrapper(boost::bind(&CWebService::validateClientSettings, this), "CWebService::validateClientSettings")));
 
 	// load and set security versions immediately at start up so it's guaranteed to be there when server is launched
-	securityKeyUpdater.reset(new SecurityKeyUpdater(GetSecurityKeyUrl2(GetBaseURL(), "2b4ba7fc-5843-44cf-b107-ba22d3319dcd")));
-	md5Updater.reset(new MD5Updater(GetMD5HashUrl(GetBaseURL(), "2b4ba7fc-5843-44cf-b107-ba22d3319dcd")));
-	memHashUpdater.reset(new MemHashUpdater(GetMemHashUrl(GetBaseURL(), "2b4ba7fc-5843-44cf-b107-ba22d3319dcd")));
+	securityKeyUpdater.reset(new SecurityKeyUpdater(GetSecurityKeyUrl2(GetBaseURL(), RBX::privACCAPIKey)));
+	md5Updater.reset(new MD5Updater(GetMD5HashUrl(GetBaseURL(), RBX::privACCAPIKey)));
+	memHashUpdater.reset(new MemHashUpdater(GetMemHashUrl(GetBaseURL(), RBX::privACCAPIKey)));
 
 	if (DFFlag::UseNewSecurityKeyApi)
 	{
@@ -1410,7 +1410,7 @@ std::vector<std::string> CWebService::fetchAllowedSecurityVersions()
 
 	std::vector<std::string> versions;
 
-	std::string url = GetSecurityKeyUrl(baseUrl, "2b4ba7fc-5843-44cf-b107-ba22d3319dcd");
+	std::string url = GetSecurityKeyUrl(baseUrl, RBX::privACCAPIKey);
 
 	RBX::Http request(url);
 
