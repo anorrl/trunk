@@ -44,7 +44,6 @@
 // should be okay as long as our data is not over 2gb in size
 #pragma warning(disable: 4244)
 #include <boost/iostreams/copy.hpp>
-#include <boost/iostreams/filter/zlib.hpp>
 #include <boost/iostreams/filter/gzip.hpp>
 #pragma warning(pop)
 
