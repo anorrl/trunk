@@ -17,10 +17,11 @@ static void png_write_data(png_structp png_ptr,
     png_bytep data,
     png_size_t length) {
 
-    debugAssert( png_ptr->io_ptr != NULL );
-    debugAssert( data != NULL );
+    png_voidp io_ptr = png_get_io_ptr(png_ptr);
+    debugAssert(io_ptr != NULL);
+    debugAssert(data != NULL);
 
-    ((BinaryOutput*)png_ptr->io_ptr)->writeBytes(data, length);
+    static_cast<BinaryOutput*>(io_ptr)->writeBytes(data, length);
 }
 
 //libpng required function signature
@@ -34,12 +35,14 @@ static void png_flush_data(
 static void png_error(
     png_structp png_ptr,
     png_const_charp error_msg) {
-    
-    (void)png_ptr;
+
     debugAssert( error_msg != NULL );
-    
-    png_ptr->error_ptr = const_cast<png_charp>(error_msg);
-    longjmp(png_ptr->jmpbuf, 1);
+    png_const_charp* out_error_msg = static_cast<png_const_charp*>(png_get_error_ptr(png_ptr));
+    if (out_error_msg != NULL) {
+        *out_error_msg = error_msg;
+    }
+
+    png_longjmp(png_ptr, 1);
 }
 
 
@@ -56,13 +59,17 @@ static void png_read_data(
     png_bytep data,
     png_size_t length) {
 
+        
 
-        debugAssert( png_ptr->io_ptr != NULL );
+        debugAssert(png_get_io_ptr(png_ptr) != NULL );
         debugAssert( length >= 0 );
         debugAssert( data != NULL );
 
-        int64 pos = ((BinaryInput*)png_ptr->io_ptr)->getPosition();
-        int64 binaryOutputLen = ((BinaryInput*)png_ptr->io_ptr)->getLength();
+        BinaryInput* input = static_cast<BinaryInput*>(png_get_io_ptr(png_ptr));
+        debugAssert(input != NULL);
+
+        int64 pos = input->getPosition();
+        int64 binaryOutputLen = input->getLength();
 
         if (pos + length > binaryOutputLen)
         {
@@ -70,7 +77,7 @@ static void png_read_data(
             G3D::png_error(png_ptr, "Trying to load incomplete image");
         }
 
-        ((BinaryInput*)png_ptr->io_ptr)->readBytes(data, length);
+        input->readBytes(data, length);
 }
 
 
@@ -88,7 +95,7 @@ void GImage::encodePNG(
     }
 
     // PNG library requires that the height * pointer size fit within an int
-    if (png_uint_32(m_height) * png_sizeof(png_bytep) > PNG_UINT_32_MAX) {
+    if (png_uint_32(m_height) * sizeof(png_bytep) > PNG_UINT_32_MAX) {
         throw GImage::Error("Unsupported PNG height.");
     }
 
@@ -99,8 +106,8 @@ void GImage::encodePNG(
         throw GImage::Error("Unable to initialize PNG encoder." );
     }
     
-    if (setjmp(png_ptr->jmpbuf)) {
-        const char* message = png_ptr->error_ptr ? static_cast<const char*>(png_ptr->error_ptr) : "Unknown PNG error";
+    if (setjmp(png_jmpbuf(png_ptr))) {
+        const char* message = png_get_error_ptr(png_ptr) ? static_cast<const char*>(png_get_error_ptr(png_ptr)) : "Unknown PNG error";
         
         throw GImage::Error(message);
     }
@@ -192,8 +199,8 @@ void GImage::decodePNG(
         throw GImage::Error("Unable to initialize PNG decoder.");
     }
     
-    if (setjmp(png_ptr->jmpbuf)) {
-        const char* message = png_ptr->error_ptr ? static_cast<const char*>(png_ptr->error_ptr) : "Unknown PNG error";
+    if (setjmp(png_jmpbuf(png_ptr))) {
+        const char* message = png_get_error_ptr(png_ptr) ? static_cast<const char*>(png_get_error_ptr(png_ptr)) : "Unknown PNG error";
         
         throw GImage::Error(message);
     }
@@ -256,7 +263,7 @@ void GImage::decodePNG(
 
     size_t bytesToAlloc = 0;
 
-    if ((color_type == PNG_COLOR_TYPE_RGBA) || ((color_type == PNG_COLOR_TYPE_PALETTE) && (png_ptr->num_trans > 0)) || (color_type ==  PNG_COLOR_TYPE_RGB && has1BitAlpha)) 
+    if ((color_type == PNG_COLOR_TYPE_RGBA) || ((color_type == PNG_COLOR_TYPE_PALETTE) && (png_get_valid(png_ptr, info_ptr, PNG_INFO_tRNS) > 0)) || (color_type ==  PNG_COLOR_TYPE_RGB && has1BitAlpha))
     {
         m_channels = 4;
     }
