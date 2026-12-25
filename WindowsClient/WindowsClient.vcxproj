@@ -57,21 +57,21 @@
     <_ProjectFileVersion>11.0.50727.1</_ProjectFileVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(BUILD_PATH)\Player\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <TargetName>RobloxPlayerBetaRaw.exe</TargetName>
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(BUILD_PATH)\Player\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <TargetName>ANORRLPlayerBetaRaw</TargetName>
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NoOpt|Win32'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(BUILD_PATH)\Player\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <TargetName>RobloxPlayerBetaRaw</TargetName>
@@ -129,7 +129,7 @@
     <Link>
       <AdditionalDependencies>$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.lib;sensapi.lib;wmvcore.lib;DxErr.lib;Urlmon.lib;libcurl_a.lib;fmod_vc.lib;Secur32.lib;Wldap32.lib;wininet.lib;Normaliz.lib;Crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)ANORRLPlayerBetaRaw.exe</OutputFile>
-      <AdditionalLibraryDirectories>$(CONTRIB_PATH)\fmod\win32\lib;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\builds\libcurl-vc11-x86-release-static-sspi-schannel\lib;$(CONTRIB_PATH)\SDL2\VisualC\Win32\Release;$(CONTRIB_PATH)\SDL\SDL2-2.0.3\lib\x86;$(DXSDK_DIR)\Lib\x86;$(CONTRIB_PATH)\boost_1_56_0\stage\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(CONTRIB_PATH)\fmod\win32\lib;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\builds\libcurl-vc11-x86-release-static-sspi-schannel\lib;$(CONTRIB_PATH)\SDL2\VisualC\Win32\Release;$(CONTRIB_PATH)\SDL\SDL2-2.0.3\lib\x86;$(DXSDK_DIR)\Lib\x86;$(CONTRIB_PATH)\boost_1_56_0\stage\lib;$(SolutionDir)zlib\bin\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <OptimizeReferences>true</OptimizeReferences>
@@ -145,24 +145,24 @@
     </Link>
     <PostBuildEvent>
       <Command>
-copy /Y ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBetaRaw.pdb ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBeta.pdb
-copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\VMProtect_Con.exe ..\WindowsClient\$(Platform)\$(Configuration)\VMProtect_Con.exe
-copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\ANORRLPlayer.exe.vmp ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayer.exe.vmp
-copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\VMProtect.key ..\WindowsClient\$(Platform)\$(Configuration)\VMProtect.key
-..\WindowsClient\$(Platform)\$(Configuration)\VMProtect_Con.exe  ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBetaRaw.exe -pf ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayer.exe.vmp
-copy /Y  ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBeta.tmp  ..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBeta.exe
-..\WindowsClient\$(Platform)\$(Configuration)\ANORRLPlayerBeta.exe -w 195936478
+copy /Y $(BUILD_PATH)\Player\$(Platform)\$(Configuration)\ANORRLPlayerBetaRaw.pdb $(OutDir)\ANORRLPlayerBeta.pdb
+copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\VMProtect_Con.exe  $(OutDir)\VMProtect_Con.exe
+copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\ANORRLPlayer.exe.vmp  $(OutDir)\ANORRLPlayer.exe.vmp
+copy /Y $(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\VMProtect.key  $(OutDir)\VMProtect.key
+ $(OutDir)\VMProtect_Con.exe   $(OutDir)\ANORRLPlayerBetaRaw.exe -pf $(BUILD_PATH)\Player\$(Platform)\$(Configuration)\ANORRLPlayer.exe.vmp
+copy /Y $(OutDir)\ANORRLPlayerBeta.tmp  $(OutDir)\ANORRLPlayerBeta.exe
+ $(OutDir)\ANORRLPlayerBeta.exe -w 195936478
 
-if not exist ..\WindowsClient\$(Platform)\$(Configuration)\Log.dll (
-echo placeholder &gt; ..\WindowsClient\$(Platform)\$(Configuration)\Log.dll
+if not exist $(BUILD_PATH)\Player\$(Platform)\$(Configuration)\Log.dll (
+echo placeholder &gt; $(BUILD_PATH)\Player\$(Platform)\$(Configuration)\Log.dll
 )
 
-if not exist ..\WindowsClient\$(Platform)\$(Configuration)\boost.dll (
-echo placeholder &gt; ..\WindowsClient\$(Platform)\$(Configuration)\boost.dll
+if not exist $(BUILD_PATH)\Player\$(Platform)\$(Configuration)\boost.dll (
+echo placeholder &gt; $(BUILD_PATH)\Player\$(Platform)\$(Configuration)\boost.dll
 )
 
-if not exist ..\WindowsClient\$(Platform)\$(Configuration)\boost.pdb (
-echo placeholder &gt; ..\WindowsClient\$(Platform)\$(Configuration)\boost.pdb
+if not exist $(BUILD_PATH)\Player\$(Platform)\$(Configuration)\boost.pdb (
+echo placeholder &gt;$(BUILD_PATH)\Player\$(Platform)\$(Configuration)\boost.pdb
 )
 
 "$(SolutionDir)buildshaders.bat"
