@@ -686,16 +686,10 @@ void Server::registerPlaceAuthenticationResult(int originPlaceId, int result)
 bool Server::securityKeyMatches(const std::string& key)
 {
 	if (FFlag::DebugLocalACCServerConnection)
-	{
 		return true;
-	}
 
 	if (isCloudEdit())
-	{
 		return true;
-	}
-
-	RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, "security key match: %s", key.c_str());
 
 	boost::mutex::scoped_lock lock(securityVersionsMutex);
 	if (allowedSecurityVersions.empty())
