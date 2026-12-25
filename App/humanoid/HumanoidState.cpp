@@ -53,6 +53,7 @@ DYNAMIC_FASTFLAGVARIABLE(ClampRunSignalMinSpeed, false)
 DYNAMIC_FASTFLAGVARIABLE(EnableClimbingDirection, false)
 DYNAMIC_FASTFLAGVARIABLE(FixJumpGracePeriod, true)
 DYNAMIC_FASTFLAGVARIABLE(EnableHipHeight, false)
+DYNAMIC_FASTFLAGVARIABLE(SetFloorMaterialToAirWhenNoPartRayCast, true)
 
 FASTFLAG(DebugHumanoidRendering)
 
@@ -1304,6 +1305,9 @@ void HumanoidState::findFloor(shared_ptr<PartInstance>& oldFloor)
 			return;
 		}
 
+		// Force set to air material (nothing) if no part is found because I NEED THIS! - kuro
+		if (floorPart == NULL && DFFlag::SetFloorMaterialToAirWhenNoPartRayCast)
+			floorMaterial = RBX::AIR_MATERIAL;
 	}
 }
 
