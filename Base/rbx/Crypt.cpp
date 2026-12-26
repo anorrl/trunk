@@ -10,6 +10,10 @@
 
 #include "private.h"
 
+#ifndef __ARL_PRIVATE_H__
+#error You need to setup a private.h in ClientShared!
+#endif
+
 namespace RBX {
 
 Crypt::Crypt()

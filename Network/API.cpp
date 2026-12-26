@@ -12,6 +12,10 @@
 #include "Marker.h"
 #include "private.h"
 
+#ifndef __ARL_PRIVATE_H__
+#error You need to setup a private.h in ClientShared!
+#endif
+
 #include "NetworkSettings.h"
 #include "V8DataModel/DataModel.h"
 #include "V8DataModel/GlobalSettings.h"

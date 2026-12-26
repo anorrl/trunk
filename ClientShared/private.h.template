@@ -1,0 +1,29 @@
+#pragma once
+#ifndef __ARL_PRIVATE_H__
+#define __ARL_PRIVATE_H__
+
+#include "util/Utilities.h"
+#include <string>
+
+namespace RBX {
+	// security key: generated externally (version+platform+product+salt), modify per release, send from client to server
+	static std::string privNetSalt = "AWESOMESALT";
+	static std::string privSecurityKey = RBX::rot13(RBX::sha1("VERSION"
+#if (defined(_WIN32) && (defined(LOVE_ALL_ACCESS) || defined(_NOOPT) || defined(_DEBUG) || defined(RBX_TEST_BUILD))) || (defined(__APPLE__) && defined(__arm__)) || defined(__ANDROID__) || (defined(__APPLE__) && defined(__aarch64__)) || defined(RBX_PLATFORM_DURANGO)
+		"iosapp"
+#elif defined(_WIN32)
+		"pcplayer"
+#elif defined(__APPLE__) && defined(__i386)
+		"macplayer"
+#elif defined(__linux__)
+		"linuxplayer"
+#else
+#error "Unsupported platform"
+#endif
+		+ RBX::privNetSalt));
+	static std::string privCryptKey = "BASE64BULLSHIT";
+#ifdef RBX_RCC_SECURITY
+	static std::string privACCAPIKey = "APIKEYYEAH";
+#endif
+}
+#endif

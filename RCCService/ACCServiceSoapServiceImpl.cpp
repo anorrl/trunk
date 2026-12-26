@@ -14,6 +14,10 @@
 #include "boost/foreach.hpp"
 #include "private.h"
 
+#ifndef __ARL_PRIVATE_H__
+#error You need to setup a private.h in ClientShared!
+#endif
+
 #pragma comment(lib, "opengl32.lib")
 #pragma comment(lib, "glu32.lib")
 
