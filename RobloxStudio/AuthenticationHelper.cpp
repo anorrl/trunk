@@ -391,8 +391,9 @@ int AuthenticationHelper::authenticateWebKitFromHttp()
 	// first verify is we've an user id for http, if not then just return
 	if (getHttpUserId() <= 0)
 		return 0;
-
-	QString requestURL = RobloxSettings::getBaseURL() + "/Login/RequestAuth.ashx";
+	
+	QString baseURL = FFlag::UseBuildGenericGameUrl ? RobloxSettings::getApiBaseURL() : RobloxSettings::getBaseURL();
+	QString requestURL = baseURL + "/Login/RequestAuth.ashx";
 	requestURL.replace("http:", "https:");
 	// need to add user agent, to make sure we get authorization URL
 	RBX::HttpAux::AdditionalHeaders externalHeaders;
@@ -482,8 +483,7 @@ bool AuthenticationHelper::authenticateHttpSession(const QString& authentication
 bool AuthenticationHelper::authenticateHttpSession()
 {
 	bool result = false;
-	QString baseURL = RobloxSettings::getBaseURL();
-
+	QString baseURL = FFlag::UseBuildGenericGameUrl ? RobloxSettings::getApiBaseURL() : RobloxSettings::getBaseURL();
 	QString authRequest = baseURL + "/Login/RequestAuth.ashx";
 	authRequest.replace("http:", "https:");
 
@@ -595,7 +595,8 @@ bool AuthenticationHelper::authenticateQtWebkitSession()
 	// if authenticated then authenticate webkit session too
 	if (httpUserId > 0)
 	{
-		QString requestURL = RobloxSettings::getBaseURL() + "/Login/RequestAuth.ashx";
+		QString baseURL = FFlag::UseBuildGenericGameUrl ? RobloxSettings::getApiBaseURL() : RobloxSettings::getBaseURL();
+		QString requestURL = baseURL + "/Login/RequestAuth.ashx";
 		requestURL.replace("http:", "https:");
 
 		// need to add user agent, to make sure we get authorization URL
