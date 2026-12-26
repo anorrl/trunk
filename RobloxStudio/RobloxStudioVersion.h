@@ -4,7 +4,7 @@
 #define STRINGIFY(x) #x
 #define TOSTRING(x) STRINGIFY(x)
 
-#define VER_FILEVERSION             0,2,0,0
+#define VER_FILEVERSION             0,2,0,1
 #define VER_FILEVERSION_STR         TOSTRING(VER_FILEVERSION)
 
 #define VER_PRODUCTVERSION          0,2,0,0
