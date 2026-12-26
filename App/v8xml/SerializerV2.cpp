@@ -182,7 +182,7 @@ void SerializerV2::loadXML(std::istream& stream, RBX::DataModel* dataModel)
 	else
 	{
 		schemaVersionLoading = 1;
-		throw std::runtime_error("SerializerV2::loadXML ill-formed XML. No Roblox tag");
+		throw std::runtime_error("SerializerV2::loadXML ill-formed XML. No ANORRL tag");
 	}
 
 	// Should we need to do this???

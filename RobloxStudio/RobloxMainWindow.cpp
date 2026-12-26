@@ -1266,7 +1266,7 @@ void RobloxMainWindow::fileOpen()
 	
 	fileName = QFileDialog::getOpenFileName(
 		this, 
-		tr("Open Roblox File"), 
+		tr("Open ANORRL File"), 
 		m_LastDirectory, 
 		tr(RobloxIDEDoc::getOpenFileFilters()));
 
@@ -1283,7 +1283,7 @@ void RobloxMainWindow::fileOpenRecentSaves()
 	
 	fileName = QFileDialog::getOpenFileName(
 		this, 
-		tr("Open Roblox File"), 
+		tr("Open ANORRL File"), 
 		AuthoringSettings::singleton().recentSavesDir.absolutePath(), 
 		tr(RobloxIDEDoc::getOpenFileFilters()));
 

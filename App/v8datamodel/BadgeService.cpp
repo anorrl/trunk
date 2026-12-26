@@ -132,7 +132,7 @@ namespace RBX {
 	{
 		if(!Workspace::serverIsPresent(this)){
 			//Throw a friendly exception to the users that they can't get badges during user games
-			StandardOut::singleton()->printf(MESSAGE_WARNING, "Sorry, badges can only be queried by the Roblox game servers");
+			StandardOut::singleton()->printf(MESSAGE_WARNING, "Sorry, badges can only be queried by the ANORRL game servers");
 			resumeFunction(false);
 			return;
 		}
@@ -212,7 +212,7 @@ namespace RBX {
 	{
 		if(!Workspace::serverIsPresent(this)){
 			//Throw a friendly exception to the users that they can't get badges during user games
-			StandardOut::singleton()->printf(MESSAGE_WARNING, "Sorry, badges can only be tested if they are disabled on Roblox game servers");
+			StandardOut::singleton()->printf(MESSAGE_WARNING, "Sorry, badges can only be tested if they are disabled on ANORRL game servers");
 			resumeFunction(true);
 			return;
 		}
@@ -370,7 +370,7 @@ namespace RBX {
 	{
 		if(!Workspace::serverIsPresent(this)){
 			//Throw a friendly exception to the users that they can't get badges during user games
-			StandardOut::singleton()->printf(MESSAGE_WARNING, "Sorry, badges can only be awarded by Roblox game servers");
+			StandardOut::singleton()->printf(MESSAGE_WARNING, "Sorry, badges can only be awarded by ANORRL game servers");
 			resumeFunction(false);
 			return;
 		}
