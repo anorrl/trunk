@@ -10,18 +10,17 @@ local CoreGuiService = game:GetService('CoreGui')
 local PlayersService = game:GetService('Players')
 local ChatService = game:GetService("Chat")
 local TextService = game:GetService("TextService")
-local GameOptions = settings()["Game Options"]
 --[[ END OF SERVICES ]]
 
 
 while PlayersService.LocalPlayer == nil do PlayersService.ChildAdded:wait() end
-local GuiRoot = CoreGuiService:WaitForChild('RobloxGui')
+local GuiRoot = CoreGuiService:WaitForChild('ANORRLGui')
 local playerDropDownModule = require(GuiRoot.Modules:WaitForChild("PlayerDropDown"))
 local blockingUtility = playerDropDownModule:CreateBlockingUtility()
 
 
 --[[ SCRIPT VARIABLES ]]
-local CHAT_BUBBLE_FONT = Enum.Font.SourceSans
+local CHAT_BUBBLE_FONT = Enum.Font.NotoSans
 local CHAT_BUBBLE_FONT_SIZE = Enum.FontSize.Size24 -- if you change CHAT_BUBBLE_FONT_SIZE_INT please change this to match
 local CHAT_BUBBLE_FONT_SIZE_INT = 24 -- if you change CHAT_BUBBLE_FONT_SIZE please change this to match
 local CHAT_BUBBLE_LINE_HEIGHT = CHAT_BUBBLE_FONT_SIZE_INT + 10
@@ -181,6 +180,7 @@ local function createChatLine(chatType, message, bubbleColor, isLocalPlayer)
 	this.BubbleDieDelay = this:ComputeBubbleLifetime(message, isLocalPlayer)
 	this.BubbleColor = bubbleColor
 	this.IsLocalPlayer = isLocalPlayer
+	this.Font = CHAT_BUBBLE_FONT
 
 	return this
 end
@@ -191,6 +191,7 @@ local function createPlayerChatLine(chatType, player, message, isLocalPlayer)
 	if player then
 		this.User = player.Name
 		this.Origin = player.Character
+		this.Font = player.ChatFont
 	end
 
 	return this
@@ -208,7 +209,7 @@ function createChatBubbleMain(filePrefix, sliceRect)
 	chatBubbleMain.Name = "ChatBubble"
 	chatBubbleMain.ScaleType = Enum.ScaleType.Slice
 	chatBubbleMain.SliceCenter = sliceRect
-	chatBubbleMain.Image = "rbxasset://textures/" .. tostring(filePrefix) .. ".png"
+	chatBubbleMain.Image = "arlasset://textures/" .. tostring(filePrefix) .. ".png"
 	chatBubbleMain.BackgroundTransparency = 1
 	chatBubbleMain.BorderSizePixel = 0
 	chatBubbleMain.Size = UDim2.new(1.0, 0, 1.0, 0)
@@ -220,7 +221,7 @@ end
 function createChatBubbleTail(position, size)
 	local chatBubbleTail = Instance.new("ImageLabel")
 	chatBubbleTail.Name = "ChatBubbleTail"
-	chatBubbleTail.Image = "rbxasset://textures/ui/dialog_tail.png"
+	chatBubbleTail.Image = "arlasset://textures/ui/dialog_tail.png"
 	chatBubbleTail.BackgroundTransparency = 1
 	chatBubbleTail.BorderSizePixel = 0
 	chatBubbleTail.Position = position
@@ -258,7 +259,7 @@ end
 function createChatImposter(filePrefix, dotDotDot, yOffset)
 	local result = Instance.new("ImageLabel")
 	result.Name = "DialogPlaceholder"
-	result.Image = "rbxasset://textures/" .. tostring(filePrefix) .. ".png"
+	result.Image = "arlasset://textures/" .. tostring(filePrefix) .. ".png"
 	result.BackgroundTransparency = 1
 	result.BorderSizePixel = 0
 	result.Position = UDim2.new(0, 0, -1.25, 0)
@@ -266,7 +267,7 @@ function createChatImposter(filePrefix, dotDotDot, yOffset)
 
 	local image = Instance.new("ImageLabel")
 	image.Name = "DotDotDot"
-	image.Image = "rbxasset://textures/" .. tostring(dotDotDot) .. ".png"
+	image.Image = "arlasset://textures/" .. tostring(dotDotDot) .. ".png"
 	image.BackgroundTransparency = 1
 	image.BorderSizePixel = 0
 	image.Position = UDim2.new(0.001, 0, yOffset, 0)
@@ -422,14 +423,17 @@ local function createChatOutput()
 		end
 	end
 
-	function this:CreateBubbleText(message)
+	function this:CreateBubbleText(message, font)
 		local bubbleText = Instance.new("TextLabel")
 		bubbleText.Name = "BubbleText"
 		bubbleText.BackgroundTransparency = 1
 		bubbleText.Position = UDim2.new(0,CHAT_BUBBLE_WIDTH_PADDING/2,0,0)
 		bubbleText.Size = UDim2.new(1,-CHAT_BUBBLE_WIDTH_PADDING,1,0)
-		bubbleText.Font = CHAT_BUBBLE_FONT
+		local toUseFont = CHAT_BUBBLE_FONT
+		if font ~= nil then toUseFont = font end
+		bubbleText.Font = toUseFont
 		bubbleText.TextWrapped = true
+		bubbleText.TextScaled = font == Enum.Font.VCR
 		bubbleText.FontSize = CHAT_BUBBLE_FONT_SIZE
 		bubbleText.Text = message
 		bubbleText.Visible = false
@@ -523,7 +527,7 @@ local function createChatOutput()
 		local billboardGui = this.CharacterSortedMsg:Get(instance)["BillboardGui"]
 		local chatBubbleRender = this.ChatBubbleWithTail[line.BubbleColor]:Clone()
 		chatBubbleRender.Visible = false
-		local bubbleText = this:CreateBubbleText(line.Message)
+		local bubbleText = this:CreateBubbleText(line.Message, line.Font)
 
 		bubbleText.Parent = chatBubbleRender
 		chatBubbleRender.Parent = billboardGui.BillboardFrame
