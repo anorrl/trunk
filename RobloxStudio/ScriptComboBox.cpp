@@ -238,7 +238,7 @@ void ScriptComboBox::onScriptInputReturnPressed()
             lineEdit()->selectAll();
             return;
         }
-        RBX::StandardOut::singleton()->printf(RBX::MESSAGE_OUTPUT, STRING_BY_ID(CommandOutStringId), toExecute.toStdString().c_str());
+        RBX::StandardOut::singleton()->printf(RBX::MESSAGE_OUTPUT, "> %s", toExecute.toStdString().c_str());
 
 		// convert loadfile('http://www.anorrl.com/game/join.ashx')() to just the url
 		// TODO: proper cmd for starting player via cmd bar?

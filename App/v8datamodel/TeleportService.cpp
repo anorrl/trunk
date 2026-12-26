@@ -184,7 +184,7 @@ void TeleportService::TeleportImpl(shared_ptr<const Reflection::ValueTable> tele
 	// check for being in studio here in case someone is trying to call this method directly without going through Teleport (see DE4204)
 	if ( _callback && !_callback->isTeleportEnabled() )
 	{
-		showErrorCallback(STRING_BY_ID(NoTeleportInStudio));
+		showErrorCallback("Teleporting while using ANORRL Studio is not permitted.");
 		return;
 	}
 

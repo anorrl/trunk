@@ -1427,7 +1427,7 @@ void ScriptContext::executeInNewThread(RBX::Security::Identities identity, const
 #if defined(_WIN32) && !defined(RBX_STUDIO_BUILD)
     VMProtectBeginMutation("3");
 	// check xxhash integrity
-	static const char* kXHIntData = STRING_BY_ID(ExecScriptNewThread);
+	static const char* kXHIntData = "Execute script in new thread, name: %s, identity: %u";
 	static const unsigned int kIntermediateGolden = 976374109;
 	static const unsigned int kGolden = 0xCDF961F8;
 	// Note: keep usage of xxhash api here in line with ProgramMemoryChecker useage
@@ -1498,7 +1498,7 @@ void ScriptContext::executeInNewThread(RBX::Security::Identities identity, const
 		if (name)
 			sName += name;
 		else
-			sName += STRING_BY_ID(ScriptStr);
+			sName += "Script";
 
 		bool luaFailedLoad = LuaVM::load(safeThread, script, sName.c_str(), modkey) != 0;
 
