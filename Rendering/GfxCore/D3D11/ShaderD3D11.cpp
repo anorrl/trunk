@@ -12,6 +12,11 @@
 #include <sstream>
 #include <map>
 
+// https://github.com/PixarAnimationStudios/OpenSubdiv/issues/775#issuecomment-307963184
+// todo: upgrade to sdk 8.1 and remove this
+EXTERN_C CONST DECLSPEC_SELECTANY GUID IID_ID3D11ShaderReflection_WINSDK =
+{ 0x8d536ca1, 0x0cca, 0x4956, 0xa8, 0x37, 0x78, 0x69, 0x63, 0x75, 0x55, 0x84 };
+
 LOGGROUP(Graphics)
 
 namespace RBX
@@ -65,9 +70,11 @@ namespace Graphics
         ID3D11ShaderReflection* shaderReflection11 = NULL;
         HRESULT hr = D3DReflect(bytecode.data(), bytecode.size(), IID_ID3D11ShaderReflection, (void**) &shaderReflection11);
         RBXASSERT(SUCCEEDED(hr));
+        if (hr == E_NOINTERFACE) // Load backup reflection shit if the initial one doesnt work (HACK)
+            hr = D3DReflect(bytecode.data(), bytecode.size(), IID_ID3D11ShaderReflection_WINSDK, (void**)&shaderReflection11);
 
         D3D11_SHADER_DESC shaderDesc;
-        shaderReflection11->GetDesc( &shaderDesc );
+        shaderReflection11->GetDesc( &shaderDesc ); // It *WILL* crash here if shaderReflection11 hasn't been resolved.
 
         unsigned int samplerMask = 0;
         for (unsigned i = 0; i < shaderDesc.BoundResources; ++i)
