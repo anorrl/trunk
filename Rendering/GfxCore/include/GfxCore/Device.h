@@ -113,16 +113,24 @@ public:
 		float orientation[4];
 	};
 
-	struct State
-	{
-		Pose headPose;
-		Pose handPose[2];
+    struct Controller
+    {
+        bool connected, topButton, lowButton, menu, grip, joyClick;
+        float trigger, padX, padY;
+    };
 
-		float eyeOffset[2][3];
-		float eyeFov[2][4]; // up-down-left-right
-		
-		bool needsMirror;
-	};
+    struct State
+    {
+        Pose headPose;
+        Pose handPose[2];
+
+        float eyeOffset[2][3];
+        float eyeFov[2][4]; // up-down-left-right
+
+        bool needsMirror;
+
+        Controller controller[2];
+    };
 
 	virtual ~DeviceVR();
 

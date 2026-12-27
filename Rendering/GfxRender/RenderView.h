@@ -131,6 +131,8 @@ private:
 
     bool adornsEnabled;
 
+    bool vrGamepadConnected;
+
     bool outlinesEnabled;
     float fogEndCurrentFRM;
     float fogEndTargetFRM;

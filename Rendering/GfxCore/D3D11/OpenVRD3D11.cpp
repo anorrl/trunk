@@ -177,6 +177,28 @@ namespace Graphics
 				result.eyeFov[eye][3] = rightTan;
 			}
 
+			for (int hand = 0; hand < 2; ++hand)
+			{
+				TrackedDeviceIndex_t index = system->GetTrackedDeviceIndexForControllerRole(
+					hand == 0 ? TrackedControllerRole_LeftHand : TrackedControllerRole_RightHand);
+
+				VRControllerState_t s = {};
+				if (index == k_unTrackedDeviceIndexInvalid ||
+					!system->GetControllerState(index, &s))
+					continue;
+
+				DeviceVR::Controller& c = result.controller[hand];
+				c.connected = true;
+				c.topButton = (s.ulButtonPressed & ButtonMaskFromId(k_EButton_ApplicationMenu)) != 0;
+				c.lowButton = (s.ulButtonPressed & ButtonMaskFromId(k_EButton_A)) != 0;
+				c.menu = (s.ulButtonPressed & ButtonMaskFromId(k_EButton_System)) != 0;
+				c.grip = (s.ulButtonPressed & ButtonMaskFromId(k_EButton_Grip)) != 0;
+				c.joyClick = (s.ulButtonPressed & ButtonMaskFromId(k_EButton_SteamVR_Touchpad)) != 0;
+				c.padX = s.rAxis[0].x;
+				c.padY = s.rAxis[0].y;
+				c.trigger = s.rAxis[1].x;
+			}
+
 			result.needsMirror = true;
 
 			return result;

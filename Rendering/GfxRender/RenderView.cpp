@@ -14,6 +14,7 @@
 #include "V8DataModel/Camera.h"
 #include "V8DataModel/TextService.h"
 #include "V8DataModel/RenderHooksService.h"
+#include "V8DataModel/GamepadService.h"
 #include "V8DataModel/Stats.h"
 #include "v8datamodel/DataModel.h"
 #if defined(RBX_PLATFORM_DURANGO)
@@ -232,6 +233,53 @@ static CoordinateFrame computeVRFrame(const DeviceVR::Pose& pose)
 	result.rotation = G3D::Quat(pose.orientation).toRotationMatrix();
 
 	return result;
+}
+
+static void setKey(UserInputService* uis, Gamepad& pad, KeyCode key, const Vector3& value, bool isStick = false)
+{
+	shared_ptr<InputObject> obj = pad[key];
+	if (!obj || obj->getRawPosition() == value) return;
+
+	bool wasZero = obj->getRawPosition() == Vector3::zero();
+	obj->setInputState(isStick ? InputObject::INPUT_STATE_CHANGE
+		: value == Vector3::zero() ? InputObject::INPUT_STATE_END
+		: wasZero ? InputObject::INPUT_STATE_BEGIN
+		: InputObject::INPUT_STATE_CHANGE);
+	obj->setDelta(value - obj->getRawPosition());
+	obj->setPosition(value);
+	uis->fireInputEvent(obj, NULL);
+}
+
+static void updateVRGamepad(UserInputService* uis, GamepadService* gamepads, const DeviceVR::State& state, bool& wasConnected)
+{
+	const DeviceVR::Controller& l = state.controller[0];
+	const DeviceVR::Controller& r = state.controller[1];
+	const InputObject::UserInputType type = InputObject::TYPE_GAMEPAD1;
+
+	bool connected = l.connected || r.connected;
+	if (connected && !wasConnected) uis->safeFireGamepadConnected(type);
+
+	Gamepad pad = gamepads->getGamepadState(GamepadService::getGamepadIntForEnum(type));
+
+	setKey(uis, pad, SDLK_GAMEPAD_THUMBSTICK1, Vector3(l.padX, l.padY, 0), true);
+	setKey(uis, pad, SDLK_GAMEPAD_THUMBSTICK2, Vector3(r.padX, r.padY, 0), true);
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONL2, Vector3(0, 0, l.trigger));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONR2, Vector3(0, 0, r.trigger));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONL1, Vector3(0, 0, l.grip));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONR1, Vector3(0, 0, r.grip));
+
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONL3, Vector3(0, 0, l.joyClick));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONR3, Vector3(0, 0, r.joyClick));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONB, Vector3(0, 0, l.topButton));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONY, Vector3(0, 0, r.topButton));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONA, Vector3(0, 0, r.lowButton));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONX, Vector3(0, 0, r.lowButton));
+
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONSELECT, Vector3(0, 0, l.menu));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONSTART,  Vector3(0, 0, r.menu));
+
+	if (!connected && wasConnected) uis->safeFireGamepadDisconnected(type);
+	wasConnected = connected;
 }
 
 static Vector2 computeCanvasSize(Device* device)
@@ -576,26 +624,26 @@ void RenderView::updateVR()
 
 				// Legacy, to be removed
 				uis->setUserHeadCFrame(cframe);
-
 				uis->setUserCFrame(UserInputService::USERCFRAME_HEAD, cframe);
 			}
 
 			if (vrState.handPose[0].valid)
 			{
 				CoordinateFrame cframe = computeVRFrame(vrState.handPose[0]);
-
 				uis->setUserCFrame(UserInputService::USERCFRAME_LEFTHAND, cframe);
 			}
 
 			if (vrState.handPose[1].valid)
 			{
 				CoordinateFrame cframe = computeVRFrame(vrState.handPose[1]);
-
 				uis->setUserCFrame(UserInputService::USERCFRAME_RIGHTHAND, cframe);
 			}
 
 			if (uis->checkAndClearRecenterUserHeadCFrameRequest())
 				vr->recenter();
+
+			if (GamepadService* gamepads = ServiceProvider::create<GamepadService>(dataModel.get()))
+				updateVRGamepad(uis, gamepads, vrState, vrGamepadConnected);
 		}
 	}
 	else
@@ -611,6 +659,12 @@ void RenderView::updateVR()
 		{
 			uis->setVREnabled(false);
 			uis->setUserHeadCFrame(CoordinateFrame());
+
+			if (vrGamepadConnected)
+			{
+				if (GamepadService* gamepads = ServiceProvider::create<GamepadService>(dataModel.get()))
+					updateVRGamepad(uis, gamepads, DeviceVR::State(), vrGamepadConnected);
+			}
 		}
 	}
 }
