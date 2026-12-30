@@ -271,7 +271,7 @@ static void updateVRGamepad(UserInputService* uis, GamepadService* gamepads, con
 	setKey(uis, pad, SDLK_GAMEPAD_BUTTONR3, Vector3(0, 0, r.joyClick));
 	setKey(uis, pad, SDLK_GAMEPAD_BUTTONB, Vector3(0, 0, l.topButton));
 	setKey(uis, pad, SDLK_GAMEPAD_BUTTONY, Vector3(0, 0, r.topButton));
-	setKey(uis, pad, SDLK_GAMEPAD_BUTTONA, Vector3(0, 0, r.lowButton));
+	setKey(uis, pad, SDLK_GAMEPAD_BUTTONA, Vector3(0, 0, l.lowButton));
 	setKey(uis, pad, SDLK_GAMEPAD_BUTTONX, Vector3(0, 0, r.lowButton));
 
 	setKey(uis, pad, SDLK_GAMEPAD_BUTTONSELECT, Vector3(0, 0, l.menu));
