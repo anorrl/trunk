@@ -2783,15 +2783,15 @@ public:
 			QPoint location = getTreeWidget()->mapToGlobal(rect.bottomLeft());
 			boost::shared_ptr<RBX::DataModel> dm = getTreeWidget()->getDataModel();
 
-			//AudioPickerWidget pickerFrame(treeWidget());
-			//QString string = pickerFrame.getAudioUrl(text(1), location, dm);
+			AudioPickerWidget pickerFrame(treeWidget());
+			QString string = pickerFrame.getAudioUrl(text(1), location, dm);
 
-			/*{
+			{
 				RBX::DataModel::LegacyLock lock(dm, RBX::DataModelJob::Write);
 
 				setVariantValue(string.toStdString());
 				commitModification();
-			}*/
+			}
 
 			return true;
 		}

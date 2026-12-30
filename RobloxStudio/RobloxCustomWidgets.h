@@ -330,6 +330,23 @@ private:
 	Q_INVOKABLE void handleListItemClicked(QListWidgetItem* item);
 };
 
+class AudioPickerWidget : public PickerFrame
+{
+	Q_OBJECT
+public:
+	AudioPickerWidget(QWidget* parent);
+	QString getAudioUrl(const QString& lastValue, const QPoint& location, boost::shared_ptr<RBX::DataModel> dm);
+
+private:
+	QLineEdit* lineEdit;
+	QString resultString;
+
+	QPoint moveLocationIntoMonitor(const QPoint& location);
+
+	Q_INVOKABLE void acceptLineEditValue();
+	Q_INVOKABLE void handleListItemClicked(QListWidgetItem* item);
+};
+
 
 
 // used exclusively by NumberSequencePropertyItem
