@@ -917,7 +917,7 @@ bool UserInput::keyDownInternal(KeyCode code) const
 	if (externallyForcedKeyDown && (code == externallyForcedKeyDown))
 		return true;
 
-	if (diKeys[UserInputUtil::keyCodeToDirectInput(code)] & 0x80)
+	if ((diKeys[UserInputUtil::keyCodeToDirectInput(code)] & 0x80) != 0)
 		return true;
 
 	return false;
@@ -947,12 +947,15 @@ void UserInput::processInput()
 {
 	RobloxCritSecLoc lock(diSection, "processInput");
 	updateKeyboard();
-
+	
 	if (isMouseAcquired)
 		readBufferedMouseData();
 
 	if (diKeyboardPtr!=NULL)
 		diKeyboardPtr->GetDeviceState(256, diKeys);
+
+	if (!diKeyboardPtr || FAILED(diKeyboardPtr->GetDeviceState(256, diKeys)))
+		memset(diKeys, 0, sizeof(diKeys));
 
 	if (isKeyboardAcquired)
 		readBufferedKeyboardData();
