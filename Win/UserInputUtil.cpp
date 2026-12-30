@@ -604,7 +604,7 @@ RBX::ModCode UserInputUtil::createModCode(const DiKeys& diKeys)
 	{
 		modCode = modCode | RBX::KMOD_LALT;
 	} 
-	if (diKeys[DIK_LMENU] & 0x80)
+	if (diKeys[DIK_RMENU] & 0x80)
 	{
 		modCode = modCode | RBX::KMOD_RALT;
 	}
