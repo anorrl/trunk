@@ -5,7 +5,7 @@
 #include "V8DataModel/GameBasicSettings.h"
 #include "V8DataModel/PartInstance.h"
 #include "v8datamodel/GuiService.h"
-#include "v8datamodel/UserInputService.h"
+#include "v8datamodel/VRService.h"
 #include "Tool/ToolsArrow.h" // only needed for STUDIO_CAMERA_CONTROL_SHORTCUTS
 #include "Humanoid/Humanoid.h"
 #include "V8World/ContactManager.h"
@@ -1581,10 +1581,9 @@ CoordinateFrame Camera::getRenderingCoordinateFrame() const
 	if (roll != 0)
 		result.rotation *= Matrix3::fromAxisAngle(Vector3::unitZ(), -roll);
 
-	UserInputService* uis = ServiceProvider::find<UserInputService>(this);
-
-	if (uis && headLocked)
-		result = result * uis->getUserHeadCFrame();
+	VRService* vrs = ServiceProvider::find<VRService>(this);
+	if (vrs && headLocked)
+		result = result * vrs->getUserHeadCFrame();
 
 	return result;
 }

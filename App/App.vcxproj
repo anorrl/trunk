@@ -1333,6 +1333,7 @@ cmd /c "exit /b 0"</Command>
     <ClCompile Include="v8datamodel\TouchInputService.cpp" />
     <ClCompile Include="v8datamodel\Tween.cpp" />
     <ClCompile Include="v8datamodel\TweenBase.cpp" />
+    <ClCompile Include="v8datamodel\VRService.cpp" />
     <ClCompile Include="V8Kernel\Body.cpp" />
     <ClCompile Include="v8kernel\BulletShapeConnectors.cpp" />
     <ClCompile Include="v8kernel\BuoyancyConnector.cpp" />
@@ -4174,6 +4175,7 @@ cmd /c "exit /b 0"</Command>
     <ClInclude Include="include\v8datamodel\TouchInputService.h" />
     <ClInclude Include="include\v8datamodel\Tween.h" />
     <ClInclude Include="include\v8datamodel\TweenBase.h" />
+    <ClInclude Include="include\v8datamodel\VRService.h" />
     <ClInclude Include="include\v8kernel\BulletShapeConnectors.h" />
     <ClInclude Include="include\v8world\BulletGeometryPoolObjects.h" />
     <ClInclude Include="include\v8world\BulletShapeCellContact.h" />

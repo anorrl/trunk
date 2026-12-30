@@ -48,6 +48,7 @@
 #include "v8datamodel/PersonalServerService.h"
 #include "v8datamodel/ScriptService.h"
 #include "v8datamodel/UserInputService.h"
+#include "v8datamodel/VRService.h"
 #include "v8datamodel/AssetService.h"
 #include "v8datamodel/HttpService.h"
 #include "v8datamodel/HttpRbxApiService.h"
@@ -339,6 +340,7 @@ RBX_REGISTER_CLASS(StarterPackService);
 RBX_REGISTER_CLASS(StarterPlayerService);
 RBX_REGISTER_CLASS(StarterGuiService);
 RBX_REGISTER_CLASS(UserInputService);
+RBX_REGISTER_CLASS(VRService);
 RBX_REGISTER_CLASS(CoreGuiService);
 RBX_REGISTER_CLASS(StarterGear);
 RBX_REGISTER_CLASS(Visit);
@@ -735,7 +737,7 @@ RBX_REGISTER_ENUM(UserInputService::OverrideMouseIconBehavior);
 RBX_REGISTER_ENUM(Pose::PoseEasingStyle);
 RBX_REGISTER_ENUM(Pose::PoseEasingDirection);
 RBX_REGISTER_ENUM(HapticService::VibrationMotor);
-RBX_REGISTER_ENUM(UserInputService::UserCFrame);
+RBX_REGISTER_ENUM(VRService::UserCFrame);
 
 #if defined(RBX_PLATFORM_DURANGO)
 RBX_REGISTER_ENUM(XboxKeyBoardType)

@@ -118,28 +118,8 @@ namespace RBX {
 			addPair(UserInputService::OVERRIDE_BEHAVIOR_FORCESHOW, "ForceShow");
 			addPair(UserInputService::OVERRIDE_BEHAVIOR_FORCEHIDE, "ForceHide");
 		}
-
-        template<>
-        EnumDesc<UserInputService::UserCFrame>::EnumDesc()
-        :EnumDescriptor("UserCFrame")
-        {
-			addPair(UserInputService::USERCFRAME_HEAD, "Head");
-            addPair(UserInputService::USERCFRAME_LEFTHAND, "LeftHand");
-            addPair(UserInputService::USERCFRAME_RIGHTHAND, "RightHand");
-        }
-        
-        template<>
-		UserInputService::UserCFrame& Variant::convert<UserInputService::UserCFrame>(void)
-        {
-            return genericConvert<UserInputService::UserCFrame>();
-        }
     } // namespace Reflection
     
-    template<>
-	bool StringConverter<UserInputService::UserCFrame>::convertToValue(const std::string& text, UserInputService::UserCFrame& value)
-    {
-		return Reflection::EnumDesc<UserInputService::UserCFrame>::singleton().convertToValue(text.c_str(), value);
-    }
 
     const char* const sUserInputService = "UserInputService";
     
@@ -256,15 +236,6 @@ namespace RBX {
 	static Reflection::BoundFuncDesc<UserInputService, bool(InputObject::UserInputType)> func_isNavigationGamepad(&UserInputService::isNavigationGamepad, "IsNavigationGamepad", "gamepadEnum", Security::None);
 	static Reflection::BoundFuncDesc<UserInputService, void(InputObject::UserInputType, bool)> func_setNavigationGamepad(&UserInputService::setNavigationGamepad, "SetNavigationGamepad", "gamepadEnum", "enabled", Security::None);
 
-	// VR Stuff
-    static const Reflection::PropDescriptor<UserInputService, bool> prop_IsVREnabled("IsVREnabled", category_Data, &UserInputService::getVREnabled, NULL, Reflection::PropertyDescriptor::Attributes::deprecated());
-	static const Reflection::PropDescriptor<UserInputService, CoordinateFrame> prop_UserHeadCFrame("UserHeadCFrame", category_Data, &UserInputService::getUserHeadCFrame, NULL, Reflection::PropertyDescriptor::Attributes::deprecated());
-
-    static const Reflection::PropDescriptor<UserInputService, bool> prop_VREnabled("VREnabled", category_Data, &UserInputService::getVREnabled, NULL);
-	static const Reflection::BoundFuncDesc<UserInputService, void()> func_RecenterUserHeadCFrame(&UserInputService::recenterUserHeadCFrame, "RecenterUserHeadCFrame", Security::None);
-	static const Reflection::BoundFuncDesc<UserInputService, CoordinateFrame(UserInputService::UserCFrame)> func_GetUserCFrame(&UserInputService::getUserCFrameLua, "GetUserCFrame", "type", Security::None);
-	static const Reflection::EventDesc<UserInputService, void(UserInputService::UserCFrame, CoordinateFrame value)> event_UserCFrameChanged(&UserInputService::userCFrameChanged, "UserCFrameChanged", "type", "value", Security::None);
-
     REFLECTION_END();
 
 	bool UserInputService::isStudioEmulatingMobile = false;
@@ -294,10 +265,8 @@ namespace RBX {
         shouldFireRotationEvent(false),
 		capsLocked(false),
 		overrideMouseIconBehavior(OVERRIDE_BEHAVIOR_NONE),
-		studioCamFlySteps(0),
-		vrEnabled(false),
-		recenterUserHeadCFrameRequested(false)
-    {
+		studioCamFlySteps(0)
+	{
 		switch (getPlatform()) 
 		{
             // desktop
@@ -2447,48 +2416,6 @@ namespace RBX {
 		Workspace* workspace = ServiceProvider::find<Workspace>(this);
 
 		return workspace && !workspace->hasModalGuiObjects() && !Profiler::isCapturingMouseInput();
-	}
-
-	void UserInputService::setVREnabled(bool value)
-	{
-		if (vrEnabled != value)
-		{
-			vrEnabled = value;
-			raisePropertyChanged(prop_VREnabled);
-			raisePropertyChanged(prop_IsVREnabled);
-		}
-	}
-
-	void UserInputService::setUserHeadCFrame(const CoordinateFrame& value)
-	{
-		if (userHeadCFrame != value)
-		{
-			userHeadCFrame = value;
-			raisePropertyChanged(prop_UserHeadCFrame);
-		}
-	}
-
-	void UserInputService::setUserCFrame(UserCFrame type, const CoordinateFrame& value)
-	{
-		if (userCFrame[type] != value)
-		{
-			userCFrame[type] = value;
-			userCFrameChanged(type, value);
-		}
-	}
-
-	void UserInputService::recenterUserHeadCFrame()
-	{
-		recenterUserHeadCFrameRequested = true;
-	}
-
-	bool UserInputService::checkAndClearRecenterUserHeadCFrameRequest()
-	{
-		bool result = recenterUserHeadCFrameRequested;
-
-		recenterUserHeadCFrameRequested = false;
-
-		return result;
 	}
 
 } // Namespace RBX

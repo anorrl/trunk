@@ -64,15 +64,6 @@ namespace RBX
             GESTURE_NONE
         } Gesture;
 
-		enum UserCFrame
-		{
-			USERCFRAME_HEAD,
-			USERCFRAME_LEFTHAND,
-			USERCFRAME_RIGHTHAND,
-
-			USERCFRAME_COUNT
-		};
-
 	private:
 		struct KeyboardData
 		{
@@ -179,12 +170,6 @@ namespace RBX
 		bool capsLocked;
 
 		int studioCamFlySteps;
-
-		// VR Stuff
-		bool vrEnabled;
-		bool recenterUserHeadCFrameRequested;
-		CoordinateFrame userHeadCFrame;
-		CoordinateFrame userCFrame[USERCFRAME_COUNT];
 
         void processToolEvents();
         void processCameraInternal();
@@ -509,16 +494,6 @@ namespace RBX
         
         static Reflection::PropDescriptor<UserInputService, bool>  prop_ModalEnabled;
 
-		// VR
-		bool getVREnabled() const { return vrEnabled; }
-		const CoordinateFrame& getUserHeadCFrame() const { return userHeadCFrame; }
-		const CoordinateFrame& getUserCFrame(UserCFrame type) const { return userCFrame[type]; }
-		CoordinateFrame getUserCFrameLua(UserCFrame type) { return userCFrame[type]; }
-
-		void recenterUserHeadCFrame();
-
-        rbx::signal<void(UserCFrame, CoordinateFrame)> userCFrameChanged;
-
         // internal (to client, don't access from lua)
         
         // returns walkDirection, which is a Vector2 that is the raw input from user (not translated into any sort of actual world coordinates)
@@ -527,13 +502,6 @@ namespace RBX
         float getMaxInputWalkValue() { return maxWalkDelta; }
         
 		bool canUseMouseLockCenter() const;
-
-		// these are set by client to communicate VR support to game
-		void setVREnabled(bool value);
-		void setUserHeadCFrame(const CoordinateFrame& value);
-		void setUserCFrame(UserCFrame type, const CoordinateFrame& value);
-
-		bool checkAndClearRecenterUserHeadCFrameRequest();
     };
 }
 

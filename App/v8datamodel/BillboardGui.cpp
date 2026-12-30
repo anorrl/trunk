@@ -4,6 +4,7 @@
 #include "V8DataModel/DataModel.h"
 #include "V8DataModel/PartInstance.h"
 #include "V8DataModel/Filters.h"
+#include "V8DataModel/VRService.h"
 #include "v8world/ContactManager.h"
 #include "v8world/World.h"
 #include "GfxBase/ViewportBillboarder.h"
@@ -164,9 +165,9 @@ namespace RBX {
                     const Camera* camera = workspace->getConstCamera();
                     CoordinateFrame cameraCFrame = camera->getRenderingCoordinateFrame();
                     
-                    UserInputService* uis = ServiceProvider::find<UserInputService>(workspace);
+                    VRService* vrs = ServiceProvider::find<VRService>(workspace);
                     
-                    if (uis && uis->getVREnabled())
+                    if (vrs && vrs->getVREnabled())
                     {
                         Vector3 aboveHead = adornCFrame.translation;
                         Vector3 look = cameraCFrame.translation - aboveHead;

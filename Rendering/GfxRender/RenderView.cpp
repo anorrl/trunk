@@ -21,6 +21,7 @@
 #   include "v8datamodel/PlatformService.h"
 #endif
 #include "v8world/World.h"
+#include "v8datamodel/VRService.h"
 #include "v8datamodel/UserInputService.h"
 
 #include "util/standardout.h"
@@ -612,38 +613,41 @@ void RenderView::updateVR()
 		DeviceVR::State vrState = vr->getState();
 
 		// Setup interaction between DataModel and game
-		if (UserInputService* uis = ServiceProvider::find<UserInputService>(dataModel.get()))
+		if (VRService* vrs = ServiceProvider::find<VRService>(dataModel.get()))
 		{
             RBXPROFILER_SCOPE("Render", "DM");
 
-			uis->setVREnabled(true);
+			vrs->setVREnabled(true);
 
 			if (vrState.headPose.valid)
 			{
 				CoordinateFrame cframe = computeVRFrame(vrState.headPose);
 
 				// Legacy, to be removed
-				uis->setUserHeadCFrame(cframe);
-				uis->setUserCFrame(UserInputService::USERCFRAME_HEAD, cframe);
+				vrs->setUserHeadCFrame(cframe);
+				vrs->setUserCFrame(VRService::USERCFRAME_HEAD, cframe);
 			}
 
 			if (vrState.handPose[0].valid)
 			{
 				CoordinateFrame cframe = computeVRFrame(vrState.handPose[0]);
-				uis->setUserCFrame(UserInputService::USERCFRAME_LEFTHAND, cframe);
+				vrs->setUserCFrame(VRService::USERCFRAME_LEFTHAND, cframe);
 			}
 
 			if (vrState.handPose[1].valid)
 			{
 				CoordinateFrame cframe = computeVRFrame(vrState.handPose[1]);
-				uis->setUserCFrame(UserInputService::USERCFRAME_RIGHTHAND, cframe);
+				vrs->setUserCFrame(VRService::USERCFRAME_RIGHTHAND, cframe);
 			}
 
-			if (uis->checkAndClearRecenterUserHeadCFrameRequest())
+			if (vrs->checkAndClearRecenterUserHeadCFrameRequest())
 				vr->recenter();
 
-			if (GamepadService* gamepads = ServiceProvider::create<GamepadService>(dataModel.get()))
-				updateVRGamepad(uis, gamepads, vrState, vrGamepadConnected);
+			if (UserInputService* uis = ServiceProvider::find<UserInputService>(dataModel.get())) {
+				if (GamepadService* gamepads = ServiceProvider::create<GamepadService>(dataModel.get()))
+					updateVRGamepad(uis, gamepads, vrState, vrGamepadConnected);
+			}
+			
 		}
 	}
 	else
@@ -655,15 +659,17 @@ void RenderView::updateVR()
 		visualEngine->getFrameRateManager()->setAggressivePerformance(false);
 
 		// Clean up VR state
-		if (UserInputService* uis = ServiceProvider::find<UserInputService>(dataModel.get()))
+		if (VRService* vrs = ServiceProvider::find<VRService>(dataModel.get()))
 		{
-			uis->setVREnabled(false);
-			uis->setUserHeadCFrame(CoordinateFrame());
+			vrs->setVREnabled(false);
+			vrs->setUserHeadCFrame(CoordinateFrame());
 
 			if (vrGamepadConnected)
 			{
-				if (GamepadService* gamepads = ServiceProvider::create<GamepadService>(dataModel.get()))
-					updateVRGamepad(uis, gamepads, DeviceVR::State(), vrGamepadConnected);
+				if (UserInputService* uis = ServiceProvider::find<UserInputService>(dataModel.get())) {
+					if (GamepadService* gamepads = ServiceProvider::create<GamepadService>(dataModel.get()))
+						updateVRGamepad(uis, gamepads, DeviceVR::State(), vrGamepadConnected);
+				}
 			}
 		}
 	}

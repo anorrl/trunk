@@ -40,6 +40,7 @@
 #include "Gui/ProfanityFilter.h"
 #include "rbx/make_shared.h"
 #include "V8DataModel/UserInputService.h"
+#include "v8datamodel/VRService.h"
 #include "V8Kernel/Kernel.h"
 
 #include "Network/Players.h"
@@ -198,8 +199,8 @@ static Reflection::BoundFuncDesc<Humanoid, bool(HUMAN::StateType)> desc_getState
 
 //keep these in sync with the Animator object.
 // this is proxy interface to the Animator that is contained in Humanoid.
-static Reflection::BoundFuncDesc<Humanoid, shared_ptr<Instance>(shared_ptr<Instance>)> desc_LoadAnimation(&Humanoid::loadAnimation, "LoadAnimation","animation", Security::None);
-static Reflection::BoundFuncDesc<Humanoid, shared_ptr<Instance>(shared_ptr<Instance>)> dep_loadAnimation(&Humanoid::loadAnimation, "loadAnimation","animation", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_LoadAnimation));
+static Reflection::BoundFuncDesc<Humanoid, shared_ptr<Instance>(shared_ptr<Instance>)> desc_LoadAnimation(&Humanoid::loadAnimation, "LoadAnimation", "animation", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, shared_ptr<Instance>(shared_ptr<Instance>)> dep_loadAnimation(&Humanoid::loadAnimation, "loadAnimation", "animation", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_LoadAnimation));
 static Reflection::BoundFuncDesc<Humanoid, shared_ptr<const Reflection::ValueArray>()> desc_GetPlayingAnimationTracks(&Humanoid::getPlayingAnimationTracks, "GetPlayingAnimationTracks", Security::None);
 
 static Reflection::EventDesc<Humanoid, void(shared_ptr<Instance>)> event_AnimationPlayed(&Humanoid::animationPlayedSignal, "AnimationPlayed", "animationTrack");
@@ -2938,11 +2939,12 @@ void Humanoid::setFirstPersonRotationalVelocity(const Vector3& desiredLook, bool
 		if (PartInstance* foundTorso = this->getTorsoSlow())
 		{
 			Vector3 adjustedLook = desiredLook;
-			UserInputService* uis = ServiceProvider::find<UserInputService>(this);
-			if (uis && DFFlag::RotateFirstPersonInVR && uis->getVREnabled())
+			VRService* vrs = ServiceProvider::find<VRService>(this);
+
+			if (vrs && DFFlag::RotateFirstPersonInVR && vrs->getVREnabled())
 			{
 				// Rotate desiredLook by the head yaw rotation
-				Matrix3 headRotation = uis->getUserHeadCFrame().rotation;
+				Matrix3 headRotation = vrs->getUserHeadCFrame().rotation;
 				adjustedLook = headRotation * desiredLook;
 			}
 

@@ -8,6 +8,7 @@
 			<string name="Name">CameraScript</string>
 			<ProtectedString name="Source"><![CDATA[local RunService = game:GetService('RunService')
 local UserInputService = game:GetService('UserInputService')
+local VRService = game:GetService('VRService')
 local PlayersService = game:GetService('Players')
 local StarterPlayer = game:GetService('StarterPlayer')
 
@@ -138,7 +139,7 @@ end
 local function Update()
 	if EnabledCamera then
 		EnabledCamera:Update()
-		if UserInputService.VREnabled then
+		if VRService.VREnabled then
 			EnabledCamera:ApplyVRPosition()
 		end
 	end
@@ -2365,8 +2366,9 @@ return PopperCam
 			<ProtectedString name="Source"><![CDATA[
 local PlayersService = game:GetService('Players')
 local UserInputService = game:GetService('UserInputService')
+local VRService = game:GetService('VRService')
 
-local HasVRAPI = pcall(function() local _ = UserInputService.VREnabled end)
+local HasVRAPI = pcall(function() local _ = VRService.VREnabled end)
 
 local CameraScript = script.Parent
 local ShiftLockController = require(CameraScript:WaitForChild('ShiftLockController'))
@@ -2510,7 +2512,7 @@ local function CreateCamera()
 	end
 
 	function this:GetCameraHeight()
-		if not this:IsInFirstPerson() and HasVRAPI and UserInputService.VREnabled then
+		if not this:IsInFirstPerson() and HasVRAPI and VRService.VREnabled then
 			local zoom = this:GetCameraZoom()
 			return math.sin(VR_ANGLE) * zoom
 		end
@@ -2556,7 +2558,7 @@ local function CreateCamera()
 	end
 
 	function this:RotateCamera(startLook, xyRotateVector)
-		if HasVRAPI and UserInputService.VREnabled then
+		if HasVRAPI and VRService.VREnabled then
 			local yawRotatedVector, xyRotateVector = self:RotateVector(startLook, Vector2.new(xyRotateVector.x, 0))
 			return Vector3.new(yawRotatedVector.x, 0, yawRotatedVector.z).unit, xyRotateVector
 		else
@@ -2667,7 +2669,7 @@ local function CreateCamera()
 			return 
 		end
 		
-		local vrFrame = UserInputService.UserHeadCFrame
+		local vrFrame = VRService.UserHeadCFrame
 		local vrRotation = vrFrame - vrFrame.p
 		local rootJoint = player.Character.HumanoidRootPart.RootJoint 
 		rootJoint.C0 = CFrame.new(vrRotation:vectorToObjectSpace(vrFrame.p)) * CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0)
@@ -3542,10 +3544,11 @@ return CreateFixedCamera
 			<Content name="LinkedSource"><null></null></Content>
 			<string name="Name">FollowCamera</string>
 			<ProtectedString name="Source"><![CDATA[local PlayersService = game:GetService('Players')
+local VRService = game:GetService('VRService')
 local UserInputService = game:GetService('UserInputService')
 local RootCameraCreator = require(script.Parent)
 
-local HasVRAPI = pcall(function() local _ = UserInputService.VREnabled end)
+local HasVRAPI = pcall(function() local _ = VRService.VREnabled end)
 
 local UP_VECTOR = Vector3.new(0, 1, 0)
 local XZ_VECTOR = Vector3.new(1,0,1)
