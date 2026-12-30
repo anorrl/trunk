@@ -52,7 +52,7 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,3,0,0
+ FILEVERSION 0,3,0,1
  PRODUCTVERSION 0,3,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -70,7 +70,7 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "kuro.remover"
             VALUE "FileDescription", "ANORRL Compute Cloud Service"
-            VALUE "FileVersion", "0, 3, 0, 0"
+            VALUE "FileVersion", "0, 3, 0, 1"
             VALUE "InternalName", "ACCService.exe"
             VALUE "LegalCopyright", "© 2013 ROBLOX Corporation.  All rights reserved."
             VALUE "OriginalFilename", "ACCService.exe"

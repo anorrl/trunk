@@ -60,7 +60,7 @@ IDI_WINDOW_ICON         ICON                    "ANORRL.ico"
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,3,0,0
+ FILEVERSION 0,3,0,1
  PRODUCTVERSION 0,3,0,0
  FILEFLAGSMASK 0x17L
 #ifdef _DEBUG
@@ -78,7 +78,7 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "ROBLOX Corporation"
             VALUE "FileDescription", "ANORRL Game Client"
-            VALUE "FileVersion", "0, 3, 0, 0"
+            VALUE "FileVersion", "0, 3, 0, 1"
             VALUE "InternalName", "RobloxApp.exe"
             VALUE "LegalCopyright", "© 2013, ROBLOX Corporation.  All rights reserved."
             VALUE "OriginalFilename", "RobloxApp.exe"
