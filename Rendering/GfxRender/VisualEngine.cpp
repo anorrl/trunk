@@ -16,7 +16,6 @@
 #include "EmitterShared.h"
 #include "MaterialGenerator.h"
 #include "SceneManager.h"
-#include "TypesetterBitmap.h"
 #include "TypesetterDynamic.h"
 #include "AdornRender.h"
 #include "VertexStreamer.h"
@@ -39,9 +38,7 @@
 LOGGROUP(Graphics)
 
 FASTFLAGVARIABLE(CancelPendingTextureLoads, true)
-FASTFLAG(UseDynamicTypesetterUTF8)
-
-DYNAMIC_FASTFLAGVARIABLE(ForceEnableRetinaOnTypesetters, true)
+DYNAMIC_FASTFLAGVARIABLE(ForceEnableRetinaOnTypesetters, false)
 
 FASTFLAG(CameraVR)
 

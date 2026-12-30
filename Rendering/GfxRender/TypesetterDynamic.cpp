@@ -19,8 +19,7 @@
 LOGGROUP(Graphics)
 
 FASTFLAG(FontSmoothScalling)
-DYNAMIC_FASTFLAG(TextScaleDontWrapInWords)
-FASTINTVARIABLE(FontSizePadding, 1)
+DYNAMIC_FASTFLAGVARIABLE(TextScaleDontWrapInWords, false)
 
 #define FONT_PADDING 1.0f
 
@@ -133,7 +132,7 @@ FASTINTVARIABLE(FontSizePadding, 1)
                 }
                 else
                 {
-                    float sizeMult = (size + FInt::FontSizePadding) / (float)face->height;
+                    float sizeMult = (size + FONT_PADDING) / (float)face->height;
 
                     // set size data
                     sizeData[size] = SizeSpecificData();
@@ -151,7 +150,7 @@ FASTINTVARIABLE(FontSizePadding, 1)
                     return 0;
 
                 GlyphKey key = GlyphKey(current, previous);
-                float sizeMult = (size + FInt::FontSizePadding) / (float)face->height;
+                float sizeMult = (size + FONT_PADDING) / (float)face->height;
 
                 KerningMap::iterator it = kerningMap.find(key);
                 if (it != kerningMap.end())
@@ -187,7 +186,7 @@ FASTINTVARIABLE(FontSizePadding, 1)
 
             bool setGlyphToSlot(unsigned character, unsigned size)
             {
-                FT_Size_RequestRec_ request = {FT_SIZE_REQUEST_TYPE_REAL_DIM, 0,  (size + FInt::FontSizePadding) * 64, 0, 0};
+                FT_Size_RequestRec_ request = {FT_SIZE_REQUEST_TYPE_REAL_DIM, 0,  (size + FONT_PADDING) * 64, 0, 0};
                 FT_Error error = FT_Request_Size(face, &request);
                 RBXASSERT(error == FT_Err_Ok);
                 if (error)
@@ -431,8 +430,9 @@ FASTINTVARIABLE(FontSizePadding, 1)
                         // Cursor character
                         if (unicodeChar == '\1')
                         {
+                            // kuro - fix cursor being incorrectly scaled and position when retina is enabled
                             drawCursor(adorn, useClipping, clippingRect, rotation,
-                                Rect2D::xywh(linex + dx + x , liney + dy, 1, height),
+                                Rect2D::xywh(linex + dx + x * scale, liney + dy, 1, measureSize * scale),
                                 drawColor);
 
                             continue;
@@ -443,7 +443,11 @@ FASTINTVARIABLE(FontSizePadding, 1)
 
                         if (!isCharacterWhitespace(unicodeChar))
                         {
-                            Rect2D rect = Rect2D::xywh(linex + dx + (x + glyph.xoffset) * scale, liney + dy + (ascender - glyph.yoffset) * scale, glyph.width * scale, glyph.height * scale);
+                            Rect2D rect = Rect2D::xywh(
+                                linex + dx + (x + glyph.xoffset) * scale,
+                                liney + dy + (static_cast<int>(ascender) - glyph.yoffset) * scale, // kuro: fix unsigned integer underflow
+                                glyph.width * scale,
+                                glyph.height * scale);
 
                             rect = rect.expand(FONT_PADDING);
 
