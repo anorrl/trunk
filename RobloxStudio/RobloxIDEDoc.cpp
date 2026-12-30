@@ -151,6 +151,8 @@ DYNAMIC_FASTINTVARIABLE(StudioWorkspaceNotificationLevel, 0)
 FASTFLAGVARIABLE(CLI10590_FixConversionDialog, true)
 FASTFLAGVARIABLE(RetryWhenCloudEditEnabledEndpointFails, false)
 
+FASTINTVARIABLE(StudioMaxCloudEditRetryTimes, 5)
+
 DYNAMIC_FASTFLAGVARIABLE(UseRetroStudsOnBaseplate, true)
 
 Q_DECLARE_METATYPE(boost::function<void(int)>);
@@ -451,6 +453,8 @@ static void doCloudEditFetch(const QString& scriptArg, int placeId, shared_ptr<E
 {
 	StudioUtilities::reportCloudEditJoinEvent("Hitting PlaceLauncher");
 
+	int attempts = 0;
+
     std::string url;
     if (FFlag::UseBuildGenericGameUrl)
     {
@@ -465,6 +469,13 @@ static void doCloudEditFetch(const QString& scriptArg, int placeId, shared_ptr<E
 	RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Connecting to server...");
 	while (!*abort)
 	{
+		if (attempts < FInt::StudioMaxCloudEditRetryTimes)
+			attempts++;
+		else {
+			QMetaObject::invokeMethod(dialog, "done", Qt::QueuedConnection, Q_ARG(int, QDialog::Rejected));
+			break;
+		}
+
 		EntityProperties p;
 		p.setFromJsonFuture(RBX::HttpAsync::get(url));
 		if (boost::optional<int> status = p.get<int>("status"))
@@ -626,7 +637,7 @@ bool RobloxIDEDoc::openStream(const QString& fileName, std::istream* stream, boo
 		}
 
 #ifdef STUDIO_ADMIN_BUILD
-		if (fileName.indexOf("Join.ashx") != -1)
+		if (fileName.indexOf("join.ashx") != -1)
 		{
 			m_EditGame.m_Game.reset(new RBX::SecurePlayerGame(NULL, baseUrl.toStdString().c_str(), false));
 		}
