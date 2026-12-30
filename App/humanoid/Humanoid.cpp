@@ -199,11 +199,10 @@ static Reflection::BoundFuncDesc<Humanoid, bool(HUMAN::StateType)> desc_getState
 
 //keep these in sync with the Animator object.
 // this is proxy interface to the Animator that is contained in Humanoid.
-static Reflection::BoundFuncDesc<Humanoid, shared_ptr<Instance>(shared_ptr<Instance>)> desc_LoadAnimation(&Humanoid::loadAnimation, "LoadAnimation", "animation", Security::None);
-static Reflection::BoundFuncDesc<Humanoid, shared_ptr<Instance>(shared_ptr<Instance>)> dep_loadAnimation(&Humanoid::loadAnimation, "loadAnimation", "animation", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_LoadAnimation));
-static Reflection::BoundFuncDesc<Humanoid, shared_ptr<const Reflection::ValueArray>()> desc_GetPlayingAnimationTracks(&Humanoid::getPlayingAnimationTracks, "GetPlayingAnimationTracks", Security::None);
-
-static Reflection::EventDesc<Humanoid, void(shared_ptr<Instance>)> event_AnimationPlayed(&Humanoid::animationPlayedSignal, "AnimationPlayed", "animationTrack");
+static Reflection::BoundFuncDesc<Humanoid, shared_ptr<Instance>(shared_ptr<Instance>)> desc_LoadAnimation(&Humanoid::loadAnimation, "LoadAnimation","animation", Security::None, Reflection::Descriptor::Attributes::deprecated());
+static Reflection::BoundFuncDesc<Humanoid, shared_ptr<Instance>(shared_ptr<Instance>)> dep_loadAnimation(&Humanoid::loadAnimation, "loadAnimation","animation", Security::None, Reflection::Descriptor::Attributes::deprecated());
+static Reflection::BoundFuncDesc<Humanoid, shared_ptr<const Reflection::ValueArray>()> desc_GetPlayingAnimationTracks(&Humanoid::getPlayingAnimationTracks, "GetPlayingAnimationTracks", Security::None, Reflection::Descriptor::Attributes::deprecated());
+static Reflection::EventDesc<Humanoid, void(shared_ptr<Instance>)> event_AnimationPlayed(&Humanoid::animationPlayedSignal, "AnimationPlayed", "animationTrack", Security::None, Reflection::Descriptor::Attributes::deprecated());
 REFLECTION_END();
 
 

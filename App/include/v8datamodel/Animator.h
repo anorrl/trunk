@@ -74,6 +74,7 @@ namespace RBX {
         rbx::remote_signal<void(ContentId, float)> onStopSignal;
 		rbx::remote_signal<void(ContentId, float)> onAdjustSpeedSignal;
 		rbx::remote_signal<void(ContentId, float)> onSetTimePositionSignal;
+		rbx::signal<void(shared_ptr<Instance>)> animationPlayedSignal;
         void onPlay(ContentId animation, float fadeTime, float weight, float speed);
         void onStop(ContentId animation, float fadeTime);
 		void onAdjustSpeed(ContentId animation, float speed);

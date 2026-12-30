@@ -32,12 +32,15 @@ REFLECTION_BEGIN();
 //Keep this interface in sync with the proxy one on Humanoid.
 //Returns an AnimationTrack
 static Reflection::BoundFuncDesc<Animator, shared_ptr<Instance>(shared_ptr<Instance>)> desc_LoadAnimation(&Animator::loadAnimation, "LoadAnimation","animation", Security::None);
+static Reflection::BoundFuncDesc<Animator, shared_ptr<const Reflection::ValueArray>()> desc_GetPlayingAnimationTracks(&Animator::getPlayingAnimationTracks, "GetPlayingAnimationTracks", Security::None);
 
 // animation state replication
 static Reflection::RemoteEventDesc<Animator, void(ContentId, float,float,float)> event_OnPlay(&Animator::onPlaySignal, "OnPlay", "animation", "fadeTime", "weight", "speed", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::BROADCAST);
 static Reflection::RemoteEventDesc<Animator, void(ContentId, float)> event_OnStop(&Animator::onStopSignal, "OnStop", "animation", "fadeTime", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::BROADCAST);
 static Reflection::RemoteEventDesc<Animator, void(ContentId, float)> event_OnAdjustSpeed(&Animator::onAdjustSpeedSignal, "OnAdjustSpeed", "animation", "speed", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::BROADCAST);
 static Reflection::RemoteEventDesc<Animator, void(ContentId, float)> event_OnSetTimePosition(&Animator::onSetTimePositionSignal, "OnSetTimePosition", "animation", "timePosition", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::BROADCAST);
+
+static Reflection::EventDesc<Animator, void(shared_ptr<Instance>)> event_AnimationPlayed(&Animator::animationPlayedSignal, "AnimationPlayed", "animationTrack");
 REFLECTION_END();
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -457,6 +460,8 @@ void Animator::tellParentAnimationPlayed(shared_ptr<Instance> animationTrack) {
 			}
 		}
 	}
+
+	animationPlayedSignal(animationTrack);
 }
 
 void Animator::onStop(ContentId animation, float fadeTime)
