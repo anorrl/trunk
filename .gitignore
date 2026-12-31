@@ -62,3 +62,4 @@ build/
 App/include/security/RandomConstant.h
 App/script/LuaGenCS.inl
 ClientShared/private.h
+App/tmp.h
