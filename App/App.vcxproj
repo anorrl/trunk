@@ -553,7 +553,7 @@
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <OmitFramePointers>false</OmitFramePointers>
-      <AdditionalIncludeDirectories>$(CONTRIB_PATH)\SDL2.0.4\Include;$(CONTRIB_PATH)\boost_1_56_0;$(CONTRIB_PATH)\cpp-netlib-0.11.0-final;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\include;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;.\include;..\Base\include;$(CONTRIB_PATH)\fmod\include;.\lua-5.1.4\src;..\Rendering;..\Rendering\g3d\include;..\Rendering\g3d\zlib;..\Rendering\RbxG3D\include;..\Rendering\AppDraw\include;..\Rendering\GfxBase\include;..\Network\include;..\RBXCookies;..\Log\Include;..\ClientShared;..\App.BulletPhysics;..\Win;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(CONTRIB_PATH)\SDL2.0.4\Include;$(CONTRIB_PATH)\boost_1_56_0;$(CONTRIB_PATH)\cpp-netlib-0.11.0-final;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\include;$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\include;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;.\include;..\Base\include;$(CONTRIB_PATH)\fmod\include;.\lua-5.1.4\src;..\Rendering;..\Rendering\g3d\include;..\Rendering\g3d\zlib;..\Rendering\RbxG3D\include;..\Rendering\AppDraw\include;..\Rendering\GfxBase\include;..\Network\include;..\RBXCookies;..\Log\Include;..\ClientShared;..\App.BulletPhysics;..\Win;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;CURL_STATICLIB;WWW_MSWINDOWS;NDEBUG;_LIB;_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <BufferSecurityCheck>false</BufferSecurityCheck>
@@ -686,7 +686,7 @@ cmd /c "exit /b 0"</Command>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <OmitFramePointers>false</OmitFramePointers>
-      <AdditionalIncludeDirectories>$(CONTRIB_PATH)\SDL2.0.4\Include;$(CONTRIB_PATH)\boost_1_56_0;$(CONTRIB_PATH)\cpp-netlib-0.11.0-final;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\include;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;.\include;..\Base\include;$(CONTRIB_PATH)\fmod\include;.\lua-5.1.4\src;..\Rendering;..\Rendering\g3d\include;..\Rendering\g3d\zlib;..\Rendering\RbxG3D\include;..\Rendering\AppDraw\include;..\Rendering\GfxBase\include;..\Network\include;..\RBXCookies;..\Log\Include;..\ClientShared;..\App.BulletPhysics;..\Win;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(CONTRIB_PATH)\SDL2.0.4\Include;$(CONTRIB_PATH)\boost_1_56_0;$(CONTRIB_PATH)\cpp-netlib-0.11.0-final;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\include;$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\include;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;.\include;..\Base\include;$(CONTRIB_PATH)\fmod\include;.\lua-5.1.4\src;..\Rendering;..\Rendering\g3d\include;..\Rendering\g3d\zlib;..\Rendering\RbxG3D\include;..\Rendering\AppDraw\include;..\Rendering\GfxBase\include;..\Network\include;..\RBXCookies;..\Log\Include;..\ClientShared;..\App.BulletPhysics;..\Win;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;CURL_STATICLIB;WWW_MSWINDOWS;NDEBUG;_LIB;_RELEASE;RBX_STUDIO_BUILD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <BufferSecurityCheck>false</BufferSecurityCheck>
@@ -951,6 +951,7 @@ cmd /c "exit /b 0"</Command>
     <ClCompile Include="solver\SolverBody.cpp" />
     <ClCompile Include="solver\SolverConfig.cpp" />
     <ClCompile Include="solver\SolverKernel.cpp" />
+    <ClCompile Include="util\DiscordHandler.cpp" />
     <ClCompile Include="util\Durango\FileSystemDurango.cpp">
       <CompileAsWinRT Condition="'$(Configuration)|$(Platform)'=='NoOpt|Durango'">true</CompileAsWinRT>
       <CompileAsWinRT Condition="'$(Configuration)|$(Platform)'=='NoOptRcc|Durango'">true</CompileAsWinRT>
@@ -1279,6 +1280,7 @@ cmd /c "exit /b 0"</Command>
     <ClCompile Include="v8datamodel\CSGMesh.cpp" />
     <ClCompile Include="v8datamodel\CustomParticleEmitter.cpp" />
     <ClCompile Include="v8datamodel\DataStore.cpp" />
+    <ClCompile Include="v8datamodel\DiscordRPCService.cpp" />
     <ClCompile Include="v8datamodel\FlyweightService.cpp" />
     <ClCompile Include="v8datamodel\Folder.cpp" />
     <ClCompile Include="v8datamodel\GamepadService.cpp" />
@@ -4096,6 +4098,7 @@ cmd /c "exit /b 0"</Command>
     <ClInclude Include="include\solver\SolverSerializer.h" />
     <ClInclude Include="include\stdafx.h" />
     <ClInclude Include="include\util\CheatEngine.h" />
+    <ClInclude Include="include\util\DiscordHandler.h" />
     <ClInclude Include="include\util\HeapValue.h" />
     <ClInclude Include="include\util\HttpAsync.h" />
     <ClInclude Include="include\util\HttpPlatformImpl.h" />
@@ -4132,6 +4135,7 @@ cmd /c "exit /b 0"</Command>
     <ClInclude Include="include\v8datamodel\CSGMesh.h" />
     <ClInclude Include="include\v8datamodel\CustomParticleEmitter.h" />
     <ClInclude Include="include\v8datamodel\DataStore.h" />
+    <ClInclude Include="include\v8datamodel\DiscordRPCService.h" />
     <ClInclude Include="include\v8datamodel\FlyweightService.h" />
     <ClInclude Include="include\v8datamodel\Folder.h" />
     <ClInclude Include="include\v8datamodel\GamepadService.h" />

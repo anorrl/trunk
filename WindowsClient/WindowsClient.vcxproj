@@ -114,7 +114,7 @@
     <ClCompile>
       <Optimization>MaxSpeed</Optimization>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <AdditionalIncludeDirectories>..\ClientBase;$(CONTRIB_PATH)\boost_1_56_0;$(CONTRIB_PATH)\SDL2.0.4\include;..\Win;..\App.BulletPhysics;..\App\include;..\Base\include;..\Network\include;..\Log\include;..\Rendering\GfxBase\include;..\Rendering\g3d\include;..\Rendering\RbxG3D\include;..\ClientShared;..\Rendering\AppDraw\include;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;$(CONTRIB_PATH)\fmod\include;.;..\Rendering\GfxCore\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\ClientBase;$(CONTRIB_PATH)\boost_1_56_0;$(CONTRIB_PATH)\SDL2.0.4\include;..\Win;..\App.BulletPhysics;..\App\include;..\Base\include;..\Network\include;..\Log\include;..\Rendering\GfxBase\include;..\Rendering\g3d\include;..\Rendering\RbxG3D\include;..\ClientShared;..\Rendering\AppDraw\include;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;$(CONTRIB_PATH)\fmod\include;.;..\Rendering\GfxCore\include;$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>BOOST_THREAD_BUILD_LIB;WIN32;NDEBUG;_WINDOWS;_SECURE_SCL=0;WINVER=0x0501;_WIN32_WINNT=0x0501;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -127,9 +127,9 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.lib;sensapi.lib;wmvcore.lib;DxErr.lib;Urlmon.lib;libcurl_a.lib;fmod_vc.lib;Secur32.lib;Wldap32.lib;wininet.lib;Normaliz.lib;Crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.lib;sensapi.lib;wmvcore.lib;DxErr.lib;Urlmon.lib;libcurl_a.lib;fmod_vc.lib;discord-rpc.lib;Secur32.lib;Wldap32.lib;wininet.lib;Normaliz.lib;Crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)ANORRLPlayerBetaRaw.exe</OutputFile>
-      <AdditionalLibraryDirectories>$(CONTRIB_PATH)\fmod\win32\lib;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\builds\libcurl-vc11-x86-release-static-sspi-schannel\lib;$(CONTRIB_PATH)\SDL2\VisualC\Win32\Release;$(CONTRIB_PATH)\SDL\SDL2-2.0.3\lib\x86;$(DXSDK_DIR)\Lib\x86;$(CONTRIB_PATH)\boost_1_56_0\stage\lib;$(SolutionDir)zlib\bin\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(CONTRIB_PATH)\fmod\win\x86;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\builds\libcurl-vc11-x86-release-static-sspi-schannel\lib;$(CONTRIB_PATH)\SDL2\VisualC\Win32\Release;$(CONTRIB_PATH)\SDL\SDL2-2.0.3\lib\x86;$(DXSDK_DIR)\Lib\x86;$(CONTRIB_PATH)\boost_1_56_0\stage\lib;$(SolutionDir)zlib\bin\Release;$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <OptimizeReferences>true</OptimizeReferences>
@@ -418,7 +418,8 @@ echo placeholder &gt;$(BUILD_PATH)\Player\$(Platform)\$(Configuration)\boost.pdb
     <ResourceCompile Include="WindowsClient.rc" />
   </ItemGroup>
   <ItemGroup>
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win32\fmod.dll" />
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win\x86\fmod.dll" />
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\bin\discord-rpc.dll" />
     <PublishDLLDependency Include="..\Rendering\ShaderCompiler\d3dcompiler_47.dll" />
     <PublishDLLDependency Include="..\Rendering\OpenVR\bin\win32\openvr_api.dll" />
     <PublishDLLDependency Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.dll" />

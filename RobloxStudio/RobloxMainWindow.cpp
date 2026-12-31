@@ -122,6 +122,10 @@
 #include "Util/RobloxGoogleAnalytics.h"
 #include "StudioDeviceEmulator.h"
 
+#include "util/DiscordHandler.h"
+
+DYNAMIC_FASTSTRING(DiscordRPCStudioID)
+
 FASTFLAGVARIABLE(StudioCheckForUpgradeEnabled, false)
 FASTFLAGVARIABLE(StudioSeparateActionByActivationMethod, false)
 FASTFLAGVARIABLE(StudioFixMacStartPage, false)
@@ -675,6 +679,8 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
         RobloxKeyboardConfig::singleton().storeDefaults(*this);
         RobloxKeyboardConfig::singleton().loadKeyboardConfig(*this);
         RobloxMouseConfig::singleton().loadMouseConfig();
+
+		RBX::DiscordHandler::Initialise(DFString::DiscordRPCStudioID.c_str());
 
 		m_IsInitialized = true;
 
@@ -2658,8 +2664,53 @@ void RobloxMainWindow::updateWindowTitle()
         setWindowTitle(sWindow_Title);
     else
     {
+		updateDiscordRPC();
 		setWindowTitle(pDoc->windowTitle() + " - " + QString(sWindow_Title));
     }
+}
+
+void RobloxMainWindow::updateDiscordRPC()
+{
+	IRobloxDoc* pDoc = RobloxDocManager::Instance().getCurrentDoc();
+
+	bool discord = true;
+	if (IRobloxDoc* playDoc = RobloxDocManager::Instance().getPlayDoc())
+	{
+		if (RobloxIDEDoc* ide = dynamic_cast<RobloxIDEDoc*>(playDoc)) {
+			discord = !ide->isPlaySolo() && !ide->isSimulating();
+		}
+	}
+
+	if (discord)
+	{
+		std::string docTypeString = "";
+
+		switch (pDoc->docType()) {
+		case IRobloxDoc::RBXDocType::BROWSER:
+			docTypeString = "Surfing the web";
+			break;
+		case IRobloxDoc::RBXDocType::IDE:
+			docTypeString = "Enjoying the IDE";
+			break;
+		case IRobloxDoc::RBXDocType::SCRIPT:
+			docTypeString = "Scripting something...";
+			break;
+		case IRobloxDoc::RBXDocType::OBJECTBROWSER:
+			docTypeString = "Browsing the Object Browser";
+			break;
+		}
+
+		if (IRobloxDoc* playDoc = RobloxDocManager::Instance().getPlayDoc())
+		{
+			if (RobloxIDEDoc* ide = dynamic_cast<RobloxIDEDoc*>(playDoc)) {
+				if (ide->isCloudEditSession())
+					docTypeString = "Cloud Editing!";
+			}
+		}
+
+		RBX::DiscordHandler::SetDetails(pDoc->displayName().toStdString());
+		RBX::DiscordHandler::SetState(docTypeString);
+	}
 }
 
 /**

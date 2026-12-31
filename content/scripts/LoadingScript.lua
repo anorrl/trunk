@@ -1,6 +1,6 @@
 -- Creates the generic "ANORRL" loading screen on startup
 -- Written by ArceusInator & Ben Tkacheff, 2014
--- Modified by abi
+-- Modified by kuro
 
 -- Constants
 local PLACEID = Game.PlaceId
@@ -8,7 +8,7 @@ local PLACEID = Game.PlaceId
 local MPS = Game:GetService 'MarketplaceService'
 local CP = Game:GetService 'ContentProvider'
 
---local discord = game:GetService("DiscordRPCService")
+local discord = game:GetService("DiscordRPCService")
 
 local isDarkModeEnabled = UserSettings().GameSettings.LoadingScriptDarkMode
 
@@ -174,13 +174,13 @@ function InfoProvider:LoadAssets()
 			GameAssetInfo = nil
 			print("LoadingScript->InfoProvider:LoadAssets:", result)
 		else
-			--[[if not GameAssetInfo["Name"] then
+			if not GameAssetInfo["Name"] then
 				discord:SetDetails("Playing: unknown")
 				discord:SetState("By: unknown")
 			else
 				discord:SetDetails("Playing: " .. GameAssetInfo.Name)
 				discord:SetState("By: " .. GameAssetInfo.Creator.Name)
-			end]]
+			end
 		end
 
 		while not currScreenGui do
@@ -425,7 +425,7 @@ function MainGui:GenerateMain()
 				Position = UDim2.new(0,0,0,5),
 				Size = UDim2.new(1, 0, 1, -10),
 				ZIndex = 9,
-				Font = Enum.Font.SourceSansBold,
+				Font = Enum.Font.NotoSansBold,
 				FontSize = Enum.FontSize.Size14,
 				Text = 'There seems to be a missing quote here...',
 				TextColor3 = COLORS.LIGHTMED,

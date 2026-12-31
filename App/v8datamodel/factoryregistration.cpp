@@ -225,7 +225,7 @@
 #include "v8datamodel/ColorSequence.h"
 
 //#include "v8datamodel/PostEffect.h"
-//#include "v8datamodel/DiscordRPCService.h"
+#include "v8datamodel/DiscordRPCService.h"
 
 using namespace RBX;
 
@@ -581,8 +581,8 @@ RBX_REGISTER_CLASS(LuaSourceContainer);
 RBX_REGISTER_CLASS(HapticService);
 /*RBX_REGISTER_CLASS(PostEffect);
 RBX_REGISTER_CLASS(BlurEffect);
-RBX_REGISTER_CLASS(ColorCorrectionEffect);
-RBX_REGISTER_CLASS(DiscordRPCService);*/
+RBX_REGISTER_CLASS(ColorCorrectionEffect);*/
+RBX_REGISTER_CLASS(DiscordRPCService);
 
 // Xbox
 #if defined(RBX_PLATFORM_DURANGO)

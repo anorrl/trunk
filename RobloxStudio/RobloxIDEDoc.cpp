@@ -3112,6 +3112,8 @@ void RobloxIDEDoc::closePlayDataModel()
         if (RobloxDocManager::Instance().getCurrentDoc() != this)
             RobloxDocManager::Instance().getCurrentDoc()->activate();
     }
+
+	m_pMainWindow->updateDiscordRPC();
 }
 
 void RobloxIDEDoc::onIdeRun(bool play)
@@ -3193,6 +3195,8 @@ void RobloxIDEDoc::onIdeReset()
 		RBX::DataModel::LegacyLock lock(dataModel, RBX::DataModelJob::Write);
 		dataModel->create<RBX::RunService>()->stop();
 		dataModel->create<RBX::ChangeHistoryService>()->reset();
+
+		m_pMainWindow->updateDiscordRPC();
 	}
 
 	updateOnSimulationStateChange(false);

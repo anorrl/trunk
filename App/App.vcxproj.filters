@@ -1781,6 +1781,12 @@
     <ClCompile Include="v8datamodel\VRService.cpp">
       <Filter>Source Files\V8DataModel Source</Filter>
     </ClCompile>
+    <ClCompile Include="util\DiscordHandler.cpp">
+      <Filter>Source Files\Util Source</Filter>
+    </ClCompile>
+    <ClCompile Include="v8datamodel\DiscordRPCService.cpp">
+      <Filter>Source Files\V8DataModel Source</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Lua-5.1.4\src\lapi.h">
@@ -3662,6 +3668,12 @@
       <Filter>Header Files\V8DataModel Header</Filter>
     </ClInclude>
     <ClInclude Include="include\v8datamodel\VRService.h">
+      <Filter>Header Files\V8DataModel Header</Filter>
+    </ClInclude>
+    <ClInclude Include="include\util\DiscordHandler.h">
+      <Filter>Header Files\Util Header</Filter>
+    </ClInclude>
+    <ClInclude Include="include\v8datamodel\DiscordRPCService.h">
       <Filter>Header Files\V8DataModel Header</Filter>
     </ClInclude>
   </ItemGroup>

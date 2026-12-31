@@ -877,14 +877,15 @@
     <PublishDLLDependency Include="$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13\VMProtectSDK32.dll">
       <Filter>Libraries\Release</Filter>
     </PublishDLLDependency>
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win\x86\fmod.dll" />
     <PublishDLLDependency Include="..\Rendering\ShaderCompiler\d3dcompiler_47.dll">
-      <Filter>Libraries\Release</Filter>
+      <Filter>Libraries</Filter>
+    </PublishDLLDependency>
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\bin\discord-rpc.dll">
+      <Filter>Libraries</Filter>
     </PublishDLLDependency>
     <PublishDLLDependency Include="..\Rendering\OpenVR\bin\win32\openvr_api.dll">
-      <Filter>Libraries\Release</Filter>
-    </PublishDLLDependency>
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win32\fmod.dll">
-      <Filter>Libraries\Release</Filter>
+      <Filter>Libraries</Filter>
     </PublishDLLDependency>
   </ItemGroup>
   <ItemGroup>

@@ -16,15 +16,14 @@
     <PublishDLLDependency Include="..\Rendering\OpenVR\bin\win32\openvr_api.dll">
       <Filter>Libraries</Filter>
     </PublishDLLDependency>
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win32\fmod.dll">
-      <Filter>Libraries</Filter>
-    </PublishDLLDependency>
     <PublishDLLDependency Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.dll">
       <Filter>Libraries\SDL2.0.4</Filter>
     </PublishDLLDependency>
     <PublishDLLDependency Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.pdb">
       <Filter>Libraries\SDL2.0.4</Filter>
     </PublishDLLDependency>
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win\x86\fmod.dll" />
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\bin\discord-rpc.dll" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Application.cpp">

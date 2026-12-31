@@ -116,7 +116,7 @@
       <AdditionalOptions>/Zm450</AdditionalOptions>
       <Optimization>MaxSpeed</Optimization>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <AdditionalIncludeDirectories>.;..\ClientBase;..\Win;..\Base\include;..\Log\include;..\App\include;..\Network;..\Network\raknet\Source;..\Network\include;$(CONTRIB_PATH)\SDL2.0.4\include;$(CONTRIB_PATH)\boost_1_56_0;$(CONTRIB_PATH)\fmod\include;$(CONTRIB_PATH)\fmod\api\inc;..\RbxDebug;..\RbxTestHooks;..\Rendering\AppDraw\include;..\Rendering\RbxG3D\include;..\Rendering\g3d\include;..\Rendering\g3d\png;..\App.BulletPhysics;..\Rendering\GfxBase\include;..\Rendering\GfxRender;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtCore;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtGui;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\ActiveQt;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtWebKit;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtNetwork;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtXml;..\ClientShared;..\QTitanRibbon\include;..\CSG;$(DXSDK_DIR)\Include;..\Rendering\GfxCore\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;..\ClientBase;..\Win;..\Base\include;..\Log\include;..\App\include;..\Network;..\Network\raknet\Source;..\Network\include;$(CONTRIB_PATH)\SDL2.0.4\include;$(CONTRIB_PATH)\boost_1_56_0;$(CONTRIB_PATH)\fmod\include;$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\include;$(CONTRIB_PATH)\fmod\api\inc;..\RbxDebug;..\RbxTestHooks;..\Rendering\AppDraw\include;..\Rendering\RbxG3D\include;..\Rendering\g3d\include;..\Rendering\g3d\png;..\App.BulletPhysics;..\Rendering\GfxBase\include;..\Rendering\GfxRender;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtCore;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtGui;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\ActiveQt;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtWebKit;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtNetwork;$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\include\QtXml;..\ClientShared;..\QTitanRibbon\include;..\CSG;$(DXSDK_DIR)\Include;..\Rendering\GfxCore\include</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>BOOST_THREAD_BUILD_LIB;BOOST_THREAD_PROVIDES_FUTURE_CONTINUATION;RBX_STUDIO_BUILD;WIN32;NDEBUG;QT_THREAD_SUPPORT;QT_NO_KEYWORDS;QT_DLL;QT_GUI_LIB;QT_CORE_LIB;QT_WEBKIT_LIB;_SECURE_SCL=0;MACONLY_ADVANCED_DOCK_WIDGETS;QT_ROBLOX_STUDIO;USE_PCH_HEADERS;_STUDIO_BUILD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -133,9 +133,9 @@
       </UndefinePreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.lib;qtmain.lib;QtGui4.lib;QtCore4.lib;QtNetwork4.lib;QtXml4.lib;QtWebKit4.lib;gdi32.lib;comdlg32.lib;oleaut32.lib;imm32.lib;winmm.lib;winspool.lib;ws2_32.lib;ole32.lib;user32.lib;advapi32.lib;msimg32.lib;shell32.lib;kernel32.lib;uuid.lib;wmvcore.lib;$(CONTRIB_PATH)\DSBaseClasses\Lib\strmbase.lib;qtnribbon3.lib;..\CSG\sgCore\sgCore.lib;libcurl_a.lib;fmod_vc.lib;Secur32.lib;Wldap32.lib;wininet.lib;Normaliz.lib;Crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.lib;qtmain.lib;QtGui4.lib;QtCore4.lib;QtNetwork4.lib;QtXml4.lib;QtWebKit4.lib;gdi32.lib;comdlg32.lib;oleaut32.lib;imm32.lib;winmm.lib;winspool.lib;ws2_32.lib;ole32.lib;user32.lib;advapi32.lib;msimg32.lib;shell32.lib;kernel32.lib;uuid.lib;wmvcore.lib;$(CONTRIB_PATH)\DSBaseClasses\Lib\strmbase.lib;qtnribbon3.lib;..\CSG\sgCore\sgCore.lib;libcurl_a.lib;fmod_vc.lib;discord-rpc.lib;Secur32.lib;Wldap32.lib;wininet.lib;Normaliz.lib;Crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName)Beta.exe</OutputFile>
-      <AdditionalLibraryDirectories>$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\lib;$(CONTRIB_PATH)\fmod\win32\lib;$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\builds\libcurl-vc11-x86-release-static-sspi-schannel\lib;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;..\QTitanRibbon\roblox_build;$(DXSDK_DIR)\Lib\x86;$(CONTRIB_PATH)\boost_1_56_0\stage\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(CONTRIB_PATH)\windows\x86\Qt\4.8\msvc2012\lib;$(CONTRIB_PATH)\fmod\win\x86;$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release;$(CONTRIB_PATH)\windows\x86\curl\curl-8.16.0\builds\libcurl-vc11-x86-release-static-sspi-schannel\lib;$(CONTRIB_PATH)\windows\x86\VMProtect\VMProtectWin_2.13;..\QTitanRibbon\roblox_build;$(DXSDK_DIR)\Lib\x86;$(CONTRIB_PATH)\boost_1_56_0\stage\lib;$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <LargeAddressAware>true</LargeAddressAware>
@@ -703,7 +703,8 @@ xcopy /E /Y "$(SolutionDir)BuiltInPlugins" "$(ProjectDir)$(OutDir)BuiltInPlugins
     <ResourceCompile Include="ANORRLStudio.rc" />
   </ItemGroup>
   <ItemGroup>
-    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win32\fmod.dll" />
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\fmod\win\x86\fmod.dll" />
+    <PublishDLLDependency Include="$(CONTRIB_PATH)\windows\x86\discord\discord-rpc-win32-static\bin\discord-rpc.dll" />
     <PublishDLLDependency Include="..\Rendering\ShaderCompiler\d3dcompiler_47.dll" />
     <PublishDLLDependency Include="..\Rendering\OpenVR\bin\win32\openvr_api.dll" />
     <PublishDLLDependency Include="$(CONTRIB_PATH)\SDL2.0.4\VisualC\Win32\Release\SDL2.dll" />
