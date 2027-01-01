@@ -1664,18 +1664,16 @@ void StartServerVerb::doIt(RBX::IDataState*)
         return;
     }
 
-	// loadfile('http://www.anorrl.com/game/gameserver.slua')(<placeid>, 53640)
+	// loadfile('http://*.anorrl.com/game/gameserver.slua')(<placeid>, 53640, <universeid>)
 	std::string scriptUrl = FFlag::UseBuildGenericGameUrl ? BuildGenericGameUrl(RobloxSettings::getBaseURL().toStdString(), "") : RobloxSettings::getBaseURL().toStdString();
-
 
 	QString script;
 	script = QString(
-		"loadfile(\"%1/game/gameserver.slua\")(%2, 53640, nil, nil, \"%4\", %3)\n")
+		"loadfile(\"%1/game/gameserver.slua\")(%2, 53640, %3)\n")
 		.arg(::trim_trailing_slashes(scriptUrl).c_str())
 		.arg(m_pDataModel->getPlaceID())
-		.arg(m_pDataModel->getUniverseId())
-		.arg(::trim_trailing_slashes(RobloxSettings::getBaseURL().toStdString()).c_str());
-
+		.arg(m_pDataModel->getUniverseId());
+	
 	if (RobloxIDEDoc::isEditMode(m_pDataModel) || RobloxIDEDoc::getIsCloudEditSession())
 		RobloxApplicationManager::instance().createNewStudioInstance(script, fileSaveLocation, true, false, NewInstanceMode_Server);
 }
