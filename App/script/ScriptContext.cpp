@@ -762,6 +762,10 @@ bool ScriptContext::openState(size_t idx)
 		lua_pushcfunction(globalState, print);
 		lua_setglobal(globalState, "print");
 
+		// Declare the printf() global function
+		lua_pushcfunction(globalState, printf);
+		lua_setglobal(globalState, "printf");
+
 		if (FFlag::DebugCrashEnabled)
 		{
 			// Declare the crash__() global function for debugging
@@ -2489,16 +2493,41 @@ int ScriptContext::print(lua_State *L)
 	return doPrint(L);
 }
 
+int ScriptContext::printf(lua_State* L)
+{
+	lua_getglobal(L, "string");
+	lua_getfield(L, -1, "format");
+	lua_remove(L, -2); 
+
+	int n = lua_gettop(L);
+	for (int i=1; i<=n; i++) {
+		lua_pushvalue(L, i);
+	}
+
+	lua_call(L, n, 1);
+
+	size_t len = 0;
+	const char* s = lua_tolstring(L, -1, &len);
+	if (s == NULL)
+		throw std::runtime_error(LUA_QL("string.format") " must return a string to " LUA_QL("printf"));
+
+	std::string message(s, len);
+	lua_pop(L, 1);
+
+	StandardOut::singleton()->print(RBX::MESSAGE_INFO, message);
+	return 0;
+}
+
 // Adapted from luaB_print
 int ScriptContext::doPrint(lua_State *L, const RBX::MessageType& messageType)
 {
 	std::string message;
 
 	int n = lua_gettop(L);  /* number of arguments */
-	int i;
+	
 
 	lua_getglobal(L, "tostring");
-	for (i=1; i<=n; i++) {
+	for (int i=1; i<=n; i++) {
 		if (i>1)
 		{
 			message += ' ';

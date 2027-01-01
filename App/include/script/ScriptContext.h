@@ -371,6 +371,7 @@ namespace RBX
 		lua_State* getGlobalState(RBX::Security::Identities identity);
 
 	private:
+		static int printf(lua_State* L);
 		static int print(lua_State *L);
 		static int doPrint(lua_State *thread, const MessageType& messageType = MESSAGE_OUTPUT);
 		static int crash(lua_State *L);
